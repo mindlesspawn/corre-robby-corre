@@ -1,0 +1,276 @@
+{
+  "export": "256px PNG; transparent; visible bounds centered at the approved library size; originals retained locally.",
+  "reference": "Noto Emoji by Google, Copyright 2013 Google, Inc.; generated variants. Upstream notices in ../emoji/.",
+  "assets": [
+    {
+      "id": "apple",
+      "symbol": "🍎",
+      "file": "apple-d13f22dc.png",
+      "bytes": 59285,
+      "sha256": "d13f22dc354dd1ed064094f29eacede5ba9b8510802fc5e8eaa7e7d304d1227d",
+      "sourceSha256": "2bc00be083490cf84ddf7abf38164de600b0a6ccadc780e6a993663a732b5f34",
+      "generationId": "e203022b-2225-4212-9842-6251f39f7bf0",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "apple",
+        "es-MX": "manzana"
+      }
+    },
+    {
+      "id": "banana",
+      "symbol": "🍌",
+      "file": "banana-223e5c91.png",
+      "bytes": 47172,
+      "sha256": "223e5c91c04aec6f5416422df7401c763165d6c10ae48eae453b527995d16b8f",
+      "sourceSha256": "54778c76ea63bdc386db368fae0c60bf40f455146dbe9af3831a736514eba40e",
+      "generationId": "f46e118c-7914-4cdd-97b1-58f2ea25d2a9",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "banana",
+        "es-MX": "plátano"
+      }
+    },
+    {
+      "id": "mango",
+      "symbol": "🥭",
+      "file": "mango-bff8b70e.png",
+      "bytes": 50349,
+      "sha256": "bff8b70ecfd65096338c2beed9b9318dc90d17fa255730a3c0dda68d5ebdd8fc",
+      "sourceSha256": "e71df7595713d73057ae32371384379e7b14a52b4d7579867af65cb9d56da96a",
+      "generationId": "cf65f8c6-671f-48d9-8605-5548219ae1aa",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "mango",
+        "es-MX": "mango"
+      }
+    },
+    {
+      "id": "avocado",
+      "symbol": "🥑",
+      "file": "avocado-eb975506.png",
+      "bytes": 56474,
+      "sha256": "eb975506766c476659c62ebc0d0d0bdb68d0d92c629f968c46e812b9d4c30fea",
+      "sourceSha256": "ec50ff7d92f7670a4a20f65a8299750dcb027d29dba7d6d0cbe524b30681cfeb",
+      "generationId": "b2f15324-ac82-469b-abf0-1ad1934df7a4",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "avocado",
+        "es-MX": "aguacate"
+      }
+    },
+    {
+      "id": "strawberry",
+      "symbol": "🍓",
+      "file": "strawberry-63115e38.png",
+      "bytes": 51048,
+      "sha256": "63115e38240901a958e0b95c8790091552e48b0e7f9fef506d69e7c72a861441",
+      "sourceSha256": "ed5116b9d4a73c93eaeff2433971798214aa099d4dbe7666d85d184b6789ac89",
+      "generationId": "d7086fec-e8c6-4dc6-82f7-6d1593c56b3b",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "strawberry",
+        "es-MX": "fresa"
+      }
+    },
+    {
+      "id": "pear",
+      "symbol": "🍐",
+      "file": "pear-74ca2b62.png",
+      "bytes": 43793,
+      "sha256": "74ca2b62a05bbd4123dd9c05bbf99272951bc05dbf9eaaf30e497d8799d42590",
+      "sourceSha256": "2d480cb0ed1c77ff70c23404ef5c0ccfdb221eeb8228853ce31b141bc89073a3",
+      "generationId": "aebf4553-9d40-40fe-97ff-f5bffaddf0d5",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "pear",
+        "es-MX": "pera"
+      }
+    },
+    {
+      "id": "ball",
+      "symbol": "⚽",
+      "file": "ball-c3eadf87.png",
+      "bytes": 77542,
+      "sha256": "c3eadf87696b6f19f4697b6fa10aee436245d9dece1739fa2706a4de2ee2d1e2",
+      "sourceSha256": "6e417299adbf2ef6a2a990fe02f0ddbc33c5495c3655f6222cc8574b1ce7e3ba",
+      "generationId": "8aa2a936-aa48-4360-9aae-45c2365952b7",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "ball",
+        "es-MX": "pelota"
+      }
+    },
+    {
+      "id": "bus",
+      "symbol": "🚌",
+      "file": "bus-a43f9134.png",
+      "bytes": 50442,
+      "sha256": "a43f913452d575aad5e74a9a7c1efdf0a307c54b108c22e2cd033e11e295b174",
+      "sourceSha256": "68d4a148e150ca0081bb48a0d21b32774a19a4f135d081f1bf751d65cdc3b4fa",
+      "generationId": "49144be9-6094-40fd-a37e-0d488f27b0b4",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "bus",
+        "es-MX": "autobús"
+      }
+    },
+    {
+      "id": "cup",
+      "symbol": "☕",
+      "file": "cup-7b63786f.png",
+      "bytes": 48581,
+      "sha256": "7b63786fbde6593ef90c29ff24087eb92a5a1be9101ef906fbde51a394b58ee5",
+      "sourceSha256": "347499b1f0054eba21768756d60d67d9afd1cf64ed2d3c4108bc80bdeb0c8e08",
+      "generationId": "f90cc835-9d84-4720-a560-f4840c5de01f",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "cup",
+        "es-MX": "taza"
+      }
+    },
+    {
+      "id": "backpack",
+      "symbol": "🎒",
+      "file": "backpack-ce227cf0.png",
+      "bytes": 62664,
+      "sha256": "ce227cf0755201842511989f1d670556cd33a795081762ca7fb2e4319b7571ae",
+      "sourceSha256": "4ce7b5bfe87bc97b5ff4ae1e5f7addcdd4e1cc6a08ad8717ab97fd5019768714",
+      "generationId": "1c320d8b-a9ef-4d37-bc20-03936c3e5de4",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "backpack",
+        "es-MX": "mochila"
+      }
+    },
+    {
+      "id": "spoon",
+      "symbol": "🥄",
+      "file": "spoon-bc9ee5cf.png",
+      "bytes": 39184,
+      "sha256": "bc9ee5cfcedaba8e3370fb6382d90c204e4aed920986a60e4358889353d566e4",
+      "sourceSha256": "d7a150e8e1e9dc1fe3fb1b39a3f5e1f0a1f89cc6ab278f4eae6bc5c979e363e2",
+      "generationId": "13f0df0f-5afe-47b1-8185-705d1a170fdf",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "spoon",
+        "es-MX": "cuchara"
+      }
+    },
+    {
+      "id": "crown",
+      "symbol": "👑",
+      "file": "crown-264dfc0b.png",
+      "bytes": 67478,
+      "sha256": "264dfc0bee2c467a60d364da6c9d00186501bf4db6acd8c102e4d987167d9d9d",
+      "sourceSha256": "b2dfb0e311330c9da4ff9723a4d41c2f1d1218ee470c6a5d306bbae6c9859048",
+      "generationId": "4c17ca17-42b8-4b05-989d-f27104945b92",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "crown",
+        "es-MX": "corona"
+      }
+    },
+    {
+      "id": "castle",
+      "symbol": "🏰",
+      "file": "castle-65224cd8.png",
+      "bytes": 63285,
+      "sha256": "65224cd80117b7e1a023744c74956afa8b4b635a7c3942de466d0c9d1f349ec2",
+      "sourceSha256": "b8a655f28ed53ce046a834ee16bd753c0bffae31c6ba66bbde16023e499252e9",
+      "generationId": "c366c851-5419-4a60-89d8-aa1b4512ebce",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "castle",
+        "es-MX": "castillo"
+      }
+    },
+    {
+      "id": "wand",
+      "symbol": "🪄",
+      "file": "wand-91728b69.png",
+      "bytes": 34283,
+      "sha256": "91728b69107c8edee272cbe583d0db28584e163aa7481a37381c7f05b3f0cd33",
+      "sourceSha256": "b2d3d1547d809748ee25a96fffb2d691796d2aa0251abe25466cc90f814911fa",
+      "generationId": "0ea6bd62-e9c4-44f0-960d-0539b9562b0f",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "wand",
+        "es-MX": "varita"
+      }
+    },
+    {
+      "id": "key",
+      "symbol": "🔑",
+      "file": "key-009713c2.png",
+      "bytes": 37447,
+      "sha256": "009713c2d1d358aa4ce297000c189468196e2a60999cd1438cc940cde5f181a6",
+      "sourceSha256": "b0a1ec49fc9d85c6bf11d152a1a38b54f6eaf31986afbf30cdfb6cb68867b0e7",
+      "generationId": "580d6c51-5b0d-4c16-8330-1b2b563e296f",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "key",
+        "es-MX": "llave"
+      }
+    },
+    {
+      "id": "gem",
+      "symbol": "💎",
+      "file": "gem-1fc7d809.png",
+      "bytes": 42650,
+      "sha256": "1fc7d809b270a59d5bc9d0b559d7f46a040a14f2ae572203e5ef8f08e20caa1e",
+      "sourceSha256": "75404f8ce155e380bd073210dcbf4aa094467a950abfa7d67891ce6432ecdd9c",
+      "generationId": "b552f080-7893-434d-9f55-567ece38727b",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "gem",
+        "es-MX": "gema"
+      }
+    },
+    {
+      "id": "flower",
+      "symbol": "🌸",
+      "file": "flower-6920eac3.png",
+      "bytes": 55441,
+      "sha256": "6920eac3f13a553c1fcc5aa706ddf4cd06ea6ede99feb0f983bb89811ed00f85",
+      "sourceSha256": "ad4a82e33140ea12cb8305297c3794f47626827b0c8809365aef634c8992b07d",
+      "generationId": "9f0ab8a7-07a0-4226-bdba-d4eab4ba93a2",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "flower",
+        "es-MX": "flor"
+      }
+    },
+    {
+      "id": "tree",
+      "symbol": "🌳",
+      "file": "tree-6100b988.png",
+      "bytes": 54517,
+      "sha256": "6100b988163d53127e99f8cf5da2017b3ca31b29a1cebea3c035e59a2c18702b",
+      "sourceSha256": "5d90b8586f5d0fdd07d05bc217c73440e8e8221df15b8b1d5b726fff0311f214",
+      "generationId": "ce9e9b41-347b-48ba-9a9d-7d0874c8a2af",
+      "service": "Higgsfield",
+      "model": "gpt_image_2_6",
+      "labels": {
+        "en-US": "tree",
+        "es-MX": "árbol"
+      }
+    }
+  ]
+}

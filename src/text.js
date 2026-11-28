@@ -225,6 +225,7 @@ const es = {
   say: {
     go: '¡Vamos!',
     matchAmount: 'Busca la misma cantidad.',
+    isAmount: (n) => `Hay ${n}.`,
     findIt: ([article, noun]) => `Busca ${article} ${noun}`,
     hereIs: ([article, noun]) => `Aquí está ${article} ${noun}`,
     same: (n, [one, many, g]) =>
@@ -463,6 +464,7 @@ const en = {
   say: {
     go: "Let's go!",
     matchAmount: 'Find the same number.',
+    isAmount: (n) => n === 1 ? 'There is 1.' : `There are ${n}.`,
     findIt: ([article, noun]) => `Find ${article} ${noun}`,
     hereIs: ([article, noun]) => `Here is ${article} ${noun}`,
     same: (n, [one, many]) => (n === 1 ? `1 ${one}. Where is 1 dot?` : `${n} ${many}. Where are ${n} dots?`),
@@ -538,7 +540,8 @@ export function askText(question) {
 
 export function answerText(question) {
   const { say } = t;
-  if (question.doors === 'objects') return say.isCount(question.answer, t.items[question.doorItem]);
+  if (question.doors === 'objects') return t.items[question.doorItem]
+    ? say.isCount(question.answer, t.items[question.doorItem]) : say.isAmount(question.answer);
   if (question.kind === 'same' || question.kind === 'count') return say.isCount(question.answer, t.items[question.item]);
   if (question.kind === 'find') return say.isFind(question.answer);
   if (question.kind === 'more') return say.isMore(question.answer);

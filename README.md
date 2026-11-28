@@ -23,7 +23,7 @@ Before level 1, each age gets a short, untimed movement practice: tap a door, th
 The start screen has four things to pick, one of each: a character, a game, an age, and a level. Each group sits on its own softly tinted strip. The four tints are worked out from the gold used for the pick: blue sits straight across the color wheel from gold, so the strips are four cool tints spaced evenly around blue (orchid, periwinkle, sky, aqua), all with the same lightness and strength. Gold is then the only warm color on the card, so the pick stands out on every strip, and going down the card the hue steps toward the green of Play. The values and the reasoning are in a comment in `src/style.css`. and in each one the thing that is picked is gold and a bit bigger than the rest; nothing moves or hides when something is picked. The characters are at the top (the chosen one is big, with its name, and the others stand smaller beside it; all of them are always on the screen), then the games in rows of four on a phone and one row on a tablet (every game keeps its picture and name, and the picked one grows a little where it stands), then one row of age buttons (3, 4, 5, and 6+) and, under it, the ten levels of the chosen game: two rows of five where the screen is tall enough, one row of small buttons where it is not. The level about to be played is gold with a ring of light around it (a white ring and a soft glow), because gold alone was easy to miss next to the pale gold of a cleared level. It starts on the next level to clear, or on level 10 once all ten are cleared, and tapping a cleared level moves the ring there. Nothing on the start screen scrolls; the tiles get shorter on short or wide screens so Play always stays in view.
 
 - Picking an age is the only difficulty setting. Every game has its own ten levels for each age.
-- A level is one run of 10 doors. Getting 7 or more right clears it and opens the next one. Fewer than 7 changes nothing: the same level is there to try again.
+- A level is five doors at ages 3–4, or six at ages 5+. Four correct answers clear it and open the next one. Otherwise the same level is available to try again. Saved progress and stickers are preserved.
 - Each level adds a little: one more color or shape, a bigger number, a harder pattern. Some levels mix what came before, as a review.
 - Clearing a level earns a sticker, a different one for each level of each game. It is shown on the end screen, and from then on it takes the place of that level's number on the start screen. A cleared level can be tapped to play it again. Levels that are not open yet are grey.
 - Progress is saved for each age and each game, so two children of different ages can share a device by tapping their own age first.
@@ -45,15 +45,15 @@ The youngest number levels were revised on 28 November after play feedback: chan
 | 1 | Match 1–3 strawberries to strawberries, in rows |
 | 2 | Repeat the same task with apples |
 | 3 | Strawberry answers use a different, tidy arrangement |
-| 4 | Apples, strawberries and balls vary; each question still matches the same object |
+| 4 | Apples, strawberries, balls and flowers vary; each question still matches the same object |
 | 5 | Match strawberries to the same number of apples |
 | 6 | Different-object pairs and tidy arrangements vary |
 | 7 | Match strawberries to dots, still 1–3 |
 | 8 | Add a written number alongside the dots |
-| 9 | Return to object matching and introduce groups of 4 |
+| 9 | Return to object matching up to 4; add bananas, pears, crowns and gems |
 | 10 | Mix the practiced formats with quantities up to 4 |
 
-Age 4 repeats picture matching before introducing quantities up to 5, different-object matching, dots, separate more/fewer levels, numbers with dots, numeral-to-dots matching, and finally mixed review. Ages 5 and 6+ retain their existing plans. The precise sequence is a design choice informed by foundational number guidance and play feedback, not a validated curriculum. Seven correct answers out of ten remain the condition for unlocking the next level.
+Age 4 repeats picture matching before introducing quantities up to 5, different-object matching, dots, separate more/fewer levels, numbers with dots, numeral-to-dots matching, and finally mixed review. The final review includes more library objects: keys, wands, castles, buses, cups, backpacks, spoons, trees, mangoes and avocados. New objects use spoken counting help without requiring children to know their names. Ages 5 and 6+ retain their existing question plans. The precise sequence, five/six-door round lengths and four-correct threshold are design choices to assess through play feedback, not a validated curriculum.
 
 The ages are typical expectations, not rules. Pick the age whose levels fit the child, whatever their birthday says. The sources for this batching are under "What the learning steps are based on" below.
 
@@ -69,7 +69,7 @@ Endless mode is on the settings screen (the ⚙️ button), under "Para adultos 
 
 ## How a run works
 
-- A run is 10 doors. It never ends early.
+- A run is five doors at ages 3–4 and six at ages 5+. Per-question thinking time stays unchanged; the full 8.5-second victory dance follows every ordinary round.
 - A right door opens, with confetti and a short celebration. Every third right answer earns a special trick. The dinosaur mixes roars, stomps, wiggles, hops, backflips, double spins, and dances; the princess twirls, waves, curtsies, and dances. The ninja adds cartwheels, triple spins, kicks, bows and martial-arts flourishes, with relaxed shoulders and bent elbows. Moves shuffle through the full set before repeating.
 - The selected portrait stays animated. Hovering or keyboard-focusing another character animates that portrait; leaving returns to the selected one. Characters mostly wave gently (the limbless apple bobs), with one brief trick after 7 seconds and 8 seconds of waving between later tricks. Reduced-motion preferences keep still portraits.
 - Ordinary runs end with all four characters celebrating on a stage for 8.5 seconds before the results card. The dinosaur opens with its big silent roar, then joins the others dancing. Its resting head sits slightly lower, including in the picker. Endless mode keeps its short 2.4-second finish. Home has an original Higgsfield house illustration and a visible localized label.
@@ -204,7 +204,9 @@ The file must contain a line `ELEVENLABS_API_KEY=...` for recording and a line `
 
 ## The little pictures
 
-The small pictures (the crown, the dog, the banana, the game icons, the level stickers, the stars, the flags, and the pictures on buttons such as ⚙️ and 🏠) are written in the game's files as emoji, because that is the easiest way to name them. They are never drawn with the device's own emoji font, which would show Apple's artwork on an iPhone, Google's on Android and Microsoft's on Windows. Each one is shown as a picture file from Google's [Noto Emoji](https://github.com/googlefonts/noto-emoji), which comes with the game in `public/art/emoji/`, so the game looks the same on every device.
+The small pictures are named with emoji in the source but rendered from bundled artwork, so they look consistent on every device. Eighteen approved Higgsfield library pictures are now in `public/art/objects/`, including fruit, everyday objects, princess objects, flowers and trees. `src/object-art.js` selects the same picture for both the question and its doors, including the existing fruit and princess games. Other pictures use Google's [Noto Emoji](https://github.com/googlefonts/noto-emoji) from `public/art/emoji/`.
+
+The object exports total about 920 KiB: 256px transparent PNGs centered and sized from the library's approved visible bounds. Original images and generation records stay in the local `art-library/`; the bundled `provenance.json` records source hashes and generation IDs without account URLs. `scripts/export-object-art.mjs` reproduces exports using a supplied Playwright module path. These generated variants used licensed Noto art as a style reference; upstream notices are retained.
 
 - `src/emoji.js` turns an emoji into its picture, on the page and on the door signs. Only if a picture is missing or cannot be loaded does the device's own emoji show in its place.
 - After writing a new emoji anywhere in the game, run `node scripts/fetch-emoji.mjs`. It downloads the pictures that are not yet in the folder, from the release of Noto Emoji named at the top of the script, and lists the ones no longer used.

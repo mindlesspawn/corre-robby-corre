@@ -53,9 +53,14 @@ export const CONFIG = {
   speedStepsLostOnMiss: 2, // a wrong answer slows things down again
 
   // --- A run ---------------------------------------------------------------
-  // A run is a fixed number of doors and never ends early. A wrong door bumps the
+  // A run is a short, fixed number of doors. A wrong door bumps the
   // runner back; the next right door brings it forward again.
-  doorsPerRun: 10,
+  rounds: {
+    3: { doors: 5, clearAt: 4 },
+    4: { doors: 5, clearAt: 4 },
+    5: { doors: 6, clearAt: 4 },
+    6: { doors: 6, clearAt: 4 },
+  },
   trickEvery: 3, // every third right answer the runner does a special trick
   celebrateTime: 8.5, // let the whole cast dance before the results card
   endlessCelebrateTime: 2.4,
@@ -68,12 +73,6 @@ export const CONFIG = {
     minTravel: 0.85, // the absurd top speed: under a second from doors appearing to arriving
     minSteps: 3, // questions come from at least this many of a game's first steps
   },
-
-  // --- Levels --------------------------------------------------------------
-  // The levels are listed in src/questions.js. A level is one run of doors, and this many
-  // right answers clear it and open the next one. Seven of ten is far more than guessing
-  // gives (about three), and still forgiving.
-  clearAt: 7,
 
   // --- Support ---------------------------------------------------------------
   // The game is free and has no ads. This is where a grown-up can leave a tip if they
@@ -92,6 +91,9 @@ export const CONFIG = {
   gapAfterCorrect: 0.6,
   gapAfterWrong: 1.6, // longer, so the right door can be seen
 };
+
+// Round lengths and thresholds are playtesting choices, not developmental norms.
+export const roundRules = (age) => CONFIG.rounds[age] ?? CONFIG.rounds[CONFIG.age];
 
 // The door colors, which are also the colors taught in the colors game.
 // Their names in each language are in src/text.js.

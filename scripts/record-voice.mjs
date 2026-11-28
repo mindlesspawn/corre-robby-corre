@@ -108,7 +108,10 @@ function allLines() {
   for (let n = 1; n <= 10; n++) add(t.say.finish(n));
 
   // Counting: things and fingers
-  for (const item of [...Object.keys(ITEMS), FINGERS]) {
+  for (let n = 1; n <= 5; n++) {
+    add(spokenAnswer({ kind: 'same', doors: 'objects', doorItem: 'crown', answer: n }));
+  }
+  for (const item of [...Object.keys(ITEMS).filter(item => t.items[item]), FINGERS]) {
     add(askText({ kind: 'count', item, answer: 1 }));
     for (let n = 1; n <= 10; n++) {
       const question = { kind: 'count', item, answer: n };

@@ -2,14 +2,14 @@
 //
 // The game's files name its small pictures with emoji ('👑', '🐶', '⭐'), because that
 // is the easiest way to write them down. But an emoji is never drawn with the device's
-// own emoji font: that would show Apple's artwork on an iPhone, Google's on Android and
-// Microsoft's on Windows. Each one is shown as a picture file from Google's Noto Emoji,
-// which comes with the game in public/art/emoji (its licence is in that folder), so the
-// game looks the same everywhere.
+// own emoji font: that would vary by device. Reviewed library pictures take priority;
+// other symbols use bundled Noto Emoji (public/art/emoji, with its licence).
 //
 // After writing a new emoji anywhere in the game, run "node scripts/fetch-emoji.mjs" to
 // fetch its picture. Only if a picture is missing or fails to load does the device's own
 // emoji show in its place.
+
+import { OBJECT_ART } from './object-art.js';
 
 // One emoji: a flag (two regional letters), or a picture with anything joined to it.
 const EMOJI =
@@ -18,6 +18,7 @@ const EMOJI =
 // Where an emoji's picture is. Noto Emoji names its files by the emoji's code points in
 // hex, joined by "_", leaving out the "show as a picture" mark (FE0F): 👑 is emoji_u1f451.
 export function emojiFile(emoji) {
+  if (OBJECT_ART[emoji]) return OBJECT_ART[emoji];
   const points = [...emoji].map((char) => char.codePointAt(0)).filter((point) => point !== 0xfe0f);
   return `./art/emoji/emoji_u${points.map((point) => point.toString(16).padStart(4, '0')).join('_')}.svg`;
 }

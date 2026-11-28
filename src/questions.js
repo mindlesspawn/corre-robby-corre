@@ -2,7 +2,7 @@
 //
 // GAMES lists each game the player can pick on the start screen. For every age (3, 4, 5,
 // and 6 for six and older) a game has ten levels, easiest first. A level is one run of
-// doors. Getting enough of them right (clearAt in config.js) clears the level and opens
+// doors. Getting enough of them right (rounds in config.js) clears the level and opens
 // the next one, and each level adds a little: one more color, a bigger number, a harder
 // pattern. What each age is given follows early-childhood sources, listed in the README.
 //
@@ -171,6 +171,10 @@ function formFor(id, strength) {
 
 const same = (max, how = {}) => ({ kind: 'same', max, ...how });
 const matchingItems = ['strawberry', 'apple', 'ball'];
+const familiarItems = [...matchingItems, 'flower'];
+const fruitItems = [...familiarItems, 'banana', 'pear'];
+const treasureItems = [...fruitItems, 'crown', 'gem'];
+const libraryItems = [...treasureItems, 'mango', 'avocado', 'key', 'wand', 'castle', 'bus', 'cup', 'backpack', 'spoon', 'tree'];
 const objects = (max, how = {}) => same(max, { doors: 'objects', items: matchingItems, ...how });
 const find = (max) => ({ kind: 'find', max });
 const more = (max, gap) => ({ kind: 'more', max, gap });
@@ -229,27 +233,27 @@ export const GAMES = {
         objects(3, { items: ['strawberry'] }),
         objects(3, { items: ['apple'] }),
         objects(3, { items: ['strawberry'], arrangement: 'cluster' }),
-        objects(3, { arrangement: 'varied' }),
+        objects(3, { items: familiarItems, arrangement: 'varied' }),
         objects(3, { items: ['strawberry'], crossItems: ['apple'] }),
-        objects(3, { crossItems: matchingItems, arrangement: 'varied' }),
+        objects(3, { items: familiarItems, crossItems: familiarItems, arrangement: 'varied' }),
         same(3, { items: ['strawberry'], doors: 'dots' }),
         same(3, { items: ['strawberry'], doors: 'both' }),
-        objects(4, { arrangement: 'varied' }),
-        mix(objects(4, { arrangement: 'varied' }), objects(4, { crossItems: matchingItems }),
+        objects(4, { items: treasureItems, arrangement: 'varied' }),
+        mix(objects(4, { items: treasureItems, arrangement: 'varied' }), objects(4, { items: treasureItems, crossItems: treasureItems }),
           same(4, { items: matchingItems, doors: 'dots' }), same(4, { items: matchingItems, doors: 'both' })),
       ],
       // A picture-matching warm-up, then up to 5, comparisons, and supported numerals.
       4: [
         objects(3),
-        objects(5, { arrangement: 'varied' }),
-        objects(5, { crossItems: matchingItems, arrangement: 'varied' }),
+        objects(5, { items: fruitItems, arrangement: 'varied' }),
+        objects(5, { items: fruitItems, crossItems: fruitItems, arrangement: 'varied' }),
         same(5, { items: matchingItems, doors: 'dots' }),
         more(5, 2),
         fewer(5, 2),
         count(5, 'both', matchingItems),
         find(5),
         count(5, undefined, matchingItems),
-        mix(count(5, 'both', matchingItems), find(5), compare(5, 1), objects(5, { arrangement: 'varied' })),
+        mix(count(5, 'both', matchingItems), find(5), compare(5, 1), objects(5, { items: libraryItems, arrangement: 'varied' })),
       ],
       // Counting to 10, what number comes next, bigger amounts, and sums shown with pictures.
       5: [
@@ -496,8 +500,13 @@ export const ITEMS = {
   strawberry: '🍓',
   butterfly: '🦋',
   frog: '🐸',
+  banana: '🍌', pear: '🍐', mango: '🥭', avocado: '🥑',
+  crown: '👑', gem: '💎', key: '🔑', wand: '🪄', castle: '🏰',
+  bus: '🚌', cup: '☕', backpack: '🎒', spoon: '🥄', tree: '🌳',
 };
-const ITEM_IDS = Object.keys(ITEMS);
+// Named counting uses the existing recorded vocabulary. New library objects first
+// appear in visual quantity matching, whose spoken help counts without naming them.
+const ITEM_IDS = ['apple', 'star', 'ball', 'flower', 'strawberry', 'butterfly', 'frog'];
 
 // Fingers are shown as pictures of hands (public/art/hands) instead of a row of little things.
 // FINGER_SHARE is how often a counting question uses them: 0 never, 1 always.

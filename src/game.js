@@ -2,7 +2,7 @@
 // It knows nothing about menus, saving, or speech. It reports what happens through "events".
 
 import * as THREE from 'three';
-import { COLORS, CONFIG, DOOR_COLORS, THEME } from './config.js';
+import { COLORS, CONFIG, DOOR_COLORS, THEME, roundRules } from './config.js';
 import { buildCharacter, disposeObject } from './looks.js';
 import { CHARACTERS } from './characters.js';
 import { buildScenery, createPathTexture, PATH_REPEAT, sceneFor } from './scenery.js';
@@ -605,6 +605,8 @@ export class Game {
 
   // --- Questions ------------------------------------------------------------
 
+  get round() { return roundRules(this.age); }
+
   travelTime() {
     if (this.endless) return this.endlessTravel;
     return Math.max(CONFIG.minTravelTime, this.pace.travel - CONFIG.travelTimeStep * this.speedSteps);
@@ -694,7 +696,7 @@ export class Game {
       this.drawSign(door, question.choices[i]);
     });
 
-    if (this.mode !== 'tutorial') this.events.onQuestion?.(question, { level, index: this.doorsDone, total: CONFIG.doorsPerRun });
+    if (this.mode !== 'tutorial') this.events.onQuestion?.(question, { level, index: this.doorsDone, total: this.round.doors });
   }
 
   // The lane choice is fixed just before the doors arrive.
@@ -716,7 +718,7 @@ export class Game {
       question: this.row.question,
       score: this.score,
       results: [...this.results],
-      total: CONFIG.doorsPerRun,
+      total: this.round.doors,
       endless: this.endless,
       travel: this.row.travelTime, // seconds this row of doors took to arrive
     });
@@ -784,7 +786,7 @@ export class Game {
       this.pushedBack = false;
       this.startDance();
     }
-    this.events.onFinishing?.({ score: this.score, total: CONFIG.doorsPerRun, endless: this.endless });
+    this.events.onFinishing?.({ score: this.score, total: this.round.doors, endless: this.endless });
   }
 
   // --- Every frame ----------------------------------------------------------
@@ -874,7 +876,7 @@ export class Game {
       if (this.gapTimer > 0) return;
       // Let the voice finish what it is saying before the next doors come, within reason.
       if (!this.endless && this.gapTimer > -CONFIG.maxWaitForVoice && this.events.isSpeaking?.()) return;
-      if (!this.endless && this.doorsDone >= CONFIG.doorsPerRun) this.startFinish();
+      if (!this.endless && this.doorsDone >= this.round.doors) this.startFinish();
       else this.nextQuestion();
       return;
     }
@@ -943,7 +945,7 @@ export class Game {
       this.events.onRunEnd?.({
         endless: this.endless,
         score: this.score,
-        total: CONFIG.doorsPerRun,
+        total: this.round.doors,
         level: this.level,
         results: [...this.results],
       });

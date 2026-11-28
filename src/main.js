@@ -3,7 +3,7 @@
 // The rounded letters, bundled with the game so they also work with no internet.
 import '@fontsource-variable/fredoka';
 import './style.css';
-import { COLORS, CONFIG } from './config.js';
+import { COLORS, CONFIG, roundRules } from './config.js';
 import { CHARACTERS } from './characters.js';
 import { Game } from './game.js';
 import { renderThumbnails } from './looks.js';
@@ -564,6 +564,7 @@ function startRun(endless = false, skipTutorial = false) {
   runGame = store.game();
   runLevel = currentLevel();
   runResults = [];
+  el.progress.replaceChildren(...Array.from({ length: roundRules(store.age()).doors }, () => tag('i')));
   currentQuestion = null;
   game.setCharacter(currentCharacter());
   setMusicSpeed(1);
@@ -707,7 +708,7 @@ const gameEvents = {
     $('dance-title').hidden = false;
     sfx.fanfare();
     // Clearing a level is the big moment.
-    if (score >= CONFIG.clearAt) wow(t.levelDone(runLevel + 1), true);
+    if (score >= game.round.clearAt) wow(t.levelDone(runLevel + 1), true);
     speak(score > 0 ? t.say.finish(score) : t.say.finishZero);
   },
 
@@ -735,7 +736,7 @@ function finishRun({ score, total, endless }) {
   // Enough right answers clear the level and open the next one. Playing a cleared level
   // again changes nothing, and an endless run is not a level.
   const cleared = store.cleared(runGame);
-  const passed = !endless && score >= CONFIG.clearAt;
+  const passed = !endless && score >= game.round.clearAt;
   if (passed && runLevel === cleared) store.setCleared(runGame, cleared + 1);
   pickedLevel = null;
   el.wow.hidden = true;
@@ -743,7 +744,7 @@ function finishRun({ score, total, endless }) {
   $('btn-over-scores').hidden = !endless; // the high score table is for endless runs
   el.overLevel.classList.toggle('passed', passed);
   if (passed) write(el.overLevel, store.cleared(runGame) >= LEVELS ? t.allCleared : t.levelCleared(runLevel + 1));
-  else write(el.overLevel, t.levelAgain(runLevel + 1, CONFIG.clearAt));
+  else write(el.overLevel, t.levelAgain(runLevel + 1, game.round.clearAt));
   // A child who has cleared all ten levels of a game is moved on to the next game that
   // still has levels to clear, so the big button always leads somewhere new.
   if (!endless && store.cleared(runGame) >= LEVELS) {
@@ -764,7 +765,8 @@ function finishRun({ score, total, endless }) {
 
   el.overTitle.textContent = friendlyTitle(score, total, endless);
   el.overScore.textContent = String(score);
-  el.overStars.hidden = endless; // the row of ten stars only makes sense for a run of ten doors
+  el.overStars.hidden = endless;
+  el.overStars.style.gridTemplateColumns = `repeat(${Math.min(total, 6)}, auto)`;
   el.overStars.replaceChildren(
     ...Array.from({ length: total }, (_, i) => {
       const star = tag('span', i < score ? 'earned' : '', '⭐');
@@ -1279,7 +1281,7 @@ async function init() {
   el.title.replaceChildren(...CONFIG.title.split(' ').map((word) => tag('span', '', word)));
   el.title.setAttribute('aria-label', CONFIG.title);
   el.nameInput.maxLength = CONFIG.nameMaxLength;
-  el.progress.replaceChildren(...Array.from({ length: CONFIG.doorsPerRun }, () => tag('i')));
+  el.progress.replaceChildren(...Array.from({ length: roundRules(CONFIG.age).doors }, () => tag('i')));
 
   // Fetch the hand pictures now, so they are ready when a question needs them.
   for (let fingers = 1; fingers <= 5; fingers++) new Image().src = handPicture(fingers);

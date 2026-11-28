@@ -99,6 +99,10 @@
     "81bf21fe4d96.mp3",
     6.72
   ],
+  "1, 2, 3, 4, 5. There are 5.": [
+    "d053ad8960b0.mp3",
+    6.08
+  ],
   "1, 2, 3, 4. There are 4 apples": [
     "8e8fd3522ddc.mp3",
     5.67
@@ -130,6 +134,10 @@
   "1, 2, 3, 4. There are 4 strawberries": [
     "0bb7a988bdfd.mp3",
     5.75
+  ],
+  "1, 2, 3, 4. There are 4.": [
+    "88ff73d0bc16.mp3",
+    4.96
   ],
   "1, 2, 3. There are 3 apples": [
     "273a5b29573f.mp3",
@@ -163,6 +171,10 @@
     "63e99ff3c134.mp3",
     4.78
   ],
+  "1, 2, 3. There are 3.": [
+    "eb1e14cd7392.mp3",
+    4.16
+  ],
   "1, 2. There are 2 apples": [
     "d2e33f189484.mp3",
     3.74
@@ -194,6 +206,10 @@
   "1, 2. There are 2 strawberries": [
     "bfb38fa92627.mp3",
     3.82
+  ],
+  "1, 2. There are 2.": [
+    "22cb01659ee4.mp3",
+    3.28
   ],
   "2 apples. Where are 2 dots?": [
     "5fd64c9cb0de.mp3",
@@ -1358,6 +1374,10 @@
   "There is 1 strawberry": [
     "01f8eec26648.mp3",
     2.14
+  ],
+  "There is 1.": [
+    "e78b4df5ae04.mp3",
+    1.52
   ],
   "This one has fewer. It has 1.": [
     "5698577d616b.mp3",
