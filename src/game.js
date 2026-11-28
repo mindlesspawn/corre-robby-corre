@@ -736,7 +736,7 @@ export class Game {
     this.drawSign(door, row.question.answer, 'signRight');
     this.popSparks(LANE_X[row.chosen], 1.6, this.runnerZ - 0.6);
     // Mostly a jump and a spin; every so often a special trick (a backflip, a dance...).
-    const trick = this.score % CONFIG.trickEvery === 0;
+    const trick = this.score % CONFIG.trickEvery === 0 && (this.endless || this.doorsDone < this.round.doors);
     const move = this.character.react(trick ? 'trick' : 'cheer');
     if (this.endless) {
       // Every right answer makes the belt faster.

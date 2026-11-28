@@ -56,12 +56,12 @@ export const CONFIG = {
   // A run is a short, fixed number of doors. A wrong door bumps the
   // runner back; the next right door brings it forward again.
   rounds: {
-    3: { doors: 5, clearAt: 4 },
-    4: { doors: 5, clearAt: 4 },
+    3: { doors: 6, clearAt: 4 },
+    4: { doors: 6, clearAt: 4 },
     5: { doors: 6, clearAt: 4 },
     6: { doors: 6, clearAt: 4 },
   },
-  trickEvery: 3, // every third right answer the runner does a special trick
+  trickEvery: 3, // every third right answer; the final door leads into the party instead
   celebrateTime: 8.5, // let the whole cast dance before the results card
   endlessCelebrateTime: 2.4,
 

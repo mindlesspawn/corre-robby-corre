@@ -8,10 +8,10 @@ import { ITEMS, makeQuestion } from '../src/questions.js';
 import { OBJECT_ART } from '../src/object-art.js';
 import { emojiFile } from '../src/emoji.js';
 
-test('ordinary rounds stop at the age-specific boundary; endless rounds continue', () => {
+test('ordinary rounds stop after six gates at every age; endless rounds continue', () => {
   for (const age of [3, 4, 5, 6]) for (const endless of [false, true]) {
     const { doors, clearAt } = roundRules(age);
-    assert.equal(doors, age <= 4 ? 5 : 6);
+    assert.equal(doors, 6);
     assert(clearAt > doors / 2 && clearAt < doors);
     let questions = 0, finished = 0;
     const game = Object.assign(Object.create(Game.prototype), {
@@ -26,6 +26,26 @@ test('ordinary rounds stop at the age-specific boundary; endless rounds continue
     assert.equal(questions, endless ? 2 : 1);
   }
   assert.equal(CONFIG.celebrateTime, 8.5);
+});
+
+test('the third correct answer gets a trick and the sixth gate leads into the party', () => {
+  for (const endless of [false, true]) {
+    const reactions = [];
+    let parties = 0, questions = 0;
+    const game = Object.assign(Object.create(Game.prototype), {
+      age: 3, endless, endlessTravel: 5, score: 0, doorsDone: 0, results: [], speedSteps: 0,
+      row: { chosen: 0, question: { answer: 1 } }, doors: [{}], runnerZ: 0,
+      character: { react(move) { reactions.push(move); } }, events: {},
+      drawSign() {}, popSparks() {}, report() {},
+      startFinish() { parties++; }, nextQuestion() { questions++; },
+    });
+    for (let i = 0; i < 6; i++) game.answeredRight();
+    assert.deepEqual(reactions, ['cheer', 'cheer', 'trick', 'cheer', 'cheer', endless ? 'trick' : 'cheer']);
+    game.row.state = 'none'; game.gapTimer = 0;
+    game.updateRow(1 / 60);
+    assert.equal(parties, endless ? 0 : 1);
+    assert.equal(questions, endless ? 1 : 0);
+  }
 });
 
 test('approved object exports are small, intact and selected by both picture renderers', async () => {
