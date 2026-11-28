@@ -8,7 +8,7 @@ The first time it is opened, the game asks which language to use: two big button
 
 Pick a game on the start screen.
 
-- **Números (numbers):** small amounts as dots, comparing more and fewer, counting pictures and fingers, written numbers, what number comes next, then sums.
+- **Números (numbers):** start by matching small groups of the same objects, then introduce new arrangements, different objects, dots and supported numerals. Older children compare more and fewer, count pictures and fingers, read numbers, find what comes next, and add.
 - **Colores (colors):** see a color and find the door of that color, then find it from hearing its name alone. Ten colors in all.
 - **Princesa (princess):** see a crown, a castle, or a unicorn and find its picture, then find it from hearing its name alone. Thirteen things in all. Made for a three year old.
 - **Animales (animals):** the same game with a dog, a cat, a cow and twelve more animals.
@@ -31,12 +31,29 @@ The start screen has four things to pick, one of each: a character, a game, an a
 
 | Age | Numbers | Colors | Princess things, animals, fruit | Shapes | Patterns |
 | --- | --- | --- | --- | --- | --- |
-| 3 | Amounts up to 3, then 4, seen at a glance; more and fewer with very different amounts | Match by sight up to 7 colors; find up to 5 by name | Match by sight up to 9; find up to 5 by name | Circle, square, and triangle, then star, heart, and rectangle | None |
-| 4 | Amounts up to 5; close amounts; written numbers up to 5, first with their dots | Find up to 7 by name, then colors that look alike | Find up to 9 by name | Up to 9 shapes by sight, 8 by name | Two-part rows (red, blue), then rows with a double (red, red, blue) |
+| 3 | Match groups of 1–3, then 4: same objects, changed arrangements, different objects, dots, then numbers with dots | Match by sight up to 7 colors; find up to 5 by name | Match by sight up to 9; find up to 5 by name | Circle, square, and triangle, then star, heart, and rectangle | None |
+| 4 | Picture matching up to 5, then more/fewer and written numbers, first with dots | Find up to 7 by name, then colors that look alike | Find up to 9 by name | Up to 9 shapes by sight, 8 by name | Two-part rows (red, blue), then rows with a double (red, red, blue) |
 | 5 | Counting up to 10; what number comes next; amounts up to 10; sums up to 10 with pictures | All 10 by name, then colors that look alike | All of them by name | All 9 by name, then shapes that look alike | Up to three-part rows and doubled pairs |
 | 6+ | Sums written only as numbers: up to 10, up to 20, then with two-digit numbers | All 10 by name, then every set of colors that look alike | All of them by name | All 9 by name, then shapes that look alike | Four-part rows |
 
 The exact levels are in `src/questions.js`, one line each.
+
+The youngest number levels were revised on 28 November after play feedback: changing the question pictures, answer format and rule together was too large a first step. The example stays visible, and object choices get the same extra counting time as dot choices. Progress and earned stickers are preserved; a cleared level can be replayed.
+
+| Age 3 level | What changes |
+| --- | --- |
+| 1 | Match 1–3 strawberries to strawberries, in rows |
+| 2 | Repeat the same task with apples |
+| 3 | Strawberry answers use a different, tidy arrangement |
+| 4 | Apples, strawberries and balls vary; each question still matches the same object |
+| 5 | Match strawberries to the same number of apples |
+| 6 | Different-object pairs and tidy arrangements vary |
+| 7 | Match strawberries to dots, still 1–3 |
+| 8 | Add a written number alongside the dots |
+| 9 | Return to object matching and introduce groups of 4 |
+| 10 | Mix the practiced formats with quantities up to 4 |
+
+Age 4 repeats picture matching before introducing quantities up to 5, different-object matching, dots, separate more/fewer levels, numbers with dots, numeral-to-dots matching, and finally mixed review. Ages 5 and 6+ retain their existing plans. The precise sequence is a design choice informed by foundational number guidance and play feedback, not a validated curriculum. Seven correct answers out of ten remain the condition for unlocking the next level.
 
 The ages are typical expectations, not rules. Pick the age whose levels fit the child, whatever their birthday says. The sources for this batching are under "What the learning steps are based on" below.
 
@@ -76,10 +93,10 @@ The steps were checked on 26 November 2026 against published early-childhood tea
 
 | What the game does | Why | Source |
 | --- | --- | --- |
-| Starts with amounts of 1 to 3, shown as pictures and dots and said aloud | Recognising very small amounts at a glance comes first; start with one to three items | 1, 3 |
-| Asks "more" and "fewer" before any written numbers | Comparing comes straight after counting, and before numerals | 1, 2 |
-| Brings in written numbers late, each with its dots, then on their own | Numerals are taught once children can recognise, count, and compare amounts; linking a numeral to an amount up to 5 is expected by about age 5 | 1, 2, 4 |
-| Shows amounts as fingers and as dice-style dots. When fingers or things are being matched, the doors are sometimes dots alone and sometimes a number with its dots underneath | Fingers are a recommended informal tool and dice patterns are standard examples. Written numbers are meant to arrive together with the amount they stand for, and matching in more than one way (things to dots, things to a number) is how the link between them is built. | 1, 2, 3 |
+| Starts with amounts of 1 to 3 and repeated object matching | Guidance supports small collections and repeating foundational practice. Using identical objects first is our choice to reduce competing demands. | 1, 3; implementation choice |
+| Introduces more/fewer after picture and dot matching in Age 4 | Recognizing/counting quantities supports comparing; the exact level placement is a design choice. | 1, 2 |
+| Introduces numerals alongside dots before asking for unsupported numerals | Pictures connect a written numeral to its quantity. These skills vary between children, so age is a starting guide. | 1, 2, 4 |
+| Changes representations in stages, with mixed review later | Objects, fingers and dots offer different ways to represent quantity. Sources support making these connections; they do not prescribe random format changes on each beginner question. | 1, 2, 3; implementation choice |
 | Keeps sums for ages 3 to 5 at 10 or less, shown with pictures | Adding up to 5 is expected by about age 5; some four year olds can find sums up to 10 with objects or fingers; sums written only as numbers, and sums to 20, come later | 2, 5, 6 |
 | Starts shapes with a circle, a square, and a triangle | Recognising and naming a typical circle, square, and sometimes a triangle is expected at 3 to 4; matching identical shapes comes earlier | 2, 3 |
 | Shows and says the right answer after a mistake, and adjusts difficulty in small steps | Feedback that explains, plus levelling, is what separated maths apps that helped from those that did not | 7, 8 |

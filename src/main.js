@@ -411,7 +411,7 @@ function showQuestion(question, solved = false) {
     parts.push(tag('span', solved ? 'numeral answer' : 'numeral', String(question.answer)));
   } else if (question.kind === 'same' || question.kind === 'count') {
     parts.push(things(question.answer, question.item));
-    if (solved) parts.push(' = ', answer());
+    if (solved && question.doors !== 'objects') parts.push(' = ', answer());
   } else if (question.kind === 'thing' || question.kind === 'shape') {
     // Listening steps hide the picture until it is answered, unless the voice is off.
     if (solved || question.show || !canSpeak()) {

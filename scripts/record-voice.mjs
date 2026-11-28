@@ -100,6 +100,7 @@ function allLines() {
   const add = (text) => text && lines.add(text);
 
   add(t.say.go);
+  add(t.say.matchAmount);
   add(t.tutorialTap);
   add(t.tutorialSwipe);
   t.say.praise.forEach(add);

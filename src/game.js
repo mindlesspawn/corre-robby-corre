@@ -7,8 +7,9 @@ import { buildCharacter, disposeObject } from './looks.js';
 import { CHARACTERS } from './characters.js';
 import { buildScenery, createPathTexture, PATH_REPEAT, sceneFor } from './scenery.js';
 import { drawFace, faceSpot } from './faces.js';
-import { LEVELS, SHAPES, THINGS, makeQuestion, shuffle } from './questions.js';
+import { ITEMS, LEVELS, SHAPES, THINGS, makeQuestion, shuffle } from './questions.js';
 import { emojiImage } from './emoji.js';
+import { objectLayout } from './quantity-layout.js';
 
 const LANE_X = [-CONFIG.laneWidth, 0, CONFIG.laneWidth];
 const BELT_HALF = CONFIG.laneWidth * 1.5;
@@ -40,7 +41,7 @@ function thingsToCount(question) {
   const { kind, answer, choices, doors } = question;
   const shown = kind === 'same' || kind === 'count' ? answer : kind === 'add' && question.pictures ? question.a + question.b : 0;
   const numbers = ['same', 'count', 'find', 'more', 'fewer'].includes(kind);
-  const dots = numbers && (doors === 'dots' || doors === 'both') ? Math.max(...choices) : 0;
+  const dots = numbers && ['dots', 'both', 'objects'].includes(doors) ? Math.max(...choices) : 0;
   return shown + dots;
 }
 
@@ -278,6 +279,27 @@ export class Game {
     g.clearRect(0, 0, w, h);
     g.fillStyle = back;
     g.fillRect(0, 0, w, h);
+
+    if (this.row.question?.doors === 'objects') {
+      const { doorItem, doorLayout } = this.row.question;
+      const emoji = ITEMS[doorItem];
+      const picture = emojiImage(emoji, () => {
+        if (door.signTurn === turn) this.drawSign(door, value, mood);
+      });
+      const size = h * 0.29; // Same size for every amount, including the wrong answers.
+      for (const [x, y] of objectLayout(value, doorLayout)) {
+        if (picture?.img) g.drawImage(picture.img, x * w - size / 2, y * h - size / 2, size, size);
+        else if (picture?.failed) {
+          g.font = `${Math.round(size)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+          g.fillStyle = ink;
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText(emoji, x * w, y * h);
+        }
+      }
+      door.texture.needsUpdate = true;
+      return;
+    }
 
     if (this.row.question?.doors === 'dots') {
       g.fillStyle = ink;

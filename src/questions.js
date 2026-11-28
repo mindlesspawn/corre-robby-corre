@@ -7,8 +7,7 @@
 // pattern. What each age is given follows early-childhood sources, listed in the README.
 //
 // Kinds of question:
-//   same     the banner shows a few things and says how many; find the door with that
-//            many dots, or with that number (shown with its dots underneath)
+//   same     match the banner's amount to objects, then dots or a number with dots
 //   count    the banner shows a few things; find the door with the number that says how many
 //   find     the banner shows a number; find the door with that many dots
 //   more     find the door with the most dots ("fewer": the door with the least).
@@ -170,12 +169,14 @@ function formFor(id, strength) {
 
 // --- Short ways to write a level --------------------------------------------------------
 
-const same = (max) => ({ kind: 'same', max }); // things or fingers -> the door with that many
+const same = (max, how = {}) => ({ kind: 'same', max, ...how });
+const matchingItems = ['strawberry', 'apple', 'ball'];
+const objects = (max, how = {}) => same(max, { doors: 'objects', items: matchingItems, ...how });
 const find = (max) => ({ kind: 'find', max });
 const more = (max, gap) => ({ kind: 'more', max, gap });
 const fewer = (max, gap) => ({ kind: 'fewer', max, gap });
 const compare = (max, gap) => ({ kind: 'compare', max, gap }); // gap: how far ahead the right door is
-const count = (max, doors) => ({ kind: 'count', max, doors }); // doors 'both': numbers with their dots
+const count = (max, doors, items) => ({ kind: 'count', max, doors, items }); // 'both': numbers with dots
 const after = (max) => ({ kind: 'after', max });
 const add = (maxSum, how = {}) => ({ kind: 'add', maxSum, ...how });
 const withPictures = { pictures: true };
@@ -216,38 +217,39 @@ const varied = (strength, level) =>
 // --- The games --------------------------------------------------------------------------
 
 export const GAMES = {
-  // The order follows early-childhood teaching guidance (sources are in the README):
-  // small amounts by sight first, then comparing, and written numbers only after that,
-  // arriving together with their dots. Sums stay small and are shown with pictures.
+  // Begin with consistent quantity matching, then change one demand at a time.
+  // The exact level sequence is a design choice; see the evidence and limits in README.
   numbers: {
     icon: '🔢',
     stickers: ['🐣', '🐥', '🐰', '🐶', '🐱', '🦊', '🐼', '🐯', '🦁', '🐲'],
     plans: {
-      // Amounts up to 3 seen at a glance, and more and fewer with very different amounts.
+      // Repeat 1–3 with the same objects before changing layouts or representations.
+      // Comparisons and unsupported numerals wait until the older age group.
       3: [
-        same(3),
-        more(5, 2),
-        find(3),
-        mix(same(3), find(3)),
-        more(6, 3),
-        fewer(6, 3),
-        compare(6, 3),
-        same(4),
-        find(4),
-        mix(same(4), find(4), compare(6, 3)),
+        objects(3, { items: ['strawberry'] }),
+        objects(3, { items: ['apple'] }),
+        objects(3, { items: ['strawberry'], arrangement: 'cluster' }),
+        objects(3, { arrangement: 'varied' }),
+        objects(3, { items: ['strawberry'], crossItems: ['apple'] }),
+        objects(3, { crossItems: matchingItems, arrangement: 'varied' }),
+        same(3, { items: ['strawberry'], doors: 'dots' }),
+        same(3, { items: ['strawberry'], doors: 'both' }),
+        objects(4, { arrangement: 'varied' }),
+        mix(objects(4, { arrangement: 'varied' }), objects(4, { crossItems: matchingItems }),
+          same(4, { items: matchingItems, doors: 'dots' }), same(4, { items: matchingItems, doors: 'both' })),
       ],
-      // Amounts up to 5, close amounts, and written numbers up to 5, first with their dots.
+      // A picture-matching warm-up, then up to 5, comparisons, and supported numerals.
       4: [
-        same(5),
+        objects(3),
+        objects(5, { arrangement: 'varied' }),
+        objects(5, { crossItems: matchingItems, arrangement: 'varied' }),
+        same(5, { items: matchingItems, doors: 'dots' }),
+        more(5, 2),
+        fewer(5, 2),
+        count(5, 'both', matchingItems),
         find(5),
-        compare(5, 2),
-        compare(5, 1),
-        count(3, 'both'),
-        count(5, 'both'),
-        mix(count(5, 'both'), find(5)),
-        count(5),
-        compare(6, 1),
-        mix(count(5), compare(6, 1), same(5)),
+        count(5, undefined, matchingItems),
+        mix(count(5, 'both', matchingItems), find(5), compare(5, 1), objects(5, { arrangement: 'varied' })),
       ],
       // Counting to 10, what number comes next, bigger amounts, and sums shown with pictures.
       5: [
@@ -513,20 +515,21 @@ function amount(max) {
   return { answer, wrong };
 }
 
-// Things or fingers in the banner, and the amount said aloud. Half the time the doors
-// show dots alone, like a dice; the other half they show a number with that many dots
-// underneath. So the child matches an amount to an amount, and also keeps meeting the
-// number that stands for it. All three doors of one question are the same kind.
-function makeSame({ max }) {
+// Each level chooses its representation explicitly. Only review levels mix formats.
+function makeSame({ max, doors = 'dots', items, crossItems, arrangement = 'row' }) {
   const { answer, wrong } = amount(max);
-  const doors = Math.random() < 0.5 ? 'dots' : 'both';
-  return { kind: 'same', text: `same ${answer}`, item: anyItem(), doors, answer, wrong };
+  const item = items ? items[rand(0, items.length - 1)] : anyItem();
+  const alternatives = crossItems?.filter(other => other !== item);
+  const doorItem = alternatives?.length ? alternatives[rand(0, alternatives.length - 1)] : item;
+  const doorLayout = arrangement === 'varied' ? (Math.random() < 0.5 ? 'row' : 'cluster') : arrangement;
+  return { kind: 'same', text: `same ${answer} ${item} ${doorItem} ${doors}`, item, doors, answer, wrong,
+    ...(doors === 'objects' ? { doorItem, doorLayout } : {}) };
 }
 
 // Things in the banner, numbers on the doors (doors: 'both' adds the dots under each number).
-function makeCount({ max, doors }) {
+function makeCount({ max, doors, items }) {
   const { answer, wrong } = amount(max);
-  return { kind: 'count', text: `count ${answer}`, item: anyItem(), doors, answer, wrong };
+  return { kind: 'count', text: `count ${answer}`, item: items ? items[rand(0, items.length - 1)] : anyItem(), doors, answer, wrong };
 }
 
 // Three doors of dots: pick the one with the most (or the fewest).

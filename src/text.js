@@ -224,6 +224,7 @@ const es = {
   // What the voice says. Numbers are written as digits; the voice reads them as words.
   say: {
     go: '¡Vamos!',
+    matchAmount: 'Busca la misma cantidad.',
     findIt: ([article, noun]) => `Busca ${article} ${noun}`,
     hereIs: ([article, noun]) => `Aquí está ${article} ${noun}`,
     same: (n, [one, many, g]) =>
@@ -461,6 +462,7 @@ const en = {
 
   say: {
     go: "Let's go!",
+    matchAmount: 'Find the same number.',
     findIt: ([article, noun]) => `Find ${article} ${noun}`,
     hereIs: ([article, noun]) => `Here is ${article} ${noun}`,
     same: (n, [one, many]) => (n === 1 ? `1 ${one}. Where is 1 dot?` : `${n} ${many}. Where are ${n} dots?`),
@@ -521,6 +523,7 @@ export function nameOf(def) {
 // What the voice asks for a question, and what it says to show the right answer.
 export function askText(question) {
   const { say } = t;
+  if (question.doors === 'objects') return say.matchAmount;
   if (question.kind === 'same') return say.same(question.answer, t.items[question.item]);
   if (question.kind === 'count') return say.count(t.items[question.item]);
   if (question.kind === 'find') return say.find(question.answer);
@@ -535,6 +538,7 @@ export function askText(question) {
 
 export function answerText(question) {
   const { say } = t;
+  if (question.doors === 'objects') return say.isCount(question.answer, t.items[question.doorItem]);
   if (question.kind === 'same' || question.kind === 'count') return say.isCount(question.answer, t.items[question.item]);
   if (question.kind === 'find') return say.isFind(question.answer);
   if (question.kind === 'more') return say.isMore(question.answer);
