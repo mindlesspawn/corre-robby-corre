@@ -26,6 +26,13 @@ export function poseWeight(time, duration) {
   return fade * fade * (3 - 2 * fade);
 }
 
+// The ninja plants his feet for greetings and tricks instead of jogging in place.
+// Share this weight between his skeleton and body bounce so they cannot drift apart.
+export function ninjaLocomotion(speed, pose) {
+  const moving = Math.max(0, Math.min(1, speed / 4));
+  return moving * (1 - (pose ? poseWeight(pose.time, pose.duration) : 0));
+}
+
 // A deliberate breath in, a big held roar, then a relaxed close.
 export function roarOpening(time, duration) {
   const progress = time / duration;

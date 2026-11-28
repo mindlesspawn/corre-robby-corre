@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { buildModel } from './model-looks.js';
-import { MOVE_SECONDS, moveDeck, poseWeight, roarOpening } from './character-motion.js';
+import { MOVE_SECONDS, moveDeck, ninjaLocomotion, poseWeight, roarOpening } from './character-motion.js';
 
 const DEG = Math.PI / 180;
 const X_AXIS = new THREE.Vector3(1, 0, 0);
@@ -108,6 +108,7 @@ const smooth = (p) => p * p * (3 - 2 * p);
 //            'flip' (backflip), 'bigspin' (high jump, two spins), 'dance' (side-to-side wiggle)
 //   calm     back to normal
 export function buildCharacter(def) {
+  const ninja = def.id === 'ninja';
   const root = new THREE.Group();
   const reaction = new THREE.Group(); // jumps, spins and wobbles
   const flipper = new THREE.Group(); // turns head over heels around the character's middle
@@ -237,7 +238,7 @@ export function buildCharacter(def) {
         break;
       }
       case 'wave':
-        reaction.rotation.z = Math.sin(s * 6) * 0.035 * weight;
+        reaction.rotation.z = Math.sin(s * 6) * (ninja ? 0.012 : 0.035) * weight;
         break;
       case 'nod':
         reaction.position.y = Math.abs(Math.sin(s * 9)) * 0.1 * weight;
@@ -294,16 +295,17 @@ export function buildCharacter(def) {
         break;
       }
       case 'kata':
-        reaction.rotation.y = Math.sin(s * 8) * 0.18 * weight;
+        reaction.rotation.y = Math.sin(s * (ninja ? 6 : 8)) * (ninja ? 0.06 : 0.18) * weight;
         break;
       case 'groove':
       case 'disco':
       case 'shuffle': {
-        const beat = s * Math.PI * 4; // four beats in each dance phrase
-        reaction.position.x = Math.sin(beat / 2) * 0.17 * weight;
-        reaction.position.y = Math.abs(Math.sin(beat)) * 0.17 * weight;
-        reaction.rotation.z = Math.sin(beat / 2) * 0.12 * weight;
-        reaction.rotation.y = (kind === 'shuffle' ? Math.sin(beat) * 0.3 : Math.sin(beat / 2) * 0.1) * weight;
+        const beat = s * Math.PI * (ninja ? 3 : 4);
+        reaction.position.x = Math.sin(beat / 2) * (ninja ? 0.07 : 0.17) * weight;
+        reaction.position.y = Math.abs(Math.sin(beat)) * (ninja ? 0.06 : 0.17) * weight;
+        reaction.rotation.z = Math.sin(beat / 2) * (ninja ? 0.04 : 0.12) * weight;
+        reaction.rotation.y = (kind === 'shuffle' ? Math.sin(beat) * (ninja ? 0.07 : 0.3)
+          : Math.sin(beat / 2) * (ninja ? 0.035 : 0.1)) * weight;
         break;
       }
       default:
@@ -386,7 +388,7 @@ export function buildCharacter(def) {
 
       // 'run'
       const swing = Math.sin(phase);
-      body.position.y = Math.abs(swing) * 0.08;
+      body.position.y = Math.abs(swing) * (ninja ? 0.025 * ninjaLocomotion(speed, pose) : 0.08);
       if (tagged.legL) tagged.legL.rotation.x = swing * 0.9;
       if (tagged.legR) tagged.legR.rotation.x = -swing * 0.9;
       if (tagged.armL) tagged.armL.rotation.x = -swing * 0.6;

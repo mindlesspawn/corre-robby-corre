@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { moveDeck, poseWeight, roarOpening } from './character-motion.js';
+import { moveDeck, ninjaLocomotion, poseWeight, roarOpening } from './character-motion.js';
 import { finishModelMaterials } from './model-materials.js';
 import { modelAssetURL, loadModelAsset } from './model-loader.js';
 
@@ -13,7 +13,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 // Animate from bind poses in the character's own directions. Auto-rigging assigns
 // arbitrary local joint axes; converting once prevents sideways knees and heads.
-function tripoMotion(model, rotationY, personality) {
+export function tripoMotion(model, rotationY, personality) {
   model.updateMatrixWorld(true);
   const up = new THREE.Vector3(0, 1, 0);
   const axes = [new THREE.Vector3(1, 0, 0), up, new THREE.Vector3(0, 0, 1)]
@@ -53,8 +53,10 @@ function tripoMotion(model, rotationY, personality) {
     const weight = pose ? poseWeight(pose.time, pose.duration) : 0;
     // Keep the lowered head while greeting; let expressive moves use their full pose.
     headBias = restHeadPitch * (pose && pose.kind !== 'wave' ? 1 - weight : 1);
-    const stride = (princess ? 0.2 : 0.4 + Math.sin(elapsed * 0.7) * 0.035) * (1 - weight * 0.85);
-    const armSwing = princess ? 0.1 : ninja ? 0.38 : 0.18;
+    const movement = ninja ? ninjaLocomotion(speed, pose) : 1;
+    const stride = ninja ? 0.26 * movement
+      : (princess ? 0.2 : 0.4 + Math.sin(elapsed * 0.7) * 0.035) * (1 - weight * 0.85);
+    const armSwing = princess ? 0.1 : ninja ? 0.24 * movement : 0.18;
     for (const { bone, rest } of joints.values()) bone.quaternion.copy(rest);
     turn('L_Thigh', swing * stride);
     turn('R_Thigh', -swing * stride);
@@ -64,12 +66,12 @@ function tripoMotion(model, rotationY, personality) {
     turn('R_Upperarm', swing * armSwing * (1 - weight));
     if (ninja) {
       const relax = 1 - weight;
-      turn('L_Upperarm', -swing * armSwing * relax, 0, 0.85 + Math.sin(phase / 2) * 0.06 * relax);
-      turn('R_Upperarm', swing * armSwing * relax, 0, -0.85 + Math.sin(phase / 2) * 0.06 * relax);
-      turn('L_Forearm', 0, -0.75 - swing * 0.12 * relax);
-      turn('R_Forearm', 0, 0.75 - swing * 0.12 * relax);
+      turn('L_Upperarm', -swing * armSwing * relax, 0, 0.85 + Math.sin(phase / 2) * 0.025 * movement);
+      turn('R_Upperarm', swing * armSwing * relax, 0, -0.85 + Math.sin(phase / 2) * 0.025 * movement);
+      turn('L_Forearm', 0, -0.75 - swing * 0.08 * movement);
+      turn('R_Forearm', 0, 0.75 - swing * 0.08 * movement);
     }
-    turn('Head', Math.sin(phase * 2) * (princess ? 0.012 : 0.025));
+    turn('Head', Math.sin(phase * 2) * (princess ? 0.012 : ninja ? 0.008 * movement : 0.025));
 
     // Quiet, occasional curiosity while running; celebrations cancel it.
     if (pose) glance = null;
@@ -110,8 +112,22 @@ function tripoMotion(model, rotationY, personality) {
       case 'groove':
       case 'disco':
       case 'shuffle': {
-        const beat = t * Math.PI * 4;
+        const beat = t * Math.PI * (ninja ? 3 : 4);
         const step = Math.sin(beat);
+        if (ninja) {
+          // Small steps and bent elbows keep the beltline steady and arms below the hood.
+          turn('L_Thigh', Math.max(0, step) * 0.14 * w);
+          turn('R_Thigh', Math.max(0, -step) * 0.14 * w);
+          turn('L_Calf', -Math.max(0, step) * 0.16 * w);
+          turn('R_Calf', -Math.max(0, -step) * 0.16 * w);
+          turn('Spine02', 0, Math.sin(beat / 2) * 0.035 * w);
+          turn('Head', Math.sin(beat) * 0.025 * w);
+          turn('L_Upperarm', 0.15 * w, 0, (0.15 - Math.sin(beat / 2) * 0.2) * w);
+          turn('R_Upperarm', 0.15 * w, 0, (-0.15 - Math.sin(beat / 2) * 0.2) * w);
+          turn('L_Forearm', 0, (-0.7 + Math.sin(beat) * 0.15) * w);
+          turn('R_Forearm', 0, (0.7 + Math.sin(beat) * 0.15) * w);
+          break;
+        }
         turn('L_Thigh', Math.max(0, step) * 0.32 * w);
         turn('R_Thigh', Math.max(0, -step) * 0.32 * w);
         turn('L_Calf', -Math.max(0, step) * 0.3 * w);
@@ -164,7 +180,14 @@ function tripoMotion(model, rotationY, personality) {
         turn('R_Forearm', 0.8 * w);
         break;
       case 'wave':
-        turn('L_Upperarm', (princess || ninja ? 0.25 : 0.85) * w, 0, (princess || ninja ? -1.25 : -0.55) * w);
+        if (ninja) {
+          // Wave beside the cheek, with an outward elbow and a small forearm arc.
+          turn('L_Upperarm', -0.2 * w, 0, 0.05 * w);
+          turn('L_Forearm', 0, 0, -(0.5 + Math.sin(t * 6) * 0.14) * w);
+          turn('Head', 0, 0, 0.025 * w);
+          break;
+        }
+        turn('L_Upperarm', (princess ? 0.25 : 0.85) * w, 0, (princess ? -1.25 : -0.55) * w);
         turn('L_Forearm', (princess ? 0.15 : 0.55) * w, 0, Math.sin(t * 8) * 0.3 * w);
         turn('Head', 0, 0, 0.07 * w);
         break;
