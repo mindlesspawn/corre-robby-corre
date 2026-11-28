@@ -6,6 +6,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { moveDeck, poseWeight, roarOpening } from './character-motion.js';
 import { finishModelMaterials } from './model-materials.js';
+import { modelAssetURL, loadModelAsset } from './model-loader.js';
 
 const models = new Map();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -233,21 +234,14 @@ export async function preloadModels(defs) {
   const looks = defs.map((def) => def.look).filter((look) => look.kind === 'model');
   await Promise.all(looks.map(async (look) => {
     if (models.has(look.src)) return;
-    // AbortSignal.timeout is unavailable on the oldest iOS version we support.
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const url = new URL(look.src, new URL(import.meta.env.BASE_URL, document.baseURI));
-      const response = await fetch(url, { signal: controller.signal });
-      if (!response.ok) throw new Error(`Model request failed: ${response.status}`);
-      const gltf = await loader.parseAsync(await response.arrayBuffer(), new URL('.', url).href);
+      const url = modelAssetURL(look.src, new URL(import.meta.env.BASE_URL, document.baseURI));
+      const gltf = await loadModelAsset(url, (bytes, base) => loader.parseAsync(bytes, base));
       finishModelMaterials(gltf.scene, look.personality);
       models.set(look.src, gltf);
     } catch (error) {
       // A missing or damaged asset must not prevent a child from playing.
       console.warn(`Could not load character model "${look.src}"; using its shape artwork.`, error);
-    } finally {
-      clearTimeout(timeout);
     }
   }));
 }
