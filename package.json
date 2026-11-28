@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "ios": "vite build && cap sync ios"
+    "ios": "vite build && cap sync ios && node scripts/check-ios-assets.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^8.6.3",

@@ -5,7 +5,7 @@ on:
   push:
     branches: ['main', 'codex/app-store-tips']
   pull_request:
-    paths: ['ios/**', 'src/**', 'public/**', 'tests/**', 'index.html', 'package.json', 'package-lock.json', '.github/workflows/ios-check.yml']
+    paths: ['ios/**', 'src/**', 'public/**', 'tests/**', 'scripts/check-ios-assets.mjs', 'index.html', 'package.json', 'package-lock.json', 'capacitor.config.json', 'vite.config.js', '.github/workflows/ios-check.yml']
 
 permissions:
   contents: read

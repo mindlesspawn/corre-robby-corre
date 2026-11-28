@@ -7,6 +7,9 @@ import { COLORS, CONFIG } from './config.js';
 import { CHARACTERS } from './characters.js';
 import { Game } from './game.js';
 import { renderThumbnails } from './looks.js';
+import { preloadModels } from './model-looks.js';
+import { SCENERY } from './scenery.js';
+import { previewCharacter, stopCharacterPreview, selectCharacterPreview } from './character-preview.js';
 import { faceParts, faceSpot } from './faces.js';
 import { emojiPicture, preloadEmoji, withPictures, write } from './emoji.js';
 import { AGES, FINGERS, GAMES, ITEMS, LEVELS, SHAPES, THINGS, gamesFor, stickerFor } from './questions.js';
@@ -97,6 +100,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 // --- Screens -----------------------------------------------------------------
 
 function show(name) {
+  if (name === 'start' || name === 'over' || (name === 'play' && game?.mode === 'running')) $('dance-title').hidden = true;
   if (screen === 'support' && name !== 'support') tips.close();
   for (const id of SCREENS) $(`screen-${id}`).hidden = id !== name;
   el.hud.hidden = name !== 'play' && (name !== 'pause' || game?.modeBeforePause === 'tutorial');
@@ -133,6 +137,7 @@ function unlockMessage(def, totalPoints) {
 }
 
 function renderCharacters() {
+  stopCharacterPreview();
   const { totalPoints } = store.get();
   const current = currentCharacter();
 
@@ -162,6 +167,15 @@ function renderCharacters() {
       }
       card.append(tag('span', '', unlocked ? nameOf(def) : `🔒 ${def.unlockAt} ⭐`));
 
+      if (unlocked) {
+        card.addEventListener('pointerenter', event => {
+          if (event.pointerType === 'mouse') previewCharacter(card, def);
+        });
+        card.addEventListener('pointerleave', () => stopCharacterPreview(card));
+        card.addEventListener('focus', () => previewCharacter(card, def));
+        card.addEventListener('blur', () => stopCharacterPreview(card));
+      }
+
       card.addEventListener('click', () => {
         if (!unlocked) {
           replay(card, 'nudge');
@@ -175,6 +189,7 @@ function renderCharacters() {
       return card;
     }),
   );
+  selectCharacterPreview(el.characters.querySelector(`[data-id="${current.id}"]`), current);
 }
 
 // The game picker: numbers, colors, and whatever is added to src/questions.js.
@@ -253,6 +268,7 @@ function renderLevels() {
       return button;
     }),
   );
+  if (game?.mode === 'idle') game.setScene(store.game(), current);
 }
 
 function renderStart() {
@@ -687,6 +703,8 @@ const gameEvents = {
     }
     el.question.replaceChildren();
     el.ask.textContent = '';
+    $('dance-title').textContent = t.danceParty;
+    $('dance-title').hidden = false;
     sfx.fanfare();
     // Clearing a level is the big moment.
     if (score >= CONFIG.clearAt) wow(t.levelDone(runLevel + 1), true);
@@ -1268,7 +1286,7 @@ async function init() {
   // The same for the little pictures on the doors and in the banner (see emoji.js).
   preloadEmoji([...Object.values(THINGS), ...Object.values(ITEMS), '⭐', '🔊']);
 
-  await store.init();
+  await Promise.all([store.init(), preloadModels([...CHARACTERS, ...SCENERY])]);
   // With no language picked yet, the game opens on the screen for picking one.
   const pickedLanguage = store.get().language;
   setLanguage(pickedLanguage || CONFIG.language);

@@ -57,7 +57,8 @@ export const CONFIG = {
   // runner back; the next right door brings it forward again.
   doorsPerRun: 10,
   trickEvery: 3, // every third right answer the runner does a special trick
-  celebrateTime: 2.4, // seconds of confetti at the end of a run
+  celebrateTime: 8.5, // let the whole cast dance before the results card
+  endlessCelebrateTime: 2.4,
 
   // --- Endless mode ----------------------------------------------------------
   // "Sin fin": questions come at random and every right answer makes the belt faster.
@@ -116,8 +117,7 @@ export const THEME = {
   floor: '#8fd67f',
   treadmillBody: '#37474f',
   belt: '#455a64',
-  beltSlat: '#546e7a',
-  laneLine: '#eceff1',
+  laneLine: '#fff9e5',
   rail: '#ff7043',
   // Toy blocks standing beside the treadmill.
   blocks: ['#ef5350', '#42a5f5', '#ffca28', '#66bb6a', '#ab47bc', '#ff8a65'],

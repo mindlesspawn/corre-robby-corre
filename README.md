@@ -1,6 +1,6 @@
 # corre, robby, corre
 
-A learning runner for small children. Three doors come down the treadmill and the runner goes through the right one.
+A learning runner for small children. Three doors come along a storybook path and the runner goes through the right one.
 
 The first time it is opened, the game asks which language to use: two big buttons, each with a flag, so a child can pick too. Each device remembers the choice, and the settings screen (the ⚙️ button on the start screen) has an Español / English switch to change it. Until one is picked the game is in English. The title is the same in both, and is written all in lower case on purpose.
 
@@ -53,7 +53,12 @@ Endless mode is on the settings screen (the ⚙️ button), under "Para adultos 
 ## How a run works
 
 - A run is 10 doors. It never ends early.
-- A right door opens, with confetti and a happy spin. Every third right answer earns a special trick: a backflip, a high double spin, or a dance.
+- A right door opens, with confetti and a short celebration. Every third right answer earns a special trick. The dinosaur mixes roars, stomps, wiggles, hops, backflips, double spins, and dances; the princess twirls, waves, curtsies, and dances. The ninja adds cartwheels, triple spins, kicks, bows and martial-arts flourishes, with relaxed shoulders and bent elbows. Moves shuffle through the full set before repeating.
+- The selected portrait stays animated. Hovering or keyboard-focusing another character animates that portrait; leaving returns to the selected one. Characters mostly wave gently (the limbless apple bobs), with one brief trick after 10 seconds and 11 seconds of waving between later tricks. Reduced-motion preferences keep still portraits.
+- Ordinary runs end with all four characters celebrating on a stage for 8.5 seconds before the results card. The dinosaur opens with its big silent roar, then joins the others dancing. Its resting head sits slightly lower, including in the picker. Endless mode keeps its short 2.4-second finish. Home has an original Higgsfield house illustration and a visible localized label.
+- Three environments cycle by level: a mushroom grove, a castle garden and a bamboo garden. Each uses a small Tripo landmark with matching plants and sky. The grove has warm brick paving, the castle has pale stone paving, with yellow brick reserved for the Princess character in Princess mode, and the bamboo garden has pale stone paving. Two continuous contrasting dividers keep the three lanes clear in every setting. The princess game starts in the castle setting. The learning rules and door positions stay consistent across settings.
+- The dinosaur has a rebuilt Tripo T. rex mouth with a tongue, rows of teeth, and an authored jaw bone. Its silent 2.8-second roar winds up, opens wide, holds, and closes into a relaxed toothy smile. The picker and victory dance allow the whole roar to finish. The previous roar recording is no longer bundled or played.
+- All four characters use bundled Tripo artwork. The apple is a smooth fruit with a face, stem and leaf, without arms or legs. Its cheek patches have softer materials. The princess has a smoother, gently tapered face and visible rosy blush. Shape artwork remains available if a model fails to load.
 - The shapes on the doors have little faces, which never change a shape's outline. Numbers and dots are plain.
 - When praise is spoken, the word also bounces onto the screen in rainbow letters with a burst of stars, for about a second. Clearing a level gets a bigger one.
 - A wrong door gives a soft bump, shows which door was right, and says the answer. For small amounts the voice counts them out first. The next right door brings the runner forward again.
@@ -265,7 +270,8 @@ The game only works this way while `npm run dev` is running on this computer.
 | The faces on shapes | `src/faces.js` |
 | Characters, their looks, faces, and unlock costs | `src/characters.js` |
 | The three belt speeds, doors per run, colors, the title, the support links | `src/config.js` |
-| How a look is built (pictures and 3D models go here later) | `src/looks.js` |
+| Character artwork, bundled Tripo models, skeletal poses, and celebrations | `src/looks.js`, `src/model-looks.js`, `src/character-motion.js`, `public/models/` |
+| Animated picker portraits and themed environments | `src/character-preview.js`, `src/scenery.js` |
 | The voice, and which clip says which line | `src/speech.js`, `src/voice/es.json`, `src/voice/en.json` |
 | Recording the voice clips | `scripts/record-voice.mjs` |
 | Where scores and progress are saved (the browser on the website, the phone inside the app) | `src/storage.js` |

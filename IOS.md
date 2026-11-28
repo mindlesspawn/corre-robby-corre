@@ -2,6 +2,8 @@
 
 ## Confirmed account and launch preferences
 
+- **Build still in development (28 November 2026):** Robby has deferred the Mac/App Store walkthrough while refining the game. Current work includes Higgsfield image-rights research and a future asset library in `art-library/`. Resume listing steps when he is ready.
+
 - Robby already has an **individual Apple Developer membership**, reconfirmed on 27 November 2026. Do not ask him to enroll again. Apple displays the individual account holder's legal name as seller; use the name already on the account.
 - **Mexico must be included** in distribution, with Spanish (Mexico) store metadata and English (U.S.) as well.
 - The game stays free. Optional parent-only tips use a local StoreKit 2 plugin. App Store Connect products, payment agreements, and device/sandbox purchase validation still need the account holder.
@@ -22,6 +24,10 @@ The app is the same game as the website, wrapped so it can go on the App Store. 
 - The app icon and the picture shown while the app opens.
 - The name under the icon is "corre robby" (the full name is too long to fit there).
 - Gameplay works with no internet: the pictures, voice and music are all inside it. Optional tips need an App Store connection.
+
+## Latest prepared project — 28 November 2026
+
+The latest character, animation, Home-button, and path changes are synchronized into the iOS project. All 48 JavaScript tests and the production bundle check pass. `npm run ios` now also verifies that every built asset matches its iOS copy. See [the preparation record](store/ios-preparation-2026-11-28.md) for the current transfer package, compatibility work, and remaining native checks. These changes are included in the source release; after cloning or pulling it on the Mac, run `npm ci` and `npm run ios` before opening Xcode.
 
 ## After changing the game
 

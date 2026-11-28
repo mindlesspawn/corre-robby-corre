@@ -13,7 +13,8 @@ The relevant standard is permission to distribute the assets in an app, not abse
 | Noto Emoji pictures and flags | Source release and licenses documented in `public/art/emoji/README.md`; Apache 2.0 notices and license are bundled. Noto identifies the region flags as public domain or otherwise copyright-exempt. |
 | Fredoka font | Installed package contains SIL OFL 1.1. Added its actual license to `public/licenses/`. |
 | Three.js, Capacitor core/iOS/Preferences, tslib | Installed dependency licenses allow redistribution subject to notices. Copied actual package notices into `public/licenses/`; added Apache Cordova notice/license for the derived native code. |
-| Game characters, world, tutorial hand and effects | Source builds them from shapes, SVG paths and synthesized tones. No imported commercial character model or sampled effect was identified in the inspected code. |
+| Game characters and scenery — updated 28 November | Four Tripo character models and three Tripo landmarks are now bundled; geometry, materials and animations were refined locally. Generation records are under `art-library/`. Commercial entitlement for the generating account still needs verification before submission. The tutorial and fallback artwork remain locally built shapes/SVG. |
+| Home artwork — added 28 November | Original house artwork generated through Higgsfield. Provider, job ID and the authorized free-generation allowance are recorded in `public/art/ui/README.md`. |
 | Counting-hand PNGs and app icons | Inspected artwork and repository history. README attributes the hands to Image Studio; provider/model/input/rights receipts for these raster assets are not preserved here. Keep those records before claiming complete asset clearance. Visual inspection cannot prove ownership. |
 | Recorded music/voice | Excluded from this review at the owner's request. Existing provenance files remain in the project. |
 | App name | No formal trademark search has been performed. Availability in App Store Connect is not trademark clearance. |
@@ -43,6 +44,10 @@ Still required before submission:
 - Confirm the raster-asset provenance noted above. Review exclusion of audio is not an all-assets clearance.
 
 Verification: the 27 JavaScript tests cover game/audio behavior, native storage startup, parent authorization, duplicate taps, cancellation, pending approval, failure, unavailable products, stale responses, and exact Apple price strings. Five Swift tests cover the native gate's expiration, one-use grant, wrong answers, and revocation. `.github/workflows/ios-check.yml` runs both suites, synchronizes assets, builds the app with Xcode, and checks bundled privacy/license resources. The [first hosted Xcode build passed](https://github.com/mindlesspawn/corre-robby-corre/actions/runs/46123463278); consult the latest successful branch run for subsequent fixes. Production-build browser checks passed with the real Capacitor JavaScript adapter and simulated native responses: typed gate, Spanish/MXN, small-phone/tablet layout, success/cancel/pending/failure, restrictions, late responses, backgrounding, English, privacy/credit navigation, and bundled notices. Actual Apple checkout still requires sandbox/device testing. Nothing has been submitted to Apple.
+
+## Latest preparation
+
+[28 November iOS preparation](ios-preparation-2026-11-28.md) supersedes the older build and test counts above for the current local snapshot. Native signing/device checks and the account tasks remain outstanding.
 
 ## Mac handoff
 

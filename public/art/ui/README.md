@@ -1,0 +1,1 @@
+home.svg was generated through Higgsfield GPT Image 2.6 on 2026-11-28, job 1c594f43-846b-48f2-a335-96ec91f4337c, using the user-authorized free allowance. Original house icon; no external resources or scripts.

@@ -1580,7 +1580,48 @@ h2 {
 }
 
 .home-btn {
-  font-size: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 58px;
+  min-width: 144px;
+  padding: 10px 22px;
+  font-size: 23px;
+  background: #fff9e9;
+  box-shadow: 0 4px 0 #d7bd91;
+}
+
+.home-btn img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.character-preview {
+  position: absolute;
+  pointer-events: none;
+}
+
+.character {
+  position: relative;
+}
+
+.dance-title {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 23vh;
+  color: #374766;
+  font-size: clamp(28px, 6vw, 46px);
+  font-weight: 700;
+  text-align: center;
+  text-shadow: 0 3px 0 #fff;
+  pointer-events: none;
+}
+
+.character.previewing > img {
+  opacity: 0;
 }
 
 /* --- A phone held sideways ------------------------------------------------------------ */

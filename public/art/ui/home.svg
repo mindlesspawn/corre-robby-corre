@@ -1,0 +1,32 @@
+<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" width="1024" height="1024">
+  <defs>
+    <linearGradient id="roof-fill" x1="300" y1="125" x2="694" y2="572" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff6564" />
+      <stop offset="1" stop-color="#ff4f57" />
+    </linearGradient>
+    <linearGradient id="wall-fill" x1="310" y1="377" x2="655" y2="953" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff3d5" />
+      <stop offset="1" stop-color="#ffedc4" />
+    </linearGradient>
+    <linearGradient id="door-fill" x1="228" y1="588" x2="500" y2="946" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#28ded5" />
+      <stop offset="1" stop-color="#00c4c8" />
+    </linearGradient>
+    <linearGradient id="window-fill" x1="594" y1="594" x2="790" y2="806" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe449" />
+      <stop offset="1" stop-color="#ffca08" />
+    </linearGradient>
+  </defs>
+  <g id="house" stroke="#141b50" stroke-linecap="round" stroke-linejoin="round">
+    <path id="walls" d="M129 554 512 249 889 554 895 841Q898 968 770 968H247Q111 968 112 842Z" fill="url(#wall-fill)" stroke-width="30" />
+    <path id="roof" d="M70 454 435 116Q511 45 589 116L949 454Q1004 506 963 563 923 619 866 576L512 279 158 576Q105 619 64 568 22 514 70 454Z" fill="url(#roof-fill)" stroke-width="32" />
+    <path id="roof-highlight" d="M214 384 452 169" fill="none" stroke="#ff9290" stroke-width="45" />
+    <path id="door" d="M210 968V713C210 623 280 551 365 551S519 623 519 713V968Z" fill="url(#door-fill)" stroke-width="30" />
+    <g id="window">
+      <rect x="571" y="579" width="245" height="239" rx="67" fill="url(#window-fill)" stroke-width="29" />
+      <path d="M588 649V646Q588 596 638 596H676Q657 651 606 661L588 663Z" fill="#ffec7b" stroke="none" />
+      <path d="M694 589V808M582 698H805" fill="none" stroke-width="23" />
+    </g>
+    <circle id="door-knob" cx="437" cy="779" r="38" fill="#ffda26" stroke-width="19" />
+  </g>
+</svg>

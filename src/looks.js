@@ -2,6 +2,8 @@
 // and makes it move, react, do tricks, and change expression.
 
 import * as THREE from 'three';
+import { buildModel } from './model-looks.js';
+import { MOVE_SECONDS, moveDeck, poseWeight, roarOpening } from './character-motion.js';
 
 const DEG = Math.PI / 180;
 const X_AXIS = new THREE.Vector3(1, 0, 0);
@@ -68,9 +70,11 @@ function buildShapes(parts = []) {
 }
 
 // The one place that knows how to build each kind of look.
-// A picture or 3D model look gets added here as a new case.
+// Shape artwork and bundled model artwork share the same character behavior.
 export function buildLook(look) {
   switch (look?.kind) {
+    case 'model':
+      return buildModel(look) ?? buildLook(look.fallback);
     case 'shapes':
       return buildShapes(look.parts);
     default:
@@ -80,6 +84,10 @@ export function buildLook(look) {
 
 export function disposeObject(object) {
   object.traverse((child) => {
+    child.skeleton?.dispose();
+    // The model cache owns these resources; another character instance or
+    // renderer may still be using them after this instance leaves the scene.
+    if (child.userData.sharedModelResources) return;
     child.geometry?.dispose();
     const materials = Array.isArray(child.material) ? child.material : [child.material];
     materials.forEach((material) => {
@@ -110,7 +118,7 @@ export function buildCharacter(def) {
   flipper.add(unflip);
   unflip.add(lean);
 
-  const { group: body, tagged, moods = [] } = buildLook(def.look);
+  const { group: body, tagged, moods = [], update: updateModel } = buildLook(def.look);
   if (def.facesCamera) body.rotation.y = Math.PI;
 
   const size = new THREE.Box3().setFromObject(body);
@@ -142,9 +150,14 @@ export function buildCharacter(def) {
   setMood('calm');
 
   const tricks = def.tricks?.length ? def.tricks : DEFAULT_TRICKS;
+  const drawTrick = def.variedMoves ? moveDeck(tricks) : null;
+  const drawCheer = def.cheers?.length ? moveDeck(def.cheers) : null;
+  const drawMistake = def.mistakes?.length ? moveDeck(def.mistakes) : null;
   let nextTrick = 0;
   let phase = 0;
   let acting = null; // { kind, time }
+  let pose = null;
+  let partyMoves = [];
   let blinkIn = 1.5 + Math.random() * 2;
   let blinkFor = 0;
 
@@ -156,6 +169,7 @@ export function buildCharacter(def) {
 
   function calm() {
     acting = null;
+    pose = null;
     stand();
     setMood('calm');
   }
@@ -164,54 +178,138 @@ export function buildCharacter(def) {
     stand();
     if (!acting) return;
     acting.time += dt;
-    const s = acting.time;
+    const party = acting.kind === 'party';
+    const greeting = acting.kind === 'greet';
+    if (party && !def.party) {
+      const p = (acting.time % 0.8) / 0.8;
+      reaction.position.y = Math.sin(Math.PI * p);
+      if (Math.floor(acting.time / 0.8) % 2) flipper.rotation.x = backward * p * Math.PI * 2;
+      else reaction.rotation.y = p * Math.PI * 2;
+      return;
+    }
+    let kind = greeting ? 'wave' : acting.kind;
+    let s = acting.time;
+    if (party) {
+      const introDuration = MOVE_SECONDS[def.partyIntro] ?? 0;
+      if (s < introDuration) kind = def.partyIntro;
+      else {
+        s -= introDuration;
+        const slotLength = move => Math.max(1.5, MOVE_SECONDS[move] ?? 1.5);
+        s %= partyMoves.reduce((sum, move) => sum + slotLength(move), 0);
+        for (const move of partyMoves) {
+          if (s < slotLength(move)) { kind = move; break; }
+          s -= slotLength(move);
+        }
+      }
+    }
+    const duration = greeting ? Infinity : MOVE_SECONDS[kind] ?? 1.2;
+    pose = { kind, time: s, duration };
+    const weight = poseWeight(s, duration);
 
-    switch (acting.kind) {
+    switch (kind) {
       case 'cheer': {
         const p = Math.min(1, s / 0.6);
         reaction.position.y = Math.sin(Math.PI * p) * 0.9;
         reaction.rotation.y = smooth(p) * Math.PI * 2;
-        if (s > 1.0) calm();
         break;
       }
       case 'flip': {
         const p = Math.min(1, s / 0.8);
         reaction.position.y = Math.sin(Math.PI * p) * 1.5;
         flipper.rotation.x = backward * smooth(p) * Math.PI * 2;
-        if (s > 1.15) calm();
         break;
       }
       case 'bigspin': {
         const p = Math.min(1, s / 0.85);
         reaction.position.y = Math.sin(Math.PI * p) * 1.3;
         reaction.rotation.y = smooth(p) * Math.PI * 4;
-        if (s > 1.15) calm();
         break;
       }
       case 'dance': {
-        const fade = 1 - Math.min(1, s / 1.2) * 0.4;
+        const fade = (1 - Math.min(1, s / 1.2) * 0.4) * weight;
         reaction.rotation.z = Math.sin(s * 14) * 0.32 * fade;
-        reaction.position.y = Math.abs(Math.sin(s * 14)) * 0.28;
-        if (s > 1.2) calm();
+        reaction.position.y = Math.abs(Math.sin(s * 14)) * 0.28 * weight;
         break;
       }
       case 'oops': {
         const p = Math.min(1, s / 0.9);
         reaction.rotation.z = Math.sin(s * 22) * 0.3 * (1 - p);
-        if (s > 1.5) calm();
         break;
       }
-      case 'party': {
-        // Keeps going until calm(): a spin, then a backflip, and round again.
-        const p = (s % 0.8) / 0.8;
-        reaction.position.y = Math.sin(Math.PI * p) * 1.0;
-        if (Math.floor(s / 0.8) % 2) flipper.rotation.x = backward * p * Math.PI * 2;
-        else reaction.rotation.y = p * Math.PI * 2;
+      case 'wave':
+        reaction.rotation.z = Math.sin(s * 6) * 0.035 * weight;
+        break;
+      case 'nod':
+        reaction.position.y = Math.abs(Math.sin(s * 9)) * 0.1 * weight;
+        break;
+      case 'curious':
+        reaction.rotation.z = Math.sin(s * 3) * 0.07 * weight;
+        break;
+      case 'stomp':
+        reaction.position.y = Math.abs(Math.sin(s * 10)) * 0.15 * weight;
+        reaction.rotation.z = Math.sin(s * 10) * 0.09 * weight;
+        break;
+      case 'wiggle':
+        reaction.rotation.y = Math.sin(s * 12) * 0.28 * weight;
+        reaction.rotation.z = Math.sin(s * 6) * 0.1 * weight;
+        break;
+      case 'pounce': {
+        const air = Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (s - 0.2) / 0.7))));
+        reaction.position.y = air * 0.95;
+        reaction.rotation.x = backward * Math.sin(s * 5) * 0.12 * weight;
+        break;
+      }
+      case 'twirl': {
+        const p = Math.min(1, s / 1.0);
+        reaction.rotation.y = smooth(p) * Math.PI * 2;
+        reaction.position.y = Math.sin(Math.PI * p) * 0.2;
+        break;
+      }
+      case 'curtsy':
+        reaction.rotation.x = backward * 0.12 * weight;
+        break;
+      case 'cartwheel': {
+        const p = Math.min(1, s / 1.05);
+        reaction.position.y = Math.sin(Math.PI * p) * 0.85;
+        flipper.rotation.z = smooth(p) * Math.PI * 2;
+        break;
+      }
+      case 'tornado': {
+        const p = Math.min(1, s / 1.1);
+        reaction.position.y = Math.sin(Math.PI * p) * 1.35;
+        reaction.rotation.y = smooth(p) * Math.PI * 6;
+        break;
+      }
+      case 'kick':
+        reaction.rotation.z = -0.14 * weight;
+        break;
+      case 'bow':
+        reaction.rotation.x = backward * 0.22 * weight;
+        break;
+      case 'roar': {
+        const open = roarOpening(s, duration);
+        reaction.rotation.x = backward * (0.04 * weight + 0.02 * open);
+        reaction.position.y = -0.09 * weight + 0.17 * open;
+        reaction.rotation.y = Math.sin(s * 3) * 0.045 * open;
+        break;
+      }
+      case 'kata':
+        reaction.rotation.y = Math.sin(s * 8) * 0.18 * weight;
+        break;
+      case 'groove':
+      case 'disco':
+      case 'shuffle': {
+        const beat = s * Math.PI * 4; // four beats in each dance phrase
+        reaction.position.x = Math.sin(beat / 2) * 0.17 * weight;
+        reaction.position.y = Math.abs(Math.sin(beat)) * 0.17 * weight;
+        reaction.rotation.z = Math.sin(beat / 2) * 0.12 * weight;
+        reaction.rotation.y = (kind === 'shuffle' ? Math.sin(beat) * 0.3 : Math.sin(beat / 2) * 0.1) * weight;
         break;
       }
       default:
         calm();
     }
+    if (!party && !greeting && s >= duration) calm();
   }
 
   return {
@@ -223,11 +321,17 @@ export function buildCharacter(def) {
     react(kind) {
       let chosen = kind;
       if (kind === 'trick') {
-        chosen = tricks[nextTrick % tricks.length];
+        chosen = drawTrick ? drawTrick() : tricks[nextTrick % tricks.length];
         nextTrick += 1;
       }
+      if (kind === 'cheer' && drawCheer) chosen = drawCheer();
+      if (kind === 'oops' && drawMistake) chosen = drawMistake();
+      if (kind === 'party') {
+        const draw = moveDeck(def.party ?? DEFAULT_TRICKS);
+        partyMoves = Array.from({ length: (def.party ?? DEFAULT_TRICKS).length }, draw);
+      }
       acting = { kind: chosen, time: 0 };
-      setMood(chosen === 'oops' ? 'oops' : 'yay');
+      setMood(kind === 'oops' ? 'oops' : 'yay');
       return chosen;
     },
 
@@ -237,6 +341,7 @@ export function buildCharacter(def) {
       const stepsPerSecond = 1.5 + speed * 0.13;
       phase += dt * stepsPerSecond * Math.PI * 2;
       playReaction(dt);
+      updateModel?.(dt, speed, pose);
 
       if (tagged.eyes) {
         blinkIn -= dt;

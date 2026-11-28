@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { COLORS, CONFIG, DOOR_COLORS, THEME } from './config.js';
 import { buildCharacter, disposeObject } from './looks.js';
+import { CHARACTERS } from './characters.js';
+import { buildScenery, createPathTexture, PATH_REPEAT, sceneFor } from './scenery.js';
 import { drawFace, faceSpot } from './faces.js';
 import { LEVELS, SHAPES, THINGS, makeQuestion, shuffle } from './questions.js';
 import { emojiImage } from './emoji.js';
@@ -26,7 +28,6 @@ const DOOR_OPEN_TIME = 0.13;
 const DOOR_HEIGHT = 2.8;
 const SIGN_HEIGHT = 1.5;
 const SIGN_TOP_Y = DOOR_HEIGHT + 0.3 + SIGN_HEIGHT + 0.05; // the very top of a door's sign
-const MARK_SPACING = 4;
 const SPARKS_PER_POP = 14;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -118,67 +119,32 @@ export class Game {
     const fullWidth = BELT_HALF * 2 + 1.2;
 
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), lambert(THEME.floor));
+    this.worldMaterials = { floor: floor.material, rails: [] };
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, FLOOR_Y, -120);
     scene.add(floor);
 
     const body = new THREE.Mesh(new THREE.BoxGeometry(fullWidth, 1, length), lambert(THEME.treadmillBody));
+    this.worldMaterials.body = body.material;
     body.position.set(0, -0.52, midZ);
     scene.add(body);
 
     const belt = new THREE.Mesh(new THREE.PlaneGeometry(BELT_HALF * 2, length), lambert(THEME.belt));
+    this.worldMaterials.path = belt.material;
     belt.rotation.x = -Math.PI / 2;
     belt.position.set(0, 0, midZ);
     scene.add(belt);
 
     for (const side of [-1, 1]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.5, length), lambert(THEME.rail));
-      rail.position.set(side * (BELT_HALF + 0.3), 0.1, midZ);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, length), lambert(THEME.rail));
+      rail.position.set(side * (BELT_HALF + 0.3), -0.01, midZ);
+      this.worldMaterials.rails.push(rail.material);
       scene.add(rail);
     }
 
-    const roller = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, fullWidth, 20), lambert(THEME.treadmillBody));
-    roller.rotation.z = Math.PI / 2;
-    roller.position.set(0, -0.52, EDGE_Z);
-    scene.add(roller);
+    this.pathOffset = 0;
 
-    // Marks on the belt. They slide toward the camera to show the belt moving.
-    const rows = Math.floor((EDGE_Z - 0.9 - FAR_Z) / MARK_SPACING);
-    const slats = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(BELT_HALF * 2, 0.03, 0.2),
-      lambert(THEME.beltSlat),
-      rows,
-    );
-    const dashes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.1, 0.03, 1.5), lambert(THEME.laneLine), rows * 2);
-    const matrix = new THREE.Matrix4();
-    for (let i = 0; i < rows; i++) {
-      const z = EDGE_Z - 0.9 - MARK_SPACING * (i + 1);
-      slats.setMatrixAt(i, matrix.makeTranslation(0, 0.03, z - MARK_SPACING / 2));
-      dashes.setMatrixAt(i * 2, matrix.makeTranslation(-CONFIG.laneWidth / 2, 0.035, z));
-      dashes.setMatrixAt(i * 2 + 1, matrix.makeTranslation(CONFIG.laneWidth / 2, 0.035, z));
-    }
-    slats.frustumCulled = false;
-    dashes.frustumCulled = false;
-    this.marks = new THREE.Group();
-    this.marks.add(slats, dashes);
-    this.markOffset = 0;
-    scene.add(this.marks);
-
-    // Toy blocks standing beside the treadmill. Same layout every time.
-    let seed = 11;
-    const random = () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    };
-    for (let i = 0; i < 28; i++) {
-      const side = i % 2 ? 1 : -1;
-      const w = 1.2 + random() * 2.4;
-      const h = 1 + random() * 4.5;
-      const d = 1.2 + random() * 2.4;
-      const block = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lambert(THEME.blocks[i % THEME.blocks.length]));
-      block.position.set(side * (BELT_HALF + 2 + random() * 5 + w / 2), FLOOR_Y + h / 2, 3 - i * 3.1 - random() * 2);
-      scene.add(block);
-    }
+    this.setScene(CONFIG.game, 0);
 
     // Soft round shadow under the runner.
     this.shadow = new THREE.Mesh(
@@ -188,6 +154,35 @@ export class Game {
     this.shadow.rotation.x = -Math.PI / 2;
     this.shadow.position.y = 0.06;
     scene.add(this.shadow);
+  }
+
+  setScene(game, level) {
+    const theme = sceneFor(game, level, this.character?.def.id);
+    // A castle can keep its setting while changing between neutral and yellow paving.
+    if (theme === this.sceneAppearance) return;
+    this.sceneAppearance = theme;
+    this.sceneTheme = theme.id;
+    if (this.scenery) {
+      this.scene.remove(this.scenery);
+      disposeObject(this.scenery);
+    }
+    this.scenery = buildScenery(theme);
+    this.scene.add(this.scenery);
+    this.scene.background.set(theme.sky);
+    this.scene.fog.color.set(theme.sky);
+    const mats = this.worldMaterials;
+    mats.floor.color.set(theme.floor);
+    // Release the old theme's texture when moving to another setting.
+    mats.path.map?.dispose();
+    const texture = createPathTexture(theme, THEME.laneLine);
+    texture.repeat.set(1, (EDGE_Z - FAR_Z) / PATH_REPEAT);
+    texture.offset.y = this.pathOffset / PATH_REPEAT;
+    texture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    mats.path.map = texture;
+    mats.path.color.set('#ffffff');
+    mats.path.needsUpdate = true;
+    mats.body.color.set(theme.edge);
+    mats.rails.forEach(material => material.color.set(theme.edge));
   }
 
   // One row of three doors, reused for every question.
@@ -421,11 +416,13 @@ export class Game {
     }
     this.character = buildCharacter(def);
     this.scene.add(this.character.root);
+    if (def.greeting) this.character.react(def.greeting);
   }
 
   // --- Starting, stopping, pausing --------------------------------------------
 
   resetRun() {
+    this.clearDance();
     this.score = 0;
     this.doorsDone = 0;
     this.results = [];
@@ -449,6 +446,52 @@ export class Game {
     this.character?.calm();
   }
 
+  clearDance() {
+    if (this.shadow) this.shadow.visible = true;
+    for (const dancer of this.dancers ?? []) {
+      if (dancer === this.character) continue;
+      this.scene.remove(dancer.root);
+      disposeObject(dancer.root);
+    }
+    this.dancers = [];
+    if (this.danceStage) {
+      this.scene.remove(this.danceStage);
+      disposeObject(this.danceStage);
+      this.danceStage = null;
+    }
+    if (this.character) this.character.root.scale.setScalar(1);
+    if (this.cameraRunRotation) this.camera.quaternion.copy(this.cameraRunRotation);
+  }
+
+  startDance() {
+    this.clearDance();
+    this.lane = 1;
+    this.inputLocked = true;
+    this.row.group.visible = false;
+    this.shadow.visible = false;
+    // A wide little stage makes room for everyone's feet, away from the questions.
+    this.danceStage = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.7, 0.14, 48), lambert('#ffe8aa'));
+    this.danceStage.position.set(0, -0.025, -0.9);
+    this.scene.add(this.danceStage);
+    for (const [x, z] of [[-1.25, 1], [1.25, 1], [-1.25, -2.5], [1.25, -2.5]]) {
+      const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.62, 20), new THREE.MeshBasicMaterial({ color: '#a98961', transparent: true, opacity: 0.23, depthWrite: false }));
+      shadow.rotation.x = -Math.PI / 2;
+      // The stage's local Y axis points up; shadows sit above its top surface.
+      shadow.position.set(x, 0.08, z + 0.9);
+      this.danceStage.add(shadow);
+    }
+    const guests = CHARACTERS.filter(def => def !== this.character.def);
+    // Keep the opening roar visible in the front row beside the chosen runner.
+    const dinosaurIndex = guests.findIndex(def => def.id === 'dino');
+    if (dinosaurIndex > 0) guests.unshift(...guests.splice(dinosaurIndex, 1));
+    this.dancers = [this.character, ...guests.map(def => {
+      const dancer = buildCharacter(def);
+      this.scene.add(dancer.root);
+      return dancer;
+    })];
+    this.dancers.forEach(dancer => dancer.react('party'));
+  }
+
   // game: which game to play (see src/questions.js). age: the age picked on the start screen.
   // level: which of that age's levels to play (0 is the first).
   // reached: the highest level open to the child, which an endless run draws from.
@@ -462,9 +505,11 @@ export class Game {
     this.gameId = game;
     this.age = age;
     this.level = Math.min(LEVELS - 1, Math.max(0, level));
+    this.setScene(game, this.level);
     this.reached = Math.min(LEVELS - 1, Math.max(0, reached));
     this.gapTimer = 0.6;
     this.mode = 'running';
+    if (this.character?.def?.greeting) this.character.react(this.character.def.greeting);
   }
 
   toIdle() {
@@ -641,10 +686,11 @@ export class Game {
     if (row.correct) this.answeredRight();
   }
 
-  report(correct, trick = false) {
+  report(correct, trick = false, move = null) {
     this.events.onAnswer?.({
       correct,
       trick, // true when the runner did one of its special tricks
+      move,
       question: this.row.question,
       score: this.score,
       results: [...this.results],
@@ -667,7 +713,7 @@ export class Game {
     this.popSparks(LANE_X[row.chosen], 1.6, this.runnerZ - 0.6);
     // Mostly a jump and a spin; every so often a special trick (a backflip, a dance...).
     const trick = this.score % CONFIG.trickEvery === 0;
-    this.character.react(trick ? 'trick' : 'cheer');
+    const move = this.character.react(trick ? 'trick' : 'cheer');
     if (this.endless) {
       // Every right answer makes the belt faster.
       this.endlessTravel = Math.max(CONFIG.endless.minTravel, this.endlessTravel * CONFIG.endless.faster);
@@ -676,7 +722,7 @@ export class Game {
       this.pushedBack = false; // a right answer brings the runner back to the front
       this.gapTimer = CONFIG.gapAfterCorrect;
     }
-    this.report(true, trick);
+    this.report(true, trick, move);
   }
 
   // A wrong door bumps the runner back and shows the right door. In an ordinary run that is
@@ -714,7 +760,7 @@ export class Game {
     this.inputLocked = false;
     if (!this.endless) {
       this.pushedBack = false;
-      this.character.react('party');
+      this.startDance();
     }
     this.events.onFinishing?.({ score: this.score, total: CONFIG.doorsPerRun, endless: this.endless });
   }
@@ -732,12 +778,12 @@ export class Game {
   update(dt) {
     const playing = this.mode === 'running' || this.mode === 'finishing';
     const travel = this.row.state === 'none' ? this.travelTime() : (this.row.travelTime ?? this.travelTime());
-    const targetSpeed = this.mode === 'tutorial' || this.row.replayHold ? 0
+    const targetSpeed = this.dancers.length || this.mode === 'tutorial' || this.row.replayHold ? 0
       : playing ? (this.row.replaySpeed ?? CONFIG.spawnDistance / travel) : IDLE_SPEED;
     this.speed += (targetSpeed - this.speed) * Math.min(1, dt * 2.5);
 
-    this.markOffset = (this.markOffset + this.speed * dt) % MARK_SPACING;
-    this.marks.position.z = this.markOffset;
+    this.pathOffset = (this.pathOffset + this.speed * dt) % PATH_REPEAT;
+    this.worldMaterials.path.map.offset.y = this.pathOffset / PATH_REPEAT;
 
     const targetX = LANE_X[this.lane];
     const before = this.runnerX;
@@ -756,6 +802,14 @@ export class Game {
       this.character.root.position.set(this.runnerX, 0, this.runnerZ);
       this.character.update(dt, this.speed, clamp(targetX - this.runnerX, -1, 1), dx);
     }
+    if (this.dancers.length) {
+      const positions = [[-1.25, 1.0], [1.25, 1.0], [-1.25, -2.5], [1.25, -2.5]];
+      this.dancers.forEach((dancer, i) => {
+        const [x, z] = positions[i];
+        dancer.root.position.set(x, 0.06, z);
+        if (dancer !== this.character) dancer.update(dt, 0, 0, 0);
+      });
+    }
     this.shadow.position.x = this.runnerX;
     this.shadow.position.z = this.runnerZ;
 
@@ -772,6 +826,16 @@ export class Game {
 
     // A small wobble of the camera after a bump.
     this.camera.position.copy(this.cameraHome);
+    if (this.dancers.length) {
+      const blend = Math.min(1, this.finishTimer / 1.2);
+      const eased = blend * blend * (3 - 2 * blend);
+      const distance = Math.max(11.5, 3.5 / (Math.tan(this.camera.fov * Math.PI / 360) * this.camera.aspect));
+      this.camera.position.lerp(new THREE.Vector3(0, 1.1 + distance * 0.55, -0.6 + distance * 0.835), eased);
+      const target = new THREE.Vector3(0, 1.1, -0.6);
+      const runRotation = this.cameraRunRotation;
+      this.camera.lookAt(target);
+      this.camera.quaternion.slerpQuaternions(runRotation, this.camera.quaternion.clone(), eased);
+    } else if (this.cameraRunRotation) this.camera.quaternion.copy(this.cameraRunRotation);
     if (this.shake > 0) {
       this.shake -= dt;
       const strength = Math.max(0, this.shake) * 0.5;
@@ -852,7 +916,7 @@ export class Game {
         1.25,
       );
     }
-    if (this.finishTimer >= CONFIG.celebrateTime) {
+    if (this.finishTimer >= (this.endless ? CONFIG.endlessCelebrateTime : CONFIG.celebrateTime)) {
       this.mode = 'over';
       this.events.onRunEnd?.({
         endless: this.endless,
@@ -956,6 +1020,7 @@ export class Game {
     this.cameraHome.set(0, 0.6 + distance * sin, BACK_Z + distance * cos);
     camera.position.copy(this.cameraHome);
     camera.rotation.set(-pitch, 0, 0);
+    this.cameraRunRotation = camera.quaternion.clone();
     camera.updateProjectionMatrix();
   }
 
