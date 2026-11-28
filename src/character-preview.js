@@ -75,7 +75,7 @@ export function previewCharacter(card, def) {
   active = { card, character };
   let last = performance.now();
   let elapsed = 0;
-  let nextMove = 10;
+  let nextMove = 7;
   let greeting = true;
   function tick(now) {
     if (!card.isConnected || document.hidden || card.getClientRects().length === 0) {
@@ -92,7 +92,7 @@ export function previewCharacter(card, def) {
         nextMove = elapsed + Math.max(1.6, (MOVE_SECONDS[trick] ?? 1.2) + 0.2);
       } else {
         character.react('greet');
-        nextMove = elapsed + 11;
+        nextMove = elapsed + 8;
       }
       greeting = !greeting;
     }
