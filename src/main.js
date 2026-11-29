@@ -23,7 +23,6 @@ import {
   isSpeaking,
   onVoicesChanged,
   preloadSpeech,
-  speechSeconds,
   setSpeechLanguage,
   setSpeechMuted,
   setSpeechVolume,
@@ -684,9 +683,8 @@ const gameEvents = {
     }
   },
 
-  // The game asks these two things so it can wait for the voice and leave time to think.
+  // Leave room for praise before showing the next question.
   isSpeaking,
-  questionSeconds: (question) => speechSeconds(askText(question)),
 
   onMove() {
     el.hint.hidden = true;
@@ -1175,7 +1173,7 @@ function wireButtons() {
     slider.addEventListener('change', () => slider.blur());
   }
 
-  // Replaying also stops the doors for the voice and renews the time to answer.
+  // Regular questions wait for a choice, so replaying never starts a countdown.
   el.question.addEventListener('click', () => {
     if (screen === 'play' && currentQuestion && game.replayQuestion()) speak(askText(currentQuestion));
   });
@@ -1230,12 +1228,15 @@ function wireTouch() {
     press = null;
   });
 
-  // Arrow keys, for trying the game on a computer.
+  // Arrows choose an adjacent lane; 1/2/3 pick any door, and Space picks straight ahead.
   window.addEventListener('keydown', (event) => {
     if (screen !== 'play' && screen !== 'tutorial') return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault();
-      game.moveLane(event.key === 'ArrowLeft' ? -1 : 1, 'keyboard');
+      if (!event.repeat) game.moveLane(event.key === 'ArrowLeft' ? -1 : 1, 'keyboard');
+    } else if (['1', '2', '3', ' ', 'Enter'].includes(event.key) && event.target === document.body) {
+      event.preventDefault();
+      if (!event.repeat) game.setLane(/^[123]$/.test(event.key) ? Number(event.key) - 1 : game.lane, 'keyboard');
     }
   });
 

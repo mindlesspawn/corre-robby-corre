@@ -4,8 +4,6 @@ import { readFile } from 'node:fs/promises';
 import { GAMES, ITEMS, makeQuestion } from '../src/questions.js';
 import { askText, spokenAnswer, setLanguage } from '../src/text.js';
 import { objectLayout } from '../src/quantity-layout.js';
-import { Game } from '../src/game.js';
-import { CONFIG } from '../src/config.js';
 
 function sample(age, level, n = 120) {
   let seed = 42817 + age * 31 + level;
@@ -76,12 +74,6 @@ test('picture groups are countable, spaced apart, and stay inside their door sig
       for (const [xx, yy] of points.slice(i + 1)) assert(Math.abs(xx - x) >= size || Math.abs(yy - y) >= size);
     }
   }
-});
-
-test('object answers retain the same extra counting time as dot answers', () => {
-  const g = Object.assign(Object.create(Game.prototype), { age: 3, pace: CONFIG.paces.normal });
-  const q = { kind: 'same', answer: 3, choices: [1, 3, 2] };
-  assert.equal(g.thinkingTime({ ...q, doors: 'objects' }), g.thinkingTime({ ...q, doors: 'dots' }));
 });
 
 test('age four earns a small same-format challenge and a miss restores the starting level', () => {

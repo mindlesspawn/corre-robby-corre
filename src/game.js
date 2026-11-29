@@ -25,6 +25,7 @@ const RUNNER_SCREEN_SPOT = 0.84; // how far down the screen the bumped-back runn
 
 const IDLE_SPEED = 4;
 const LOCK_TIME = 0.16; // the lane choice is fixed this many seconds before the doors arrive
+const CHOICE_Z = -12; // regular rounds keep the answers within view until the child chooses
 const DOOR_OPEN_TIME = 0.13;
 const DOOR_HEIGHT = 2.8;
 const SIGN_HEIGHT = 1.5;
@@ -33,18 +34,6 @@ const SPARKS_PER_POP = 14;
 const DANCE_SPOTS = [[-1.15, 1.1], [1.15, 1.1], [-1.5, -2.8], [1.5, -2.8]];
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-// Where the dots go on a door sign, like the faces of a dice up to 6,
-// then rows of five. Returns [x, y, radius] for each dot.
-// How many things a child may have to count to answer a question: the things shown in the
-// banner, and the dots on the fullest door.
-function thingsToCount(question) {
-  const { kind, answer, choices, doors } = question;
-  const shown = kind === 'same' || kind === 'count' ? answer : kind === 'add' && question.pictures ? question.a + question.b : 0;
-  const numbers = ['same', 'count', 'find', 'more', 'fewer'].includes(kind);
-  const dots = numbers && ['dots', 'both', 'objects'].includes(doors) ? Math.max(...choices) : 0;
-  return shown + dots;
-}
 
 // Where the dots go on a door's sign: like the faces of a dice up to six, then two rows
 // of five.
@@ -462,8 +451,7 @@ export class Game {
     this.inputLocked = false;
     this.shake = 0;
     this.row.state = 'none';
-    this.row.replayHold = false;
-    this.row.replaySpeed = null;
+    this.row.committed = false;
     this.tutorialStep = null;
     this.row.group.visible = false;
     this.character?.calm();
@@ -557,9 +545,16 @@ export class Game {
 
   setLane(index, input = 'tap') {
     if (!['running', 'tutorial'].includes(this.mode) || this.inputLocked) return false;
+    const choosing = this.mode === 'running' && !this.endless;
+    if (choosing && (this.row.state !== 'approach' || this.row.committed)) return false;
     const lane = clamp(Math.round(index), 0, LANE_X.length - 1);
-    if (lane === this.lane) return false;
+    // Choosing the door directly ahead counts too; merely standing there never does.
+    if (lane === this.lane && !choosing) return false;
     this.lane = lane;
+    if (choosing) {
+      this.row.committed = true;
+      this.inputLocked = true;
+    }
     this.events.onMove?.(lane);
     if (this.mode === 'tutorial') {
       if (this.tutorialStep === 'tap' && (input === 'tap' || input === 'keyboard')) {
@@ -613,21 +608,10 @@ export class Game {
     return Math.max(CONFIG.minTravelTime, this.pace.travel - CONFIG.travelTimeStep * this.speedSteps);
   }
 
-  thinkingTime(question) {
-    const ease = CONFIG.ageEase[this.age] ?? { slower: 1, perItem: 0 };
-    return this.pace.think * ease.slower + Math.min(14, thingsToCount(question)) * ease.perItem + 0.5;
-  }
-
-  // Keep the same doors, wait for the repeated voice, then give a whole new thinking window.
+  // The answers already wait indefinitely. Replaying only repeats the question's voice.
   replayQuestion() {
     const row = this.row;
-    if (this.mode !== 'running' || this.endless || row.state !== 'approach' || row.locked) return false;
-    row.replayHold = true;
-    row.replayWait = 0;
-    row.replayWaitLimit = (this.events.questionSeconds?.(row.question) ?? 0) + CONFIG.maxWaitForVoice;
-    row.replaySpeed = null;
-    this.speed = 0;
-    return true;
+    return this.mode === 'running' && !this.endless && row.state === 'approach' && !row.committed && !row.locked;
   }
 
   // Practice uses the actual controls and doors, with no timer, questions, or points.
@@ -635,7 +619,7 @@ export class Game {
     this.startRun({ game: 'colors', age, pace });
     this.mode = 'tutorial';
     this.nextQuestion();
-    this.row.z = -12;
+    this.row.z = CHOICE_Z;
     this.row.age = 1;
     this.speed = 0;
     this.placeRow(0);
@@ -660,23 +644,15 @@ export class Game {
 
     const row = this.row;
     row.question = question;
-    row.z = FRONT_Z - CONFIG.spawnDistance;
-    // A question that takes a while to say gets a slower belt, so there is still time to think.
-    const spoken = this.events.questionSeconds?.(question) ?? 0;
-    // (The extra half second covers the belt getting up to speed and the choice being
-    // fixed a moment before the doors arrive.)
-    // Endless runs do not wait for anybody.
-    // Younger children get a slower belt, and extra time for every thing there is to count.
-    const ease = CONFIG.ageEase[this.age] ?? { slower: 1, perItem: 0 };
-    row.travelTime = this.endless
-      ? this.travelTime()
-      : Math.max(this.travelTime() * ease.slower, spoken + this.thinkingTime(question));
-    row.replayHold = false;
-    row.replaySpeed = null;
+    row.z = this.endless ? FRONT_Z - CONFIG.spawnDistance : CHOICE_Z;
+    // Pace controls the running animation and approach after a choice, never answer time.
+    row.travelTime = this.travelTime();
+    row.committed = false;
     row.age = 0;
     row.state = 'approach';
     row.locked = false;
     row.correct = false;
+    this.inputLocked = false;
     row.group.visible = true;
     this.setRowFade(1);
 
@@ -700,11 +676,10 @@ export class Game {
     if (this.mode !== 'tutorial') this.events.onQuestion?.(question, { level, index: this.doorsDone, total: this.round.doors });
   }
 
-  // The lane choice is fixed just before the doors arrive.
+  // Score near the doors so the reaction happens as the runner reaches the answer.
   lockIn() {
     const row = this.row;
     row.locked = true;
-    row.replaySpeed = null;
     row.chosen = this.lane;
     row.correct = row.chosen === row.question.correctIndex;
     this.inputLocked = true;
@@ -803,8 +778,8 @@ export class Game {
   update(dt) {
     const playing = this.mode === 'running' || this.mode === 'finishing';
     const travel = this.row.state === 'none' ? this.travelTime() : (this.row.travelTime ?? this.travelTime());
-    const targetSpeed = this.dancers.length || this.mode === 'tutorial' || this.row.replayHold ? 0
-      : playing ? (this.row.replaySpeed ?? CONFIG.spawnDistance / travel) : IDLE_SPEED;
+    const targetSpeed = this.dancers.length || this.mode === 'tutorial' ? 0
+      : playing ? CONFIG.spawnDistance / travel : IDLE_SPEED;
     this.speed += (targetSpeed - this.speed) * Math.min(1, dt * 2.5);
 
     this.pathOffset = (this.pathOffset + this.speed * dt) % PATH_REPEAT;
@@ -882,18 +857,14 @@ export class Game {
       return;
     }
 
-    if (row.replayHold) {
-      row.replayWait += dt;
-      // Allow speech to start, and bound the wait if a device's voice gets stuck.
-      if (row.replayWait < 0.15 || (this.events.isSpeaking?.() && row.replayWait < row.replayWaitLimit)) return;
-      row.replayHold = false;
-      const remaining = Math.max(0, this.runnerZ - this.character.front - row.z);
-      row.replaySpeed = remaining / this.thinkingTime(row.question);
-      this.speed = row.replaySpeed;
+    row.age += dt;
+    if (!this.endless && row.state === 'approach' && !row.committed) {
+      // The path and character keep running, but no answer is submitted by elapsed time.
+      this.placeRow(dt);
+      return;
     }
 
     row.z += this.speed * dt;
-    row.age += dt;
     const front = this.character.front;
     const contactZ = this.runnerZ - front; // where the doors touch the runner
 
@@ -1064,6 +1035,7 @@ export class Game {
       speed: this.speed,
       rowState: this.row.state,
       rowZ: this.row.z,
+      awaitingChoice: !this.endless && this.row.state === 'approach' && !this.row.committed,
       question: this.row.question,
     };
   }

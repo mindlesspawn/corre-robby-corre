@@ -1,6 +1,6 @@
 # corre, robby, corre
 
-A learning runner for small children. Three doors come along a storybook path and the runner goes through the right one.
+A learning runner for small children. The character keeps running along a storybook path while three answer doors wait for the child to choose. Regular rounds have no answer deadline.
 
 The first time it is opened, the game asks which language to use: two big buttons, each with a flag, so a child can pick too. Each device remembers the choice, and the settings screen (the ⚙️ button on the start screen) has an Español / English switch to change it. Until one is picked the game is in English. The title is the same in both, and is written all in lower case on purpose.
 
@@ -71,7 +71,7 @@ Endless mode is on the settings screen (the ⚙️ button), under "Para adultos 
 
 ## How a run works
 
-- A run is six doors at every age. The third correct answer triggers a special trick; the sixth gate leads into the full 8.5-second party instead of another trick. Per-question thinking time stays unchanged.
+- A run is six doors at every age. The third correct answer triggers a special trick; the sixth gate leads into the full 8.5-second party instead of another trick. Every regular question waits for a deliberate choice.
 - A right door opens, with confetti and a short celebration. Every third right answer earns a special trick. The dinosaur mixes roars, stomps, wiggles, hops, backflips, double spins, and dances; the princess twirls, waves, curtsies, and dances. The ninja adds cartwheels, triple spins, kicks, bows and martial-arts flourishes, with relaxed shoulders and bent elbows. Moves shuffle through the full set before repeating.
 - The ninja plants his feet while standing and waving. His wave stays outside the hood, with a small forearm arc; his running stride, body bounce and dance sway are restrained so the hips stay steady. Kicks, flips and spins retain their full actions.
 - The selected portrait stays animated. Hovering or keyboard-focusing another character animates that portrait; leaving returns to the selected one. Characters mostly wave gently (the limbless apple bobs), with one brief trick after 7 seconds and 8 seconds of waving between later tricks. Reduced-motion preferences keep still portraits.
@@ -84,9 +84,9 @@ Endless mode is on the settings screen (the ⚙️ button), under "Para adultos 
 - A wrong door gives a soft bump, shows which door was right, and says the answer. For small amounts the voice counts them out first. The next right door brings the runner forward again.
 - The question is shown as a picture, written underneath in words, and said out loud. Tapping the question says it again.
 - The belt has three speeds, picked on the settings screen (the ⚙️ button on the start screen): slow, normal, and fast. It keeps that speed through a run.
-- Younger children get more time at every speed. At age 3 the belt is about a third slower, and every thing there is to count (the things in the banner and the dots on the fullest door) adds a little more, so a question with three balls and doors of dots takes about ten seconds to arrive on normal. This came from the first test with a three year old, who found the belt too fast to count by. The amounts are under `ageEase` in `src/config.js`.
-- The next doors wait until the voice has finished talking, and a long question slows the belt for that row, so there is always time to think after hearing it (about 3.5 seconds on slow, 2.5 on normal, 2 on fast).
-- Tapping an unanswered question holds the doors while the voice repeats it, then gives a fresh thinking window, including the extra time for younger children and counting. Repeated taps renew this window without changing the choices. Endless runs keep their usual timing.
+- In regular rounds the doors wait at a readable distance while the path and runner keep moving. Tap a door or swipe to an adjacent lane to choose; tapping the current lane also counts. The runner then reaches that door before the answer is scored. Waiting never counts as an answer, and extra taps cannot change a committed choice or carry it into the next question.
+- Running speed affects the animation and the approach after a choice, not the time available to answer. The next question waits briefly for spoken feedback to finish. Endless retains its timed, automatically approaching doors.
+- Tapping an unanswered question repeats its voice without moving the doors or stopping the runner. On a keyboard, arrows choose an adjacent lane, 1/2/3 pick the left/middle/right door, and Space or Enter chooses the current lane. Held keys do not submit later questions.
 - Praise is spoken with every other right answer and with every trick, not every time.
 - Every character is unlocked from the start. (A character can be turned into a prize again by giving it an unlock cost in `src/characters.js`.) The high score table is for endless runs.
 
@@ -153,7 +153,7 @@ Limits worth knowing:
 - Nearly all of this research was done with English-speaking children.
 - The princess game (finding a picture from its name) fits the general goal of fast-growing vocabulary at this age (source 2), but the sources do not prescribe that particular activity. It is a design choice.
 - Not built yet, though the sources recommend them: counting out a requested number ("dame 3"), tapping things to count them, "what comes before", and dots in varied arrangements (tried, and it looked messy on the doors).
-- The guidance for this age says to avoid fast-paced programs and let children go at their own pace (sources 8, 10). The belt therefore keeps one speed through a run, has a slow setting, and waits for the voice. The doors do still arrive on their own, so a child cannot stop them to think for as long as they like. The speed settings are in `src/config.js`.
+- The guidance for this age says to avoid fast-paced programs and let children go at their own pace (sources 8, 10). Regular questions now wait as long as the child needs, while the character keeps running. The speed settings in `src/config.js` control motion; only the optional Endless challenge has timed answers.
 - The sources give no direct evidence on how long a round should be or on penalties.
 
 Sources:
@@ -191,7 +191,7 @@ The game speaks with recorded clips in both languages, so it says the same thing
 - The clips are made with the ElevenLabs model `eleven_v4`, on a paid plan: ElevenLabs' free plan does not allow commercial use.
 - The clips are in `public/voice/es/` and `public/voice/en/`, one for each line the game can say: 449 in each language, including two movement-practice instructions, about 18 minutes of speech in each.
 - After recording, the original 447 clips in each language were transcribed back (with OpenAI's speech recognition) and compared with their lines: 447 of 447 matched word for word in both languages. Those clips were also decoded and measured: none is clipped, and none has more than 0.3 seconds of quiet before the voice or 0.6 after. The four new tutorial recordings use the same custom ElevenLabs voice; their provenance is in `public/voice/tutorial.json`.
-- The new voice talks faster than the old ones: the English clips add up to 1,079 seconds where the last set was 1,373, and the Spanish to 1,052 where it was 1,301. The time a child has to answer after the voice stops is unchanged, because the belt's timing adds the thinking time on top of each clip's length.
+- The new voice talks faster than the old ones: the English clips add up to 1,079 seconds where the last set was 1,373, and the Spanish to 1,052 where it was 1,301. Regular rounds wait indefinitely for an answer regardless of clip length.
 - `scripts/trim-voice.mjs` cuts dead air from clips. It was written for OpenAI's clips, which often ended in a second or two of near silence, and it only understands their layout. The ElevenLabs clips do not need it.
 - Sums bigger than 10 have no clip. For those the game uses the voice built into the device. If the device has no voice for that language, the game stays quiet for those sums, and the written question under the banner is there for a grown-up to read aloud.
 - The sound button turns off the sound effects and the voice.

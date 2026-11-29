@@ -16,33 +16,18 @@ export const CONFIG = {
 
   // --- Treadmill -----------------------------------------------------------
   laneWidth: 2, // distance between lane centres
-  spawnDistance: 32, // how far away a row of doors appears
+  spawnDistance: 32, // starting distance in Endless, also the reference distance for running speed
 
   // --- Speed ---------------------------------------------------------------
-  // The belt has three speeds, picked on the start screen.
-  //   travel  seconds a row of doors takes to reach the runner
-  //   think   seconds left to think after the question has been said. A long question
-  //           slows the belt for that row, so this time is always there.
+  // Settings controls running speed. Regular answers wait for a deliberate choice;
+  // travel is the time to cover spawnDistance, not an answer deadline.
   paces: {
-    slow: { travel: 6.5, think: 3.5 },
-    normal: { travel: 5.0, think: 2.5 },
-    fast: { travel: 4.0, think: 1.8 },
+    slow: { travel: 6.5 },
+    normal: { travel: 5.0 },
+    fast: { travel: 4.0 },
   },
   pace: 'normal', // the speed picked the first time someone plays
   maxWaitForVoice: 6, // the next doors wait up to this long for the voice to finish talking
-
-  // Younger children get more time, whichever of the three speeds is picked.
-  //   slower   how many times longer a row of doors takes, and how much longer the time to think is
-  //   perItem  extra seconds for every thing there is to count: the things in the banner
-  //            and the dots on the fullest door. A three year old counts by touching each
-  //            one in turn, and that takes time.
-  // The first test with a three year old found the belt too fast to count by.
-  ageEase: {
-    3: { slower: 1.3, perItem: 0.7 },
-    4: { slower: 1.15, perItem: 0.5 },
-    5: { slower: 1.05, perItem: 0.3 },
-    6: { slower: 1, perItem: 0.15 },
-  },
 
   // The belt keeps one steady speed through a run, because guidance for small children says
   // to avoid fast-paced games. To make it speed up during a run (for older children), set

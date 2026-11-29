@@ -1,101 +1,146 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { Game } from '../src/game.js';
 import { CONFIG } from '../src/config.js';
 
 function practiceGame() {
   const game = Object.create(Game.prototype);
-  const voice = { busy: true };
+  const voice = { busy: false };
+  const motion = [];
   Object.assign(game, {
     mode: 'running', age: 3, pace: CONFIG.paces.normal, endless: false,
-    runnerZ: 0, character: { front: 0.5 }, lane: 1, speed: 4,
-    inputLocked: false, gapTimer: 0, doorsDone: 0, score: 0,
-    row: { state: 'approach', z: -2, age: 1, locked: false,
-      question: { kind: 'color', choices: ['red', 'green', 'blue'], correctIndex: 2 } },
-    events: { isSpeaking: () => voice.busy, questionSeconds: () => 2 },
-    placeRow() {}, answeredRight() { this.score++; },
-    answeredWrong() { this.row.state = 'pushing'; },
+    gameId: 'colors', level: 0, reached: 0, results: [], speedSteps: 0,
+    runnerX: 0, runnerZ: 0, lane: 1, speed: 4, pathOffset: 0,
+    character: { front: 0.5, root: new THREE.Object3D(), update(dt, speed) { motion.push(speed); }, calm() {} },
+    camera: new THREE.PerspectiveCamera(), cameraHome: new THREE.Vector3(),
+    shadow: new THREE.Object3D(), sparks: [], dancers: [], shake: 0,
+    worldMaterials: { path: { map: { offset: { y: 0 } } } },
+    inputLocked: false, gapTimer: 0, doorsDone: 0, score: 0, wrong: 0, doors: [],
+    row: { state: 'approach', z: -12, age: 1, locked: false, committed: false,
+      fade: 1, group: { visible: true }, travelTime: 5,
+      question: { kind: 'color', choices: ['red', 'green', 'blue'], correctIndex: 1 } },
+    events: { isSpeaking: () => voice.busy },
+    placeRow() {}, setRowFade(value) { this.row.fade = value; },
+    answeredRight() { this.score++; this.doorsDone++; },
+    answeredWrong() { this.wrong++; this.doorsDone++; this.row.state = 'pushing'; },
   });
   const advance = (seconds) => {
-    for (let left = seconds; left > 0.00001; left -= 0.01) game.updateRow(Math.min(0.01, left));
+    for (let left = seconds; left > 0.00001; left -= 0.02) {
+      if (game.mode !== 'paused') game.update(Math.min(0.02, left));
+    }
   };
-  return { game, voice, advance };
+  return { game, voice, advance, motion };
 }
 
-test('replay holds the same doors for speech, allows movement, then grants a fresh thinking window', () => {
-  const { game, voice, advance } = practiceGame();
-  const question = game.row.question;
-  assert.equal(game.replayQuestion(), true);
-  advance(2);
-  assert.equal(game.row.z, -2);
-  assert.equal(game.row.locked, false);
-  assert.equal(game.setLane(2), true);
-  voice.busy = false;
-  advance(0.01);
-  advance(game.thinkingTime(question) - 0.5);
-  assert.equal(game.row.locked, false);
-  assert.equal(game.score, 0);
-  advance(0.5);
-  assert.equal(game.row.locked, true);
-  assert.equal(game.score, 1);
-  assert.equal(game.row.question, question);
-  assert.equal(game.row.replaySpeed, null, 'passing doors must return to normal speed');
-});
-
-test('another late replay renews the window without changing the question or scoring', () => {
-  const { game, voice, advance } = practiceGame();
-  voice.busy = false;
-  game.replayQuestion();
-  advance(0.2 + game.thinkingTime(game.row.question) - 0.7);
-  const position = game.row.z;
-  game.replayQuestion();
-  voice.busy = true;
-  advance(1);
-  assert.equal(game.row.z, position);
-  voice.busy = false;
-  advance(game.thinkingTime(game.row.question) - 0.5);
-  assert.equal(game.row.locked, false);
-  assert.equal(game.doorsDone, 0);
-  assert.equal(game.score, 0);
-});
-
-test('replay retains extra counting time and younger children get more time', () => {
-  const { game } = practiceGame();
-  const counting = { kind: 'count', answer: 5, doors: 'dots', choices: [3, 4, 5] };
-  const three = game.thinkingTime(counting);
-  assert.ok(three > game.thinkingTime(game.row.question) + 6);
-  game.age = 4;
-  assert.ok(three > game.thinkingTime(counting));
-});
-
-test('replay cannot change answered, paused, or endless rounds', () => {
-  for (const patch of [{ endless: true }, { mode: 'paused' }, { mode: 'tutorial' }]) {
-    const { game } = practiceGame();
-    Object.assign(game, patch);
-    assert.equal(game.replayQuestion(), false);
-    assert.equal(game.speed, 4);
+test('every regular age and pace waits indefinitely while the path and character keep running', () => {
+  for (const age of [3, 4, 5, 6]) for (const pace of Object.values(CONFIG.paces)) {
+    const { game, advance, motion } = practiceGame();
+    Object.assign(game, { age, pace });
+    game.nextQuestion();
+    const question = game.row.question;
+    const z = game.row.z;
+    advance(120);
+    assert.equal(game.row.z, z);
+    assert.equal(game.row.question, question);
+    assert.equal(game.row.locked, false);
+    assert.equal(game.score, 0);
+    assert.equal(game.wrong, 0);
+    assert.equal(game.doorsDone, 0);
+    assert(motion.every(speed => speed > 0));
+    assert.notEqual(game.worldMaterials.path.map.offset.y, 0);
   }
-  const { game } = practiceGame();
-  game.row.locked = true;
-  assert.equal(game.replayQuestion(), false);
-  game.row.locked = false;
-  game.row.state = 'passing';
-  assert.equal(game.replayQuestion(), false);
 });
 
-test('a stuck voice has a bounded wait and a muted voice still grants fresh time', () => {
+test('a deliberate same-lane tap runs through that answer exactly once and the next question waits', () => {
   const { game, advance } = practiceGame();
-  game.replayQuestion();
-  advance(2 + CONFIG.maxWaitForVoice + 0.1);
-  assert.equal(game.row.replayHold, false);
-  assert.equal(game.row.locked, false);
-  const silent = practiceGame();
-  silent.voice.busy = false;
-  silent.game.replayQuestion();
-  silent.advance(0.2);
-  assert.equal(silent.game.row.replayHold, false);
-  silent.advance(silent.game.thinkingTime(silent.game.row.question) - 0.6);
-  assert.equal(silent.game.row.locked, false);
+  advance(30);
+  assert.equal(game.score, 0, 'standing in the right lane is not an answer');
+  assert.equal(game.setLane(1), true);
+  assert.equal(game.score, 0, 'feedback waits until the runner reaches the door');
+  assert.equal(game.setLane(0), false, 'a second tap cannot replace a committed answer');
+  assert.equal(game.replayQuestion(), false);
+  advance(5);
+  assert.equal(game.score, 1);
+  assert.equal(game.doorsDone, 1);
+  assert.equal(game.row.committed, false);
+  assert.equal(game.inputLocked, false);
+  const z = game.row.z;
+  advance(30);
+  assert.equal(game.row.z, z);
+  assert.equal(game.score, 1, 'no choice carries over to the next question');
+});
+
+test('tap, swipe and keyboard commit the chosen lane, including a wrong answer', () => {
+  for (const input of ['tap', 'swipe', 'keyboard']) {
+    const { game, advance } = practiceGame();
+    assert.equal(input === 'tap' ? game.setLane(0, input) : game.moveLane(-1, input), true);
+    assert.equal(game.lane, 0);
+    assert.equal(game.inputLocked, true);
+    advance(0.3);
+    assert(game.runnerX < -1.9, 'runner has time to move before reaching the door');
+    assert.equal(game.doorsDone, 0);
+    advance(5);
+    assert.equal(game.wrong, 1);
+    assert.equal(game.score, 0);
+    assert.equal(game.doorsDone, 1);
+    advance(30);
+    assert.equal(game.wrong, 1);
+  }
+});
+
+test('replaying with silent, busy or stuck speech keeps the question untimed and runner moving', () => {
+  for (const busy of [false, true]) {
+    const { game, voice, advance } = practiceGame();
+    voice.busy = busy;
+    const question = game.row.question;
+    for (let i = 0; i < 3; i++) {
+      assert.equal(game.replayQuestion(), true);
+      advance(15);
+      assert.equal(game.row.z, -12);
+      assert.equal(game.row.question, question);
+      assert.equal(game.doorsDone, 0);
+      assert(game.speed > 0);
+    }
+    assert.equal(game.setLane(1), true, 'a stuck voice does not block a choice');
+    advance(3);
+    assert.equal(game.score, 1);
+  }
+});
+
+test('pause preserves both waiting and committed choices; reset removes a pending choice', () => {
+  for (const committed of [false, true]) {
+    const { game, advance } = practiceGame();
+    if (committed) game.setLane(1);
+    advance(0.3);
+    const z = game.row.z;
+    assert.equal(game.pause(), true);
+    assert.equal(game.setLane(0), false);
+    assert.equal(game.replayQuestion(), false);
+    advance(10);
+    assert.equal(game.row.z, z);
+    assert.equal(game.score, 0);
+    game.resume();
+    advance(3);
+    assert.equal(game.score, committed ? 1 : 0);
+    game.resetRun();
+    assert.equal(game.row.committed, false);
+    assert.equal(game.row.state, 'none');
+    assert.equal(game.inputLocked, false);
+  }
+});
+
+test('endless still approaches and scores automatically, and allows changing lanes before contact', () => {
+  const { game, advance } = practiceGame();
+  game.endless = true;
+  game.endlessTravel = 5;
+  assert.equal(game.replayQuestion(), false);
+  assert.equal(game.setLane(0), true);
+  assert.equal(game.setLane(1), true);
+  assert.equal(game.row.committed, false);
+  assert.equal(game.inputLocked, false);
+  advance(3);
+  assert.equal(game.score, 1);
 });
 
 test('practice advances only after a real lane-changing tap and swipe; arrows also work', () => {
@@ -106,19 +151,16 @@ test('practice advances only after a real lane-changing tap and swipe; arrows al
     const steps = [];
     game.events.onTutorialStep = (step) => steps.push(step);
     assert.equal(game.setLane(1), false);
-    game.moveLane(-1); // a swipe before the tap lesson does not skip it
+    game.moveLane(-1);
     assert.equal(game.tutorialStep, 'tap');
     game.setLane(2, keyboard ? 'keyboard' : 'tap');
     assert.equal(game.tutorialStep, 'swipe');
-    game.setLane(1, 'tap'); // tapping is still permitted during the swipe lesson
+    game.setLane(1, 'tap');
     assert.equal(game.tutorialStep, 'swipe');
     game.moveLane(-1, keyboard ? 'keyboard' : 'swipe');
     assert.deepEqual(steps, ['swipe', 'done']);
     assert.equal(game.score, 0);
     assert.equal(game.doorsDone, 0);
-    assert.equal(game.pause(), true);
-    assert.equal(game.setLane(2), false);
-    game.resume();
-    assert.equal(game.mode, 'tutorial');
+    assert.equal(game.row.committed, false);
   }
 });
