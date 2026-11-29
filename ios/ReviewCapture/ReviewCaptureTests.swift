@@ -23,6 +23,7 @@ final class ReviewCaptureTests: XCTestCase {
         session.disableDialogs = false
         session.storefront = "USA"
         session.locale = Locale(identifier: "en_US")
+        XCUIDevice.shared.orientation = .portrait
         app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
     }
@@ -57,7 +58,14 @@ final class ReviewCaptureTests: XCTestCase {
 
     private func tap(_ label: String, timeout: TimeInterval = 15) {
         let target = button(label)
-        XCTAssertTrue(target.waitForExistence(timeout: timeout), "Missing button: \(label)")
+        if !target.waitForExistence(timeout: timeout) {
+            // WebKit can omit offscreen controls from its accessibility tree.
+            for _ in 0..<4 {
+                app.swipeUp()
+                if target.waitForExistence(timeout: 2) { break }
+            }
+        }
+        XCTAssertTrue(target.exists, "Missing button: \(label)")
         let bounds = app.frame
         var frame = target.frame
         for _ in 0..<5 {
@@ -70,7 +78,8 @@ final class ReviewCaptureTests: XCTestCase {
         // Resolve geometry once. A coordinate tied to a WebKit element repeatedly
         // resnapshots the animated page while synthesizing the same tap.
         app.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: frame.midX - bounds.minX, dy: frame.midY - bounds.minY)).tap()
+            .withOffset(CGVector(dx: frame.midX - bounds.minX, dy: frame.midY - bounds.minY))
+            .press(forDuration: 0.15)
     }
 
     private func waitText(_ text: String, timeout: TimeInterval = 20) {
@@ -130,8 +139,13 @@ final class ReviewCaptureTests: XCTestCase {
         try capture("home")
         Thread.sleep(forTimeInterval: 3)
 
-        tap("Settings")
+        for _ in 0..<3 {
+            tap("Settings")
+            if button("Done").waitForExistence(timeout: 5) { break }
+        }
+        XCTAssertTrue(button("Done").exists, "Settings did not open")
         try mark("settings")
+        try capture("settings")
         try openTips()
         try capture("tip-menu")
 

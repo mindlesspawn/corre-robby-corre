@@ -29,10 +29,12 @@ for marker in markers:
         seconds = round(marker['time'] - times['start'])
         chapters.append(f"- {seconds // 60:02}:{seconds % 60:02} — {marker['name']}")
 commit = (out / 'source-commit.txt').read_text().strip()
+runtime = (out / 'runtime.txt').read_text().strip()
 (out / 'README.txt').write_text(f'''corre, robby, corre — App Review supporting captures
 
 Source commit: {commit}
 Recorded from the real, unmodified iOS app on an iPhone Simulator with Xcode 26.3.
+Simulator runtime: {runtime}
 Purchases use Apple's LOCAL StoreKit test environment (US locale). No money was
 charged. This is NOT a TestFlight, real-device or App Store Connect sandbox test.
 The proposed test prices are $0.99, $2.99 and $4.99. Match the three products in

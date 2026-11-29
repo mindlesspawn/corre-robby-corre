@@ -10,13 +10,17 @@ items = json.load(open(sys.argv[1]))['runtimes']
 items = [x for x in items if x.get('isAvailable') and 'iOS' in x['name']
          and tuple(map(int, x['version'].split('.'))) < (26, 5)]
 assert items, 'No compatible iOS runtime is installed'
-print(max(items, key=lambda x: tuple(map(int, x['version'].split('.'))))['identifier'])
+# Prefer iOS 18 for this supported-device recording. WebKit accessibility on
+# the hosted iOS 26 simulator repeatedly stalls or misses synthesized touches.
+stable = [x for x in items if x['version'].startswith('18.')]
+chosen = max(stable or items, key=lambda x: tuple(map(int, x['version'].split('.'))))
+print(chosen['identifier'])
 PY
 )
 TYPE=$(python3 - "$OUT/device-types.json" <<'PY'
 import json, sys
 types = json.load(open(sys.argv[1]))['devicetypes']
-for name in ['iPhone 17 Pro Max', 'iPhone 16 Pro Max', 'iPhone 15 Pro Max']:
+for name in ['iPhone 16 Pro Max', 'iPhone 15 Pro Max']:
     item = next((x for x in types if x['name'] == name), None)
     if item:
         print(item['identifier'])
@@ -27,6 +31,7 @@ PY
 )
 DEVICE=$(xcrun simctl create 'Review Capture iPhone' "$TYPE" "$RUNTIME")
 echo "$DEVICE" > "$OUT/device-id.txt"
+echo "$RUNTIME" > "$OUT/runtime.txt"
 xcodebuild -version > "$OUT/xcode-version.txt"
 git rev-parse HEAD > "$OUT/source-commit.txt"
 xcrun simctl boot "$DEVICE"

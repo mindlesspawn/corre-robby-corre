@@ -43,6 +43,21 @@ For the first submission, include all three tips with the app version under
 submit it to Apple. The optional promotional image is separate from the required
 review screenshot.
 
+If App Store Connect says **Unable to Add for Review**:
+
+- **You must add at least one in-app purchase localization:** open that tip's
+  **App Store Localizations** section, click **+**, and add English (U.S.) using
+  its display name and description above. This is separate from the app listing's
+  languages and from the internal reference name. Save the localization.
+- **You must add a Review Information screenshot:** upload the actual in-app
+  screenshot in that tip's **Review Information** section, then save the tip.
+  Repeat for all three products. A promotional image does not fill this field.
+
+The same three Product IDs serve the United States and Mexico. Use the United
+States as the pricing base and review Apple's generated Mexican-peso prices;
+separate products for each country are unnecessary. Language localizations and
+country availability are separate settings.
+
 Apple's instructions:
 
 - [Create a consumable In-App Purchase](https://developer.apple.com/help/app-store-connect/manage-in-app-purchases/create-consumable-or-non-consumable-in-app-purchases/)
