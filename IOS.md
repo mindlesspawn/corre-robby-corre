@@ -2,7 +2,7 @@
 
 ## Confirmed account and launch preferences
 
-- **Build still in development (28 November 2026):** Robby has deferred the Mac/App Store walkthrough while refining the game. Current work includes Higgsfield image-rights research and a future asset library in `art-library/`. Resume listing steps when he is ready.
+- **Mac setup underway (28 November 2026):** Xcode 26.3 is selected, Node/npm are installed, and the cloned game builds and opens in Xcode. Team selection/signing is pending. Robby selected the four-character app icon and requires optional parent-only tips to be configured and tested before submission. Follow the current status in `store/launch-checklist.md`.
 
 - Robby already has an **individual Apple Developer membership**, reconfirmed on 27 November 2026. Do not ask him to enroll again. Apple displays the individual account holder's legal name as seller; use the name already on the account.
 - **Mexico must be included** in distribution, with Spanish (Mexico) store metadata and English (U.S.) as well.
@@ -89,4 +89,4 @@ For every upload, increase **Build** in Xcode. For a new App Store version, also
 
 ## Handoff preference
 
-Robby wants the remaining Mac steps **one at a time**, after preparation is complete. Start by confirming Xcode is installed and can open. Do not repeat the full launch checklist or ask whether he has a developer membership.
+Robby wants the remaining Mac steps **one at a time**, after preparation is complete. Xcode setup and opening the project are already done. Resume with team selection/signing after pulling and rebuilding the four-character icon update. Do not repeat the full launch checklist or ask whether he has a developer membership.

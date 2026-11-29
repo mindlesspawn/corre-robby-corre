@@ -1,1 +1,3 @@
 home.svg was generated through Higgsfield GPT Image 2.6 on 2026-11-28, job 1c594f43-846b-48f2-a335-96ec91f4337c, using the user-authorized free allowance. Original house icon; no external resources or scripts.
+
+The app icon uses the owner-selected "All four friends" composition: dinosaur and princess behind, limbless apple and ninja in front. It was finalized with the built-in OpenAI image-generation tool on 2026-11-28. The prompt, reference and source hashes, generation IDs, and export records are in store/app-icon-generation.json in the source repository. The iOS asset is a 1024px opaque RGB PNG with square corners; public/icon-512.png and public/icon-180.png are smaller exports of the same artwork. No title or road is baked into the icon.

@@ -1,0 +1,41 @@
+{
+  "createdAt": "2026-11-28",
+  "decision": "Owner selected concept B: \"All four friends\", and requested it as the app icon.",
+  "service": "OpenAI built-in image_gen",
+  "mode": "Built-in image edit; no CLI fallback",
+  "reference": {
+    "generationId": "exec-f8c7f9f3-84ac-46c8-86f5-8f7b8255c8f3",
+    "sha256": "3640f61da8303c35671504ba30de0eac5163a707e738b529a3fa2f220d2d6cee",
+    "originalFile": "art-library/branding/icon-concepts-original.png",
+    "characterReferenceSha256": "a61cccbb42e32101304b3d77e75506b3615ab4926361592d9bff199b9c6c67a8"
+  },
+  "source": {
+    "generationId": "exec-61030726-a3f8-4c51-9877-a20f190549ad",
+    "sha256": "d2b625b119fb4d902a1e0e1e1f18d072ed333ef4c8c995a42a74ded86c66ecf3",
+    "originalFile": "art-library/branding/all-four-friends-original.png",
+    "width": 1254,
+    "height": 1254
+  },
+  "prompt": "Use case: precise-object-edit / logo-brand production export. Input image is an approved two-option app-icon comparison board. The user selected option B, the large icon on the RIGHT labeled 'B · All four friends'. Create ONLY that approved B icon as a single 1024 x 1024 pixel square production app icon. Preserve its character identities, arrangement, expressions, colors and soft 3D toy rendering closely: green happy T. rex upper left, brown-haired pink-dress princess with gold crown upper right, limbless red apple lower left, navy ninja with red headband and belt lower right. Exactly these four characters. Keep all four faces fully visible and comfortable safety space around the crown and top of the dinosaur's head. The apple has NO arms or legs. Do not change or redesign the chosen composition. Remove the comparison board, labels, title, miniature examples, outer shadow and cream surround. Extend the existing saturated sky-blue backdrop all the way to every edge and corner of the square. Opaque full-bleed RGB-style output. IMPORTANT: square corners, NO rounded corner mask, NO white/cream corners, NO inset frame, NO lettering, NO watermark, NO additional objects. iOS will apply its own rounded mask later. Output just the approved four-character artwork, clean and sharp at 1024x1024, with no presentation layout.",
+  "export": "High-quality bicubic resize only, full square canvas, opaque 8-bit RGB PNG; no crop, rounded mask, transparency or layout change. Original generation files retained in the local artwork library.",
+  "outputs": [
+    {
+      "file": "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png",
+      "width": 1024,
+      "height": 1024,
+      "sha256": "dd40445c2c520e415d4ac61ae7fa630bb10a55ee0d3d62f6d2253d7ebe7310ce"
+    },
+    {
+      "file": "public/icon-512.png",
+      "width": 512,
+      "height": 512,
+      "sha256": "e189c8391f77dc4cbc08880b9648a691d23020b1b5b07de1f07149e03eb496ef"
+    },
+    {
+      "file": "public/icon-180.png",
+      "width": 180,
+      "height": 180,
+      "sha256": "85541d1ff588865f577d536faa8c80df9beb2af0adcb382f8ae559a26513e2c6"
+    }
+  ]
+}

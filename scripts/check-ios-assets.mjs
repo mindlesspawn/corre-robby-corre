@@ -36,4 +36,17 @@ assert(!nativeConfig.server?.url, 'The iOS app must launch bundled files, not a 
 const project = await readFile(new URL('ios/App/App.xcodeproj/project.pbxproj', root), 'utf8');
 assert(project.includes(`PRODUCT_BUNDLE_IDENTIFIER = ${config.appId};`));
 assert(project.includes('PrivacyInfo.xcprivacy in Resources'));
-console.log(`Verified ${bundled.length} synchronized iOS assets, all seven models, and native bundle settings.`);
+const iconCatalog = new URL('ios/App/App/Assets.xcassets/AppIcon.appiconset/', root);
+const iconContents = JSON.parse(await readFile(new URL('Contents.json', iconCatalog)));
+const appIcon = iconContents.images.find(image => image.size === '1024x1024');
+assert(appIcon?.filename, 'Missing 1024px iOS app icon.');
+for (const [url, size] of [[new URL(appIcon.filename, iconCatalog), 1024],
+  [new URL('icon-512.png', web), 512], [new URL('icon-180.png', web), 180]]) {
+  const png = await readFile(url);
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `Invalid icon PNG: ${url}`);
+  assert.equal(png.readUInt32BE(16), size, `Incorrect icon width: ${url}`);
+  assert.equal(png.readUInt32BE(20), size, `Incorrect icon height: ${url}`);
+  assert.equal(png[24], 8, `Icon must use 8-bit channels: ${url}`);
+  assert.equal(png[25], 2, `Icon must be opaque RGB without an alpha channel: ${url}`);
+}
+console.log(`Verified ${bundled.length} synchronized iOS assets, all seven models, app icons, and native bundle settings.`);

@@ -15,7 +15,8 @@ The relevant standard is permission to distribute the assets in an app, not abse
 | Three.js, Capacitor core/iOS/Preferences, tslib | Installed dependency licenses allow redistribution subject to notices. Copied actual package notices into `public/licenses/`; added Apache Cordova notice/license for the derived native code. |
 | Game characters and scenery — updated 28 November | Four Tripo character models and three Tripo landmarks are now bundled; geometry, materials and animations were refined locally. Generation records are under `art-library/`. Commercial entitlement for the generating account still needs verification before submission. The tutorial and fallback artwork remain locally built shapes/SVG. |
 | Home artwork — added 28 November | Original house artwork generated through Higgsfield. Provider, job ID and the authorized free-generation allowance are recorded in `public/art/ui/README.md`. |
-| Counting-hand PNGs and app icons | Inspected artwork and repository history. README attributes the hands to Image Studio; provider/model/input/rights receipts for these raster assets are not preserved here. Keep those records before claiming complete asset clearance. Visual inspection cannot prove ownership. |
+| App icon — updated 28 November | Owner selected the four-character concept. Final artwork was produced with the built-in OpenAI image-generation tool, then exported as opaque 1024px, 512px and 180px PNGs. Exact prompt, generation IDs and hashes are recorded in `app-icon-generation.json`; this does not independently clear the underlying character references. |
+| Counting-hand PNGs | Inspected artwork and repository history. README attributes the hands to Image Studio; provider/model/input/rights receipts for these raster assets are not preserved here. Keep those records before claiming complete asset clearance. Visual inspection cannot prove ownership. |
 | Recorded music/voice | Excluded from this review at the owner's request. Existing provenance files remain in the project. |
 | App name | No formal trademark search has been performed. Availability in App Store Connect is not trademark clearance. |
 
@@ -51,7 +52,9 @@ Verification: the 27 JavaScript tests cover game/audio behavior, native storage 
 
 ## Mac handoff
 
-Guide Robby **one step at a time**, without repeating membership questions. Use the current `main` branch after the prepared implementation's checks and merge. First step: open Xcode and confirm its version. The full reference below is for later steps, not a single checklist to send him at once.
+Current status (28 November): Xcode 26.3 (17C529) is installed and selected for command-line tools. Node/npm are installed, the current repository was cloned, npm ci succeeded, and npm run ios opened the project in Xcode. Team selection/signing has not been confirmed. Robby paused here to choose the four-character app icon and reconfirmed that optional parent-only tips must be configured and tested before submission. Pull the icon update and run npm run ios on the Mac, then resume team selection. No purchase products or agreements have been configured in App Store Connect by this chat.
+
+Guide Robby **one step at a time**, without repeating completed setup or membership questions. Use the current `main` branch. Resume with team selection/signing, then device testing and tip setup. The full reference below is for later steps, not a single checklist to send him at once.
 
 ## Listing walkthrough
 
