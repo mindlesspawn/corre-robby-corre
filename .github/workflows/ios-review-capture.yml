@@ -58,8 +58,8 @@ jobs:
           name: ios-review-materials
           path: |
             build/ios-review-output/
-            '!build/ios-review-output/ReviewCapture.xcresult/**'
-            '!build/ios-review-output/diagnostics/**'
+            !build/ios-review-output/ReviewCapture.xcresult/**
+            !build/ios-review-output/diagnostics/**
             build/ios-review-inputs/Tips.storekit
           if-no-files-found: warn
           retention-days: 14
