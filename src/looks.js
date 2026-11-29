@@ -178,7 +178,7 @@ export function buildCharacter(def) {
     stand();
     if (!acting) return;
     acting.time += dt;
-    const party = acting.kind === 'party';
+    const party = acting.kind === 'party' || acting.kind === 'victory';
     const greeting = acting.kind === 'greet';
     if (party && !def.party) {
       const p = (acting.time % 0.8) / 0.8;
@@ -190,8 +190,9 @@ export function buildCharacter(def) {
     let kind = greeting ? 'wave' : acting.kind;
     let s = acting.time;
     if (party) {
-      const introDuration = def.partyIntro ? 3 : 0;
-      if (s < introDuration) kind = def.partyIntro;
+      const intro = acting.kind === 'victory' ? ({ apple: 'bigspin', princess: 'twirl', ninja: 'tornado', dino: 'roar' }[def.id] ?? def.partyIntro) : def.partyIntro;
+      const introDuration = intro === 'roar' ? 3 : intro ? MOVE_SECONDS[intro] + 0.2 : 0;
+      if (s < introDuration) kind = intro;
       else { kind = 'partyDance'; s -= introDuration; }
     }
     const duration = greeting || kind === 'partyDance' ? Infinity : MOVE_SECONDS[kind] ?? 1.2;

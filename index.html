@@ -47,6 +47,10 @@
       <div id="progress" class="progress" aria-hidden="true"></div>
       <div id="hint" class="hint" data-t="hint" hidden></div>
       <div id="dance-title" class="dance-title" role="status" hidden></div>
+      <div id="party-controls" class="party-controls" hidden>
+        <button id="btn-party-jump" class="party-jump" type="button" data-t="partyJump" disabled></button>
+        <button id="btn-party-next" class="quiet-btn" type="button" data-t="partyNext" hidden></button>
+      </div>
       <!-- A big bouncy word with stars, for praise, tricks and a cleared level. -->
       <div id="wow" class="wow" aria-hidden="true" hidden></div>
     </div>
@@ -74,8 +78,8 @@
         <div id="games" class="games"></div>
         <!-- How hard: the child's age. Each age has its own steps in every game. -->
         <div id="ages" class="ages" role="group" data-t-label="labelAge"></div>
-        <!-- The ten levels of the chosen game: gold once cleared, grey until they open. -->
-        <div id="levels" class="levels" role="group" data-t-label="labelLevels"></div>
+        <!-- A passive collection, never a difficulty selector. -->
+        <div id="levels" class="sticker-shelf" data-t-label="myStickers" hidden></div>
         <div id="play-modes" class="play-modes" role="group" data-t-label="labelPlayMode"></div>
         <div class="play-row">
           <button id="btn-play" class="big-btn" type="button" data-t="play"></button>
@@ -209,8 +213,7 @@
         <p class="score-line">
           <span data-t="scoreBefore"></span><strong id="over-score">0</strong><span data-t="scoreAfter"></span>
         </p>
-        <!-- Whether the level was cleared, or how many stars clear it. -->
-        <!-- The sticker earned for clearing the level. -->
+        <!-- A sticker for completing a round, independent of difficulty. -->
         <div id="over-sticker" class="over-sticker" aria-hidden="true" hidden></div>
         <p id="over-level" class="over-level" hidden></p>
         <div id="over-unlock" class="unlock" hidden>
@@ -231,8 +234,7 @@
           />
           <button class="big-btn" type="submit" data-t="save"></button>
         </form>
-        <!-- No reading needed: one big "go" button that shows what comes next (the game's
-             picture and the level's number), and a little house to go back to the start. -->
+        <!-- A play triangle to keep going, and Home to choose another activity. -->
         <div id="over-buttons">
           <button id="btn-again" class="big-btn go-btn" type="button" data-t-label="playAgain"></button>
           <div class="button-row">

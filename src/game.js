@@ -10,6 +10,8 @@ import { drawFace, faceSpot } from './faces.js';
 import { ITEMS, LEVELS, SHAPES, THINGS, makeQuestion, shuffle } from './questions.js';
 import { emojiImage } from './emoji.js';
 import { objectLayout } from './quantity-layout.js';
+import { learningQuestion, learnFromAnswer, restoreLearning } from './learning.js';
+import { celebrationStage, PARTY_SPOTS as DANCE_SPOTS, partyJump, partyHeight, partyFraming } from './celebration.js';
 
 const LANE_X = [-CONFIG.laneWidth, 0, CONFIG.laneWidth];
 const BELT_HALF = CONFIG.laneWidth * 1.5;
@@ -31,7 +33,6 @@ const DOOR_HEIGHT = 2.8;
 const SIGN_HEIGHT = 1.8;
 const SIGN_TOP_Y = DOOR_HEIGHT + 0.3 + SIGN_HEIGHT + 0.05; // the very top of a door's sign
 const SPARKS_PER_POP = 14;
-const DANCE_SPOTS = [[-1.15, 1.1], [1.15, 1.1], [-1.5, -2.8], [1.5, -2.8]];
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -473,7 +474,15 @@ export class Game {
       disposeObject(this.danceStage);
       this.danceStage = null;
     }
-    if (this.character) this.character.root.scale.setScalar(1);
+    if (this.character) {
+      this.character.root.scale.setScalar(1);
+      this.character.root.rotation.y = 0;
+    }
+    this.partyJumpTime = 1;
+    this.partyFinale = false;
+    this.partyFrame = null;
+    if (this.cameraRunFov) this.camera.fov = this.cameraRunFov;
+    this.camera.clearViewOffset();
     if (this.cameraRunRotation) this.camera.quaternion.copy(this.cameraRunRotation);
   }
 
@@ -483,17 +492,8 @@ export class Game {
     this.inputLocked = true;
     this.row.group.visible = false;
     this.shadow.visible = false;
-    // A wide little stage makes room for everyone's feet, away from the questions.
-    this.danceStage = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.7, 0.14, 48), lambert('#ffe8aa'));
-    this.danceStage.position.set(0, -0.025, -0.9);
+    this.danceStage = celebrationStage();
     this.scene.add(this.danceStage);
-    for (const [x, z] of DANCE_SPOTS) {
-      const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.62, 20), new THREE.MeshBasicMaterial({ color: '#a98961', transparent: true, opacity: 0.23, depthWrite: false }));
-      shadow.rotation.x = -Math.PI / 2;
-      // The stage's local Y axis points up; shadows sit above its top surface.
-      shadow.position.set(x, 0.08, z + 0.9);
-      this.danceStage.add(shadow);
-    }
     const guests = CHARACTERS.filter(def => def !== this.character.def);
     // Keep the opening roar visible in the front row beside the chosen runner.
     const dinosaurIndex = guests.findIndex(def => def.id === 'dino');
@@ -503,7 +503,26 @@ export class Game {
       this.scene.add(dancer.root);
       return dancer;
     })];
-    this.dancers.forEach(dancer => dancer.react('party'));
+    this.dancers.forEach((dancer, i) => {
+      dancer.root.scale.setScalar(i === 0 ? 1.45 : 1.25);
+      dancer.react(i === 0 ? 'victory' : 'party');
+    });
+  }
+
+  celebrateTap() {
+    if (this.mode !== 'finishing' || this.endless || this.finishTimer < 2.8 || this.partyJumpTime < 0.95) return false;
+    this.partyJumpTime = 0;
+    this.popSparks(-2.4, 1.2, 0, 1.5);
+    this.popSparks(2.4, 1.2, 0, 1.5);
+    this.events.onPartyJump?.();
+    return true;
+  }
+
+  finishParty() {
+    if (this.mode !== 'finishing' || this.endless || this.finishTimer < 5) return false;
+    this.finishTimer = CONFIG.celebrateTime;
+    this.updateFinish(0);
+    return true;
   }
 
   // game: which game to play (see src/questions.js). age: the age picked on the start screen.
@@ -511,7 +530,7 @@ export class Game {
   // reached: the highest level open to the child, which an endless run draws from.
   // pace: 'slow', 'normal' or 'fast' (see config.js).
   // endless: true for the mode that gets faster and faster until the first miss ends it.
-  startRun({ game = CONFIG.game, age = CONFIG.age, level = 0, reached = level, pace = CONFIG.pace, endless = false, playMode = CONFIG.playMode } = {}) {
+  startRun({ game = CONFIG.game, age = CONFIG.age, level = 0, reached = level, pace = CONFIG.pace, endless = false, playMode = CONFIG.playMode, learning } = {}) {
     this.resetRun();
     this.pace = CONFIG.paces[pace] ?? CONFIG.paces[CONFIG.pace];
     this.endless = endless;
@@ -519,6 +538,7 @@ export class Game {
     this.endlessTravel = this.pace.travel;
     this.gameId = game;
     this.age = age;
+    this.learning = endless ? null : restoreLearning(age, game, learning);
     this.level = Math.min(LEVELS - 1, Math.max(0, level));
     this.setScene(game, this.level);
     this.reached = Math.min(LEVELS - 1, Math.max(0, reached));
@@ -679,7 +699,9 @@ export class Game {
     // Endless runs pull questions at random from every level open to the child.
     const widest = Math.min(LEVELS - 1, Math.max(this.reached, CONFIG.endless.minSteps - 1));
     const level = this.endless ? Math.floor(Math.random() * (widest + 1)) : this.level;
-    const question = makeQuestion(this.gameId, this.age, level, this.lastText, this.endless ? [] : this.results);
+    const question = this.learning && !this.endless && this.mode !== 'tutorial'
+      ? learningQuestion(this.age, this.gameId, this.learning, this.lastText)
+      : makeQuestion(this.gameId, this.age, level, this.lastText);
     this.lastText = question.text;
 
     const row = this.row;
@@ -734,7 +756,11 @@ export class Game {
   }
 
   report(correct, trick = false, move = null) {
+    if (this.learning && !this.endless && Number.isInteger(this.row.question.learningStep)) {
+      this.learning = learnFromAnswer(this.age, this.gameId, this.learning, correct, this.row.question.learningStep);
+    }
     this.events.onAnswer?.({
+      learning: this.endless ? null : this.learning,
       correct,
       trick, // true when the runner did one of its special tricks
       move,
@@ -855,9 +881,13 @@ export class Game {
         this.dancers.length ? 0 : clamp(targetX - this.runnerX, -1, 1), this.dancers.length ? 0 : dx);
     }
     if (this.dancers.length) {
+      this.partyJumpTime += dt;
+      const jump = partyJump(this.partyJumpTime);
+      this.danceStage?.userData.animate?.(this.finishTimer);
       this.dancers.forEach((dancer, i) => {
         const [x, z] = DANCE_SPOTS[i];
-        dancer.root.position.set(x, 0.06, z);
+        dancer.root.position.set(x, partyHeight(i) + jump.height, z);
+        dancer.root.rotation.y = jump.turn;
         if (dancer !== this.character) dancer.update(dt, 0, 0, 0);
       });
     }
@@ -880,9 +910,12 @@ export class Game {
     if (this.dancers.length) {
       const blend = Math.min(1, this.finishTimer / 1.2);
       const eased = blend * blend * (3 - 2 * blend);
-      const distance = Math.max(10.5, 3.0 / (Math.tan(this.camera.fov * Math.PI / 360) * this.camera.aspect));
-      this.camera.position.lerp(new THREE.Vector3(0, 1.1 + distance * 0.45, -0.6 + distance * 0.893), eased);
-      const target = new THREE.Vector3(0, 1.1, -0.6);
+      const width = this.canvas.clientWidth, height = this.canvas.clientHeight;
+      this.partyFrame ??= partyFraming(width, height);
+      this.camera.fov = this.cameraRunFov + (44 - this.cameraRunFov) * eased;
+      this.camera.setViewOffset(width, height, 0, this.partyFrame.offset * eased, width, height);
+      this.camera.position.lerp(this.partyFrame.position, eased);
+      const target = this.partyFrame.target;
       const runRotation = this.cameraRunRotation;
       this.camera.lookAt(target);
       this.camera.quaternion.slerpQuaternions(runRotation, this.camera.quaternion.clone(), eased);
@@ -961,6 +994,15 @@ export class Game {
 
   updateFinish(dt) {
     this.finishTimer += dt;
+    if (!this.endless && this.dancers?.length) {
+      if (this.finishTimer >= 8 && !this.partyFinale) {
+        this.partyFinale = true;
+        this.partyJumpTime = 0;
+        this.popSparks(0, 3.3, -1, 1.8);
+        this.events.onPartyFinale?.();
+      }
+      this.events.onPartyFrame?.(this.finishTimer);
+    }
     this.confettiTimer -= dt;
     if (this.confettiTimer <= 0) {
       this.confettiTimer = 0.26;
@@ -1073,6 +1115,9 @@ export class Game {
 
     camera.aspect = aspect;
     camera.fov = fov;
+    this.cameraRunFov = fov;
+    this.partyFrame = null;
+    camera.clearViewOffset();
     this.cameraHome.set(0, 0.6 + distance * sin, BACK_Z + distance * cos);
     camera.position.copy(this.cameraHome);
     camera.rotation.set(-pitch, 0, 0);

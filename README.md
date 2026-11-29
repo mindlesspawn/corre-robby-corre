@@ -16,19 +16,21 @@ Pick a game on the start screen.
 - **Figuras (shapes):** the same with a circle, a square, and a triangle, then a star, a heart, a rectangle, an oval, a diamond, and a hexagon.
 - **Patrones (patterns):** a repeating row, such as red, blue, red, blue: find what comes next. From age 4.
 
-## Ages and levels
+## Age, quiet difficulty changes, and rewards
 
-The home screen offers **Pick doors / Elige puertas** (the default) and **Run & choose / Corre y elige**. The first play in each mode shows its own untimed tutorial, separately for each age, even when that child has already cleared levels. Pick doors teaches a deliberate tap and passage through the selected gate; Run & choose teaches tapping and swiping between lanes. Practice awards no points and can be skipped. **Settings → How to play / Cómo jugar** repeats the selected mode’s lesson.
+Choose a character, activity, approximate age, and play style, then press Play. Children do not select numbered levels or face a pass/fail gate. The home screen shows a passive collection of earned stickers; Play again continues the same activity.
 
-The start screen has a character, game, age, level, and play-style choice. The selected item in each group is gold. All four characters stay visible; the selected character is larger and animated. Levels use large targets in a horizontally swipeable row that keeps the selected level in view. A compact title leaves room for both play-style buttons above Play. The two modes share learning progress and the six-gate round length.
+Pick doors is the default and waits for a deliberate answer. Run & choose keeps the approaching gates. Each mode has its own untimed, skippable tutorial; practice and Endless do not change adaptive learning history.
 
-- Picking an age is the only difficulty setting. Every game has its own ten levels for each age.
-- A level is six doors at every age. Four correct answers clear it and open the next one. Otherwise the same level is available to try again. Saved progress and stickers are preserved.
-- Each level adds a little: one more color or shape, a bigger number, a harder pattern. Some levels mix what came before, as a review.
-- Clearing a level earns a sticker, a different one for each level of each game. It is shown on the end screen, and from then on it takes the place of that level's number on the start screen. A cleared level can be tapped to play it again. Levels that are not open yet are grey.
-- Progress is saved for each age and each game, so two children of different ages can share a device by tapping their own age first.
-- A child who cannot read can keep going alone. The end screen has one big green button with a play triangle, the picture of the game, and the number of the level it starts: the next level if this one was cleared, the same one if not. After the tenth level of a game it moves on to the next game that still has levels to clear. The little house goes back to the start screen.
+`src/learning.js` orders the existing question templates into a shared path for each subject. Age chooses a starting point and minimum practice: 24 correct answers at age 3, 12 at age 4, 9 at age 5, and 6 at age 6+. Advancement also requires two correct next-step trial questions and at least five successes in the last six attempts, so actual practice can take longer. Trials appear among familiar tasks; one miss brings easier review, repeated misses step back. Age is not a permanent ceiling. These thresholds are playtesting choices, not a developmental assessment.
 
+Learning is saved after each regular answer, separately by age and activity, and shared by both play styles. Existing points and stickers are preserved. Saves without learning history start with the age's warm-up. Two children of the same age still share progress on this device; this is not a named-profile system. Erasing an age's progress also erases its learning history.
+
+Each round is six questions. Completing a round earns the next sticker in that activity's ten-sticker collection. Stickers do not control difficulty. Scenery cycles with practice, even after the collection is complete.
+
+The 10.5-second celebration brings all four characters onto a colorful stage, with the selected character larger and performing a signature entrance. The dinosaur still opens with its silent mouth roar. A big button (or tapping the stage) makes everyone jump and spin; a shared finale follows. Continue becomes available after five seconds. The reward never adds answers or changes learning progress.
+
+The table below describes the source question banks, not rigid age limits or selectable levels:
 | Age | Numbers | Colors | Princess things, animals, fruit | Shapes | Patterns |
 | --- | --- | --- | --- | --- | --- |
 | 3 | Match groups of 1–3, then 4: same objects, changed arrangements, different objects, dots, then numbers with dots | Match by sight up to 7 colors; find up to 5 by name | Match by sight up to 9; find up to 5 by name | Circle, square, and triangle, then star, heart, and rectangle | None |
@@ -36,9 +38,9 @@ The start screen has a character, game, age, level, and play-style choice. The s
 | 5 | Counting up to 10; what number comes next; amounts up to 10; sums up to 10 with pictures | All 10 by name, then colors that look alike | All of them by name | All 9 by name, then shapes that look alike | Up to three-part rows and doubled pairs |
 | 6+ | Sums written only as numbers: up to 10, up to 20, then with two-digit numbers | All 10 by name, then every set of colors that look alike | All of them by name | All 9 by name, then shapes that look alike | Four-part rows |
 
-The exact levels are in `src/questions.js`, one line each.
+The question templates are in `src/questions.js`; the adaptive sequence and starting points are in `src/learning.js`.
 
-The youngest number levels were revised on 28 November after play feedback: changing the question pictures, answer format and rule together was too large a first step. The example stays visible, and object choices get the same extra counting time as dot choices. Progress and earned stickers are preserved; a cleared level can be replayed.
+The youngest number levels were revised on 28 November after play feedback: changing the question pictures, answer format and rule together was too large a first step. The example stays visible, and object choices get the same extra counting time as dot choices. Progress and earned stickers are preserved.
 
 | Age 3 level | What changes |
 | --- | --- |
@@ -53,11 +55,11 @@ The youngest number levels were revised on 28 November after play feedback: chan
 | 9 | Return to object matching up to 4; add bananas, pears, crowns and gems |
 | 10 | Mix the practiced formats with quantities up to 4 |
 
-Age 4 repeats picture matching before introducing quantities up to 5, different-object matching, dots, separate more/fewer levels, numbers with dots, numeral-to-dots matching, and finally mixed review. The final review includes more library objects: keys, wands, castles, buses, cups, backpacks, spoons, trees, mangoes and avocados. New objects use spoken counting help without requiring children to know their names. Ages 5 and 6+ retain their existing question plans. The precise sequence, six-door round length and four-correct threshold are design choices to assess through play feedback, not a validated curriculum.
+Age 4 repeats picture matching before introducing quantities up to 5, different-object matching, dots, separate more/fewer levels, numbers with dots, numeral-to-dots matching, and finally mixed review. The final review includes more library objects: keys, wands, castles, buses, cups, backpacks, spoons, trees, mangoes and avocados. New objects use spoken counting help without requiring children to know their names. Ages 5 and 6+ retain their existing question plans. The precise sequence and six-door round length are design choices to assess through play feedback, not a validated curriculum.
 
-Within an ordinary Age 4 round, three consecutive correct answers earn a small challenge using the same task and answer format. Quantity questions favor larger groups and can add one object when the next level uses the same format; more/fewer comparisons can become closer; picture or name questions can introduce one item from the next compatible level. A mistake immediately restores the level's regular support. Age 3 and endless mode keep their existing progression. This adjustment is based on play feedback, not a test of a child's ability.
+The previous age-four-only, three-answer stretch has been replaced by persistent adaptation for all ages. The shared learning path introduces one harder trial at a time and keeps progress separate from stickers and scenic rounds.
 
-The ages are typical expectations, not rules. Pick the age whose levels fit the child, whatever their birthday says. The sources for this batching are under "What the learning steps are based on" below.
+The ages are typical expectations, not rules. Pick an approximate age; the background learning path then responds to answers. The sources for this batching are under "What the learning steps are based on" below.
 
 ## Endless mode
 
@@ -71,11 +73,11 @@ Endless mode is on the settings screen (the ⚙️ button), under "Para adultos 
 
 ## How a run works
 
-- A run is six doors at every age. The third correct answer triggers a special trick; the sixth gate leads into the full 8.5-second party instead of another trick. In Pick doors, every question waits for a deliberate choice.
+- A run is six doors at every age. The third correct answer triggers a special trick; the sixth gate leads into the full 10.5-second party instead of another trick. In Pick doors, every question waits for a deliberate choice.
 - A right door opens, with confetti and a short celebration. Every third right answer earns a special trick. The dinosaur mixes roars, stomps, wiggles, hops, backflips, double spins, and dances; the princess twirls, waves, curtsies, and dances. The ninja adds cartwheels, triple spins, kicks, bows and martial-arts flourishes, with relaxed shoulders and bent elbows. Moves shuffle through the full set before repeating.
 - The ninja plants his feet while standing and waving. His wave stays outside the hood, with a small forearm arc; his running stride, body bounce and dance sway are restrained so the hips stay steady. Kicks, flips and spins retain their full actions.
 - The selected portrait stays animated. Hovering or keyboard-focusing another character animates that portrait; leaving returns to the selected one. Characters mostly wave gently (the limbless apple bobs), with one brief trick after 7 seconds and 8 seconds of waving between later tricks. Reduced-motion preferences keep still portraits.
-- Ordinary runs end with all four characters celebrating on a stage for 8.5 seconds before the results card. The dinosaur opens with its big silent roar, then joins the others on a shared dance rhythm. Steps continue smoothly while arm movements ease between phrases; running and idle bounces do not play underneath the dance. A closer, lower camera keeps faces visible on phones and desktops. The dinosaur's resting head sits slightly lower, including in the picker. Endless mode keeps its short 2.4-second finish. Home has an original Higgsfield house illustration and a visible localized label.
+- Ordinary runs end with all four characters celebrating on a stage for up to 10.5 seconds before the results card. The dinosaur opens with its big silent roar, then joins the others on a shared dance rhythm. Steps continue smoothly while arm movements ease between phrases; running and idle bounces do not play underneath the dance. A closer, lower camera keeps faces visible on phones and desktops. The dinosaur's resting head sits slightly lower, including in the picker. Endless mode keeps its short 2.4-second finish. Home has an original Higgsfield house illustration and a visible localized label.
 - Three environments cycle by level: a mushroom grove, a castle garden and a bamboo garden. Each uses a small Tripo landmark with matching plants and sky. The grove has warm brick paving, the castle has pale stone paving, with yellow brick reserved for the Princess character in Princess mode, and the bamboo garden has pale stone paving. Two continuous contrasting dividers keep the three lanes clear in every setting. The princess game starts in the castle setting. The learning rules and door positions stay consistent across settings.
 - The dinosaur has a rebuilt Tripo T. rex mouth with a tongue, rows of teeth, and an authored jaw bone. Its silent 2.8-second roar winds up, opens wide, holds, and closes into a relaxed toothy smile. The picker and victory dance allow the whole roar to finish. The previous roar recording is no longer bundled or played.
 - All four characters use bundled Tripo artwork. The apple is a smooth fruit with a face, stem and leaf, without arms or legs. Its cheek patches have softer materials. The princess has a smoother, gently tapered face and visible rosy blush. Shape artwork remains available if a model fails to load.
@@ -133,7 +135,7 @@ How shapes are drawn, and how the game celebrates (checked on 27 November 2026):
 | Never turns a square onto its corner | It would look like the diamond, which is a separate door in the game. | a design choice |
 | Draws every shape on a door in the same ink color | So the shape is the only thing that tells the doors apart. | a design choice |
 | Brings in the rectangle later than the star, circle, square and triangle | In a study of two year olds the star was the easiest shape to pick out and the rectangle the hardest. | 17 |
-| Keeps celebrations short, only after a right answer, and biggest for a cleared level | An analysis of 124 children's apps marked apps down for praise and rewards after every action, and up for feedback tied to the answer. Getting to a new level is named as a better reward than stickers or badges. | 19, 20 |
+| Gives brief success feedback and a larger interactive celebration after a completed round | Learning research supports keeping attention on the task and pairing encouragement with useful feedback. It does not validate this particular celebration, sticker collection, or timing; those need child playtesting. | 19, 20 |
 | Asks, then waits; keeps a steady pace; repeats | Children's programmes that pause for an answer, go slowly and repeat are the ones researchers single out as holding attention and teaching. In one study of 100 videos, the pace of most was too fast for most children to take in. | 21, 22 |
 
 The animal and fruit games were added after a three year old tried the game and loved the princess, color and shape games, which are all the same kind: find the one that was shown or named. They follow the princess game's levels exactly.
@@ -244,9 +246,9 @@ Scores, progress, and unlocked characters are saved on each device, so they do n
 A grown-up can erase saved progress from the settings screen: the small "Borrar progreso" line at the bottom.
 
 - It first asks a times-table question, and the answer has to be typed, so a child tapping at random cannot get through. A wrong answer goes back to the settings screen.
-- The page then offers four things to erase: the levels of the age picked on the start screen (so one child can start over without touching another child's levels), the levels of every age, the endless high scores, or everything.
+- The page then offers four things to erase: the learning progress and stickers of the selected age, the progress of every age, the endless high scores, or everything.
 - Tapping one asks "are you sure" and says what will go and what will stay. Only the red "Sí, borrar" button there erases anything.
-- Erasing levels also removes the stickers they earned. Erasing the high scores also resets the best endless run. Erasing everything also resets the points (and any characters they unlocked) and brings back the first-level practice. The settings always stay: language, sound, speed, and the age and game that are picked.
+- Erasing progress resets adaptive history and the sticker collection. Erasing the high scores also resets the best endless run. Erasing everything also resets the points (and any characters they unlocked) and brings back the first-level practice. The settings always stay: language, sound, speed, and the age and game that are picked.
 - Nothing erased can be brought back. Putting the game in the background closes the page.
 - The erasing itself is in `src/storage.js`, and `tests/erase-progress.test.mjs` checks that each choice erases what it says and nothing else.
 

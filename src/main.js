@@ -88,7 +88,6 @@ let screen = 'start';
 let lastScore = 0;
 let runGame = CONFIG.game; // the game the current run is playing
 let runLevel = 0; // the level the current run is playing (0 is the first)
-let pickedLevel = null; // an earlier level tapped on the start screen, to play it again
 let runResults = []; // right and wrong so far in this run
 let runEndless = false; // true while playing (or having just played) an endless run
 let currentQuestion = null;
@@ -101,6 +100,9 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 // --- Screens -----------------------------------------------------------------
 
 function show(name) {
+  const inParty = name === 'play' && game?.mode === 'finishing' && !game.endless;
+  $('party-controls').hidden = !inParty;
+  el.hud.classList.toggle('partying', inParty);
   if (name === 'start' || name === 'over' || (name === 'play' && game?.mode === 'running')) $('dance-title').hidden = true;
   if (screen === 'support' && name !== 'support') tips.close();
   for (const id of SCREENS) $(`screen-${id}`).hidden = id !== name;
@@ -211,7 +213,6 @@ function renderGames() {
       button.setAttribute('aria-pressed', String(id === current));
       button.addEventListener('click', () => {
         store.update({ game: id });
-        pickedLevel = null;
         renderStart();
       });
       return button;
@@ -231,7 +232,6 @@ function renderAges() {
       button.setAttribute('aria-pressed', String(age === current));
       button.addEventListener('click', () => {
         store.update({ age });
-        pickedLevel = null;
         renderStart();
       });
       return button;
@@ -239,41 +239,20 @@ function renderAges() {
   );
 }
 
-// The level about to be played (0 is the first): the next one to clear, unless an
-// earlier one was tapped. After all ten are cleared it is the last.
+// Scenery changes with completed practice. It never selects the learning difficulty.
 function currentLevel() {
-  const next = Math.min(LEVELS - 1, store.cleared());
-  return pickedLevel === null ? next : Math.min(pickedLevel, next);
+  return Math.floor(store.learning().answered / 6) % LEVELS;
 }
 
-// The ten levels of the chosen game: a sticker once cleared, the one about to be played
-// lit, and grey until they open. A cleared level can be tapped to play it again.
+// A passive collection replaces the numbered level selector.
 function renderLevels() {
   const cleared = store.cleared();
   const current = currentLevel();
   const gameId = store.game();
-  el.levels.replaceChildren(
-    ...Array.from({ length: LEVELS }, (_, i) => {
-      // A cleared level shows the sticker it earned, in place of its number.
-      const button = tag('button', 'level-btn', i < cleared ? stickerFor(gameId, i) : String(i + 1));
-      button.type = 'button';
-      button.classList.toggle('done', i < cleared);
-      button.classList.toggle('selected', i === current);
-      button.disabled = i > cleared;
-      button.setAttribute('aria-label', t.levelLabel(i + 1));
-      button.setAttribute('aria-pressed', String(i === current));
-      button.addEventListener('click', () => {
-        pickedLevel = i;
-        renderLevels();
-      });
-      return button;
-    }),
-  );
+  el.levels.hidden = cleared === 0;
+  el.levels.replaceChildren(tag('span', 'sticker-label', t.myStickers),
+    ...Array.from({ length: cleared }, (_, i) => tag('span', 'collected-sticker', stickerFor(gameId, i))));
   if (game?.mode === 'idle') game.setScene(store.game(), current);
-  requestAnimationFrame(() => {
-    const selected = el.levels.querySelector('.selected');
-    if (selected) el.levels.scrollLeft = selected.offsetLeft - el.levels.offsetLeft - (el.levels.clientWidth - selected.clientWidth) / 2;
-  });
 }
 
 function renderStart() {
@@ -611,6 +590,7 @@ function startRun(endless = false, skipTutorial = false) {
     reached: store.cleared(runGame),
     pace: currentPace(),
     playMode: store.playMode(),
+    learning: store.learning(runGame),
     endless: runEndless,
   });
   // Nothing is spoken in an endless run: it has sounds only.
@@ -687,6 +667,7 @@ const gameEvents = {
   },
 
   onAnswer(info) {
+    if (info.learning && !info.endless) store.saveLearning(runGame, game.age, info.learning);
     el.hint.hidden = true;
     el.score.textContent = String(info.score);
     runResults = info.results;
@@ -734,11 +715,26 @@ const gameEvents = {
     el.question.replaceChildren();
     el.ask.textContent = '';
     $('dance-title').textContent = t.danceParty;
+    $('dance-title').classList.remove('finale');
     $('dance-title').hidden = false;
+    $('party-controls').hidden = false;
+    $('btn-party-jump').disabled = true;
+    $('btn-party-next').hidden = true;
+    el.hud.classList.add('partying');
     sfx.fanfare();
-    // Clearing a level is the big moment.
-    if (score >= game.round.clearAt) wow(t.levelDone(runLevel + 1), true);
+    el.progress.hidden = true;
     speak(score > 0 ? t.say.finish(score) : t.say.finishZero);
+  },
+
+  onPartyFrame(time) {
+    $('btn-party-jump').disabled = time < 2.8;
+    $('btn-party-next').hidden = time < 5;
+  },
+  onPartyJump() { sfx.trick(); },
+  onPartyFinale() {
+    $('dance-title').textContent = t.partyFinale;
+    replay($('dance-title'), 'finale');
+    sfx.fanfare();
   },
 
   onRunEnd(result) {
@@ -755,46 +751,37 @@ function friendlyTitle(score, total, endless) {
   if (score >= total * 0.9) return t.overTitle.amazing;
   if (score >= total * 0.6) return t.overTitle.great;
   if (score >= 1) return t.overTitle.nice;
-  return t.overTitle.zero;
+  return t.roundFinished;
 }
 
 function finishRun({ score, total, endless }) {
   lastScore = score;
   const { newest, lastName } = bankRun(score);
 
-  // Enough right answers clear the level and open the next one. Playing a cleared level
-  // again changes nothing, and an endless run is not a level.
+  // Stickers reward completing practice, independently of the learning difficulty.
   const cleared = store.cleared(runGame);
-  const passed = !endless && score >= game.round.clearAt;
-  if (passed && runLevel === cleared) store.setCleared(runGame, cleared + 1);
-  pickedLevel = null;
+  const passed = !endless;
+  const earnedSticker = passed && cleared < LEVELS;
+  if (earnedSticker) store.setCleared(runGame, cleared + 1);
   el.wow.hidden = true;
-  el.overLevel.hidden = endless;
+  el.overLevel.hidden = !earnedSticker;
   $('btn-over-scores').hidden = !endless; // the high score table is for endless runs
   el.overLevel.classList.toggle('passed', passed);
-  if (passed) write(el.overLevel, store.cleared(runGame) >= LEVELS ? t.allCleared : t.levelCleared(runLevel + 1));
-  else write(el.overLevel, t.levelAgain(runLevel + 1, game.round.clearAt));
-  // A child who has cleared all ten levels of a game is moved on to the next game that
-  // still has levels to clear, so the big button always leads somewhere new.
-  if (!endless && store.cleared(runGame) >= LEVELS) {
-    const list = gamesFor(store.age());
-    const from = list.indexOf(runGame);
-    const next = [...list.slice(from + 1), ...list.slice(0, from)].find((id) => store.cleared(id) < LEVELS);
-    if (next) store.update({ game: next });
-  }
-  // The big button shows what it will start: the game's picture and the level's number.
+  write(el.overLevel, earnedSticker ? t.newSticker : '');
+  // Keep playing the chosen activity, with no level decision or automatic subject switch.
   $('btn-again').replaceChildren(
     ...(endless
       ? [tag('span', 'next-icon', '♾️')]
-      : [tag('span', 'next-icon', GAMES[store.game()].icon), tag('span', 'next-level', String(currentLevel() + 1))]),
+      : [tag('span', '', t.playAgain)]),
   );
   // A cleared level earns its sticker.
-  el.overSticker.hidden = !passed;
-  write(el.overSticker, passed ? stickerFor(runGame, runLevel) : '');
+  el.overSticker.hidden = !earnedSticker;
+  write(el.overSticker, earnedSticker ? stickerFor(runGame, cleared) : '');
 
   el.overTitle.textContent = friendlyTitle(score, total, endless);
   el.overScore.textContent = String(score);
-  el.overStars.hidden = endless;
+  el.overScore.parentElement.hidden = !endless && score === 0;
+  el.overStars.hidden = endless || score === 0;
   el.overStars.style.gridTemplateColumns = `repeat(${Math.min(total, 6)}, auto)`;
   el.overStars.replaceChildren(
     ...Array.from({ length: total }, (_, i) => {
@@ -1001,7 +988,6 @@ function renderErase(done = false) {
           thing.erase();
           // A level picked to play again may no longer be open, and the runner may have
           // been a character that is locked again.
-          pickedLevel = null;
           game.setCharacter(currentCharacter());
           renderErase(true);
         };
@@ -1166,6 +1152,8 @@ function wireButtons() {
   $('btn-endless').addEventListener('click', () => startRun(true));
   // "Play again" repeats whichever kind of run was just played.
   $('btn-again').addEventListener('click', () => startRun(runEndless));
+  $('btn-party-jump').addEventListener('click', () => game.celebrateTap());
+  $('btn-party-next').addEventListener('click', () => game.finishParty());
   $('btn-scores-play').addEventListener('click', () => startRun(true));
   $('btn-scores').addEventListener('click', () => showScores());
   $('btn-settings').addEventListener('click', () => {
@@ -1252,7 +1240,10 @@ function wireTouch() {
   el.canvas.addEventListener('pointerup', (event) => {
     if (!press || event.pointerId !== press.id) return;
     const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y);
-    if (!press.swiped && moved < 22 && (screen === 'play' || screen === 'tutorial')) game.tapAt(press.x, press.y);
+    if (!press.swiped && moved < 22 && (screen === 'play' || screen === 'tutorial')) {
+      if (game.mode === 'finishing') game.celebrateTap();
+      else game.tapAt(press.x, press.y);
+    }
     press = null;
   });
   el.canvas.addEventListener('pointercancel', () => {

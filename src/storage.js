@@ -7,6 +7,7 @@ import { CONFIG, playModeOrDefault } from './config.js';
 import { AGES, GAME_IDS, LEVELS, ageOrDefault, gameOrDefault } from './questions.js';
 import { t } from './text.js';
 import { AUDIO_DEFAULTS, restoreVolumes } from './audio-settings.js';
+import { cleanLearning, restoreLearning } from './learning.js';
 
 const KEY = 'number-run-save-v1';
 
@@ -34,6 +35,7 @@ const DEFAULTS = {
   tutorialAges: {}, // completed movement practice, separately for each age sharing this device
   playMode: CONFIG.playMode,
   tutorials: { pick: {}, run: {} }, // each mode teaches its own controls, once per age
+  learning: {}, // independent practice history for each age and subject
 };
 
 // Inside the iOS app the save goes into the phone's own settings store, which iOS keeps
@@ -127,6 +129,7 @@ export const store = {
         game: typeof saved.game === 'string' ? saved.game : '',
         age: AGES.includes(saved.age) ? saved.age : 0,
         cleared: cleanCleared(saved.cleared),
+        learning: cleanLearning(saved.learning),
         tutorialAges: Object.fromEntries(AGES.filter((age) => saved.tutorialAges?.[age] === true).map((age) => [age, true])),
         playMode: playModeOrDefault(saved.playMode),
         tutorials: Object.fromEntries(['pick', 'run'].map(mode => [mode,
@@ -161,6 +164,12 @@ export const store = {
   },
 
   playMode() { return playModeOrDefault(state.playMode); },
+
+  learning(gameId = this.game()) { return restoreLearning(this.age(), gameId, state.learning?.[this.age()]?.[gameId]); },
+
+  saveLearning(gameId, age, learning) {
+    this.update({ learning: { ...state.learning, [age]: { ...state.learning?.[age], [gameId]: restoreLearning(age, gameId, learning) } } });
+  },
 
   knowsMode(mode = this.playMode()) { return state.tutorials?.[mode]?.[this.age()] === true; },
 
@@ -206,7 +215,9 @@ export const store = {
     const empty = cleanCleared({});
     const cleared = { ...state.cleared };
     for (const age of ages) if (AGES.includes(age)) cleared[age] = empty[age];
-    this.update({ cleared });
+    const learning = { ...state.learning };
+    for (const age of ages) if (AGES.includes(age)) delete learning[age];
+    this.update({ cleared, learning });
   },
 
   // Empties the high score table. The best endless run goes with it: it is the top of that table.
@@ -227,6 +238,7 @@ export const store = {
       cleared: cleanCleared({}),
       tutorialAges: {},
       tutorials: { pick: {}, run: {} },
+      learning: {},
     });
   },
 };

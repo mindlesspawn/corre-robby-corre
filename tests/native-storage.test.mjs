@@ -6,6 +6,7 @@ import * as config from '../src/config.js';
 import * as questions from '../src/questions.js';
 import * as text from '../src/text.js';
 import * as audio from '../src/audio-settings.js';
+import * as learning from '../src/learning.js';
 
 test('native startup loads preferences without awaiting the plugin proxy and saves changes', async () => {
   const calls = [];
@@ -35,7 +36,7 @@ test('native startup loads preferences without awaiting the plugin proxy and sav
       return nativeModule;
     },
   });
-  const imports = { './config.js': config, './questions.js': questions, './text.js': text, './audio-settings.js': audio };
+  const imports = { './config.js': config, './questions.js': questions, './text.js': text, './audio-settings.js': audio, './learning.js': learning };
   await module.link((specifier) => {
     const values = imports[specifier];
     return new vm.SyntheticModule(Object.keys(values), function () {

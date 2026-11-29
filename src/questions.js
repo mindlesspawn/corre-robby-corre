@@ -678,29 +678,11 @@ function makeFrom(spec) {
 
 // Builds the next question for a level (0 is the first), with the three door choices
 // already shuffled. previousText avoids asking the same thing twice in a row.
-export function makeQuestion(gameId, age, levelIndex, previousText = '', results = []) {
+export function makeQuestion(gameId, age, levelIndex, previousText = '') {
   const who = ageOrDefault(age);
   const plan = GAMES[gameOrDefault(gameId, who)].plans[who];
   const index = Math.min(plan.length - 1, Math.max(0, levelIndex));
   let spec = plan[index];
-  // Age four: a short familiar opening, then a modest stretch earned by three
-  // consecutive successes. Keep the same task and representation; a miss resets
-  // the support immediately. This is playtest tuning, not an assessment of ability.
-  if (who === 4 && results.length >= 3 && results.slice(-3).every(result => result === true)) {
-    const next = plan[index + 1];
-    if (['same', 'count', 'find'].includes(spec.kind)) {
-      const compatible = next?.kind === spec.kind && next.doors === spec.doors
-        && Boolean(next.crossItems) === Boolean(spec.crossItems);
-      const max = compatible ? Math.min(spec.max + 1, next.max) : spec.max;
-      spec = { ...spec, max, min: Math.ceil(max * 0.6) };
-    } else if (['more', 'fewer'].includes(spec.kind)) {
-      spec = { ...spec, gap: Math.max(1, (spec.gap ?? 1) - 1) };
-    } else if (['color', 'thing', 'shape'].includes(spec.kind) && next?.kind === spec.kind && next.show === spec.show) {
-      const key = spec.kind === 'color' ? 'colors' : 'pool';
-      const extra = next[key].find(item => !spec[key].includes(item));
-      if (extra) spec = { ...spec, [key]: [...spec[key], extra] };
-    }
-  }
   let q = makeFrom(spec);
   for (let tries = 0; tries < 8 && q.text === previousText; tries++) q = makeFrom(spec);
 
