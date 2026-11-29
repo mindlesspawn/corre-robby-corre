@@ -5,6 +5,7 @@ import static org.junit.Assert.*;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.os.SystemClock;
+import android.webkit.WebView;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -47,9 +48,19 @@ public class GameLaunchTest {
         scenario.onActivity(activity -> activity.getOnBackPressedDispatcher().onBackPressed());
     }
 
-    private void screenshot(String name) throws Exception {
+    private void screenshot(ActivityScenario<MainActivity> scenario, String name) throws Exception {
         // The app never requests capture/storage permission; this is test-runner output only.
-        SystemClock.sleep(500);
+        // evaluateJavascript can finish before the WebView compositor presents that DOM.
+        CountDownLatch rendered = new CountDownLatch(1);
+        scenario.onActivity(activity -> activity.getBridge().getWebView().postVisualStateCallback(
+            SystemClock.uptimeMillis(), new WebView.VisualStateCallback() {
+                @Override
+                public void onComplete(long requestId) { rendered.countDown(); }
+            }
+        ));
+        assertTrue("WebView did not render " + name, rendered.await(30, TimeUnit.SECONDS));
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+        SystemClock.sleep(1000);
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         File folder = context.getExternalFilesDir("qa");
         assertNotNull(folder);
@@ -70,11 +81,11 @@ public class GameLaunchTest {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             waitFor(scenario, "document.querySelector('#language-pick')?.children.length === 2 && !document.querySelector('#screen-language').hidden");
             assertEquals("\"https://localhost\"", js(scenario, "location.origin"));
-            screenshot("01-language");
+            screenshot(scenario, "01-language");
             click(scenario, "#language-pick button[lang=en]");
             waitFor(scenario, "!document.querySelector('#screen-start').hidden && document.querySelector('#characters').children.length === 4");
             assertEquals("true", js(scenario, "document.querySelector('#scene').width > 0 && !document.querySelector('#btn-play').hidden"));
-            screenshot("02-home-en");
+            screenshot(scenario, "02-home-en");
 
             click(scenario, "#btn-settings");
             // Apple purchases and browser Stripe links must not appear in this Android build.
@@ -92,16 +103,16 @@ public class GameLaunchTest {
             assertEquals("es", new JSONObject(saved).getString("language"));
 
             scenario.recreate();
-            waitFor(scenario, "!document.querySelector('#screen-start')?.hidden && document.querySelector('#languages button[data-lang=es]')?.getAttribute('aria-pressed') === 'true'");
-            screenshot("03-home-es-after-restart");
+            waitFor(scenario, "!document.querySelector('#screen-start')?.hidden && document.querySelector('#characters')?.children.length === 4 && document.querySelector('#languages button[data-lang=es]')?.getAttribute('aria-pressed') === 'true'");
+            screenshot(scenario, "03-home-es-after-restart");
             click(scenario, "#btn-play");
             waitFor(scenario, "!document.querySelector('#screen-tutorial').hidden");
             click(scenario, "#btn-tutorial-skip");
-            waitFor(scenario, "!document.querySelector('#hud').hidden && document.querySelector('#screen-pause').hidden");
-            screenshot("04-gameplay");
+            waitFor(scenario, "!document.querySelector('#hud').hidden && document.querySelector('#screen-pause').hidden && document.querySelector('#screen-tutorial').hidden && document.querySelector('#question').children.length > 0");
+            screenshot(scenario, "04-gameplay");
             back(scenario);
             waitFor(scenario, "!document.querySelector('#screen-pause').hidden");
-            screenshot("05-paused-by-android-back");
+            screenshot(scenario, "05-paused-by-android-back");
             back(scenario);
             waitFor(scenario, "!document.querySelector('#screen-start').hidden");
         }
