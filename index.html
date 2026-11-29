@@ -113,22 +113,22 @@
     <!-- Settings, for grown-ups -->
     <section id="screen-settings" class="screen" hidden>
       <div class="panel">
-        <h2 data-t="settingsTitle"></h2>
-        <button id="btn-tutorial" class="small-btn" type="button" data-t="howToPlay"></button>
+        <div class="settings-header">
+          <h2 data-t="settingsTitle"></h2>
+          <button id="btn-settings-done" class="big-btn" type="button" data-t="done"></button>
+        </div>
         <!-- How fast the belt moves -->
-        <div class="setting">
+        <div class="setting settings-speed">
           <p class="setting-name" data-t="settingSpeed"></p>
           <div id="paces" class="lang-row"></div>
         </div>
-        <!-- All volume controls are also one tap away from Play and the game toolbar. -->
-        <div class="setting">
-          <p class="setting-name" data-t="settingSound"></p>
+        <div class="settings-preferences">
+          <div id="languages" class="lang-row" role="group" data-t-label="settingLanguage"></div>
           <button id="btn-mute-start" class="small-btn sound-btn mute-button" type="button"></button>
-          <div data-volume-controls></div>
         </div>
-        <div class="setting">
-          <p class="setting-name" data-t="settingLanguage"></p>
-          <div id="languages" class="lang-row"></div>
+        <!-- All volume controls are also one tap away from Play and the game toolbar. -->
+        <div class="setting settings-audio" role="group" data-t-label="soundControls">
+          <div data-volume-controls></div>
         </div>
         <!-- Endless: faster and faster until the first miss, for the high score table. -->
         <div class="setting">
@@ -138,12 +138,14 @@
             <button id="btn-scores" class="small-btn" type="button" data-t="scoresButton"></button>
           </div>
         </div>
-        <button id="btn-settings-done" class="big-btn" type="button" data-t="done"></button>
-        <button id="btn-privacy" class="quiet-btn" type="button" data-t="privacyButton"></button>
-        <!-- Erasing levels or high scores. It opens with the grown-up question. -->
-        <button id="btn-erase" class="quiet-btn" type="button" data-t="eraseButton"></button>
-        <!-- Native Apple tips, or configured web-only support links. -->
-        <button id="btn-support" class="quiet-btn" type="button" data-t="supportButton" hidden></button>
+        <div class="settings-links">
+          <button id="btn-tutorial" class="quiet-btn" type="button" data-t="howToPlay"></button>
+          <!-- Native Apple tips, or configured web-only support links. -->
+          <button id="btn-support" class="quiet-btn" type="button" data-t="supportButton" hidden></button>
+          <button id="btn-privacy" class="quiet-btn" type="button" data-t="privacyButton"></button>
+          <!-- Erasing levels or high scores opens with the grown-up question. -->
+          <button id="btn-erase" class="quiet-btn" type="button" data-t="eraseButton"></button>
+        </div>
       </div>
     </section>
 

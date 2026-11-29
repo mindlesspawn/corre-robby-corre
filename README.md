@@ -224,6 +224,7 @@ A quiet instrumental, **Sunny Steps**, loops in the background. It was generated
 - In an endless run it gradually speeds up with the belt, by at most 18%, while preserving pitch.
 - Music starts quietly at 40%. Devices using the old 65% default move to 40% once; other saved choices stay as they were.
 - The 🔊 button beside Play and in the game toolbar opens four labeled sliders: overall volume, music, voice, and sound effects. Opening it during a run pauses the game. The same sliders are on Settings and Pause, and each device remembers every level.
+- Settings uses a two-column volume grid, inline speed/language controls, Done beside the title, and paired secondary buttons. The full menu, including native Support, fits a 320 × 568 upright viewport with a 20px top inset in English and Spanish. Controls retain at least 44px of touch height; enlarged text or unusually short windows can still scroll so nothing is clipped.
 - The Sound on / Sound off button in these controls mutes everything and restores the saved levels. Each individual slider can silence its own channel at zero; the overall slider affects all three.
 - Switching apps pauses the recording and keeps its place. If the file cannot play, the original synthesized tune is used as a fallback.
 - The recording is bundled with the game; playback does not contact ElevenLabs. The [music notes](public/music/README.md) contain the research, generation details, and preparation instructions.

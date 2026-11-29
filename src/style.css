@@ -1546,6 +1546,110 @@ h2 {
   }
 }
 
+/* Keep every setting, including native tips, in view on a small upright phone.
+   All controls retain at least 44px of touch height. Scrolling remains available
+   for enlarged text or unusually short windows instead of clipping controls. */
+#screen-settings {
+  padding: calc(var(--safe-top) + 8px) calc(var(--safe-right) + 8px)
+    calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 8px);
+}
+
+#screen-settings .panel {
+  width: min(100%, 480px);
+  padding: clamp(10px, 2dvh, 18px);
+  gap: clamp(6px, 1dvh, 10px);
+  border-radius: 24px;
+}
+
+.settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.settings-header h2 { font-size: clamp(26px, 6vw, 34px); }
+
+#screen-settings #btn-settings-done {
+  width: auto;
+  min-width: 80px;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 21px;
+  border-radius: 16px;
+  box-shadow: inset 0 2px 0 #ffffff59, 0 3px 0 var(--green-dark);
+}
+
+#screen-settings .setting { padding: 6px 8px; gap: 4px; border-radius: 16px; }
+#screen-settings .setting-name { font-size: 14px; padding: 0; }
+
+#screen-settings .settings-speed {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 6px;
+}
+
+#screen-settings .lang-row { gap: 2px; }
+#screen-settings .lang-btn { min-height: 44px; padding: 5px 8px; font-size: 15px; }
+#screen-settings #paces .lang-btn { flex: 1; padding: 5px 4px; font-size: 14px; }
+
+.settings-preferences {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#screen-settings .small-btn {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  font-size: 15px;
+  box-shadow: 0 3px 0 #90caf9;
+}
+
+#screen-settings .endless-btn { box-shadow: 0 3px 0 #6a1b9a; }
+#screen-settings .sound-btn { flex: 0 0 auto; }
+#screen-settings .sound-btn.off { box-shadow: 0 3px 0 #cfd8dc; }
+#screen-settings .button-row { margin: 0; gap: 8px; }
+
+.settings-audio [data-volume-controls] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 20px;
+}
+
+#screen-settings .volume-control {
+  min-width: 0;
+  grid-template-rows: auto 44px;
+  column-gap: 4px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+#screen-settings .volume-control output { font-size: 12px; }
+#screen-settings .volume-control > span { min-width: 0; }
+
+.settings-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
+#screen-settings .settings-links .quiet-btn {
+  align-self: stretch;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.15;
+  opacity: 0.85;
+  background: #f1f7fe;
+}
+
+@media (min-width: 600px) and (min-height: 700px) {
+  #screen-settings .panel { gap: 12px; padding: 22px; }
+  #screen-settings .setting { padding: 10px 12px; }
+  #screen-settings .setting-name,
+  #screen-settings .volume-control,
+  #screen-settings .settings-links .quiet-btn { font-size: 16px; }
+}
+
 /* --- The "go" button on the end screen ----------------------------------------------- */
 
 /* It shows what it starts: a play triangle, the game's picture, and the level's number. */
