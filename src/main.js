@@ -23,6 +23,7 @@ import {
   isSpeaking,
   onVoicesChanged,
   preloadSpeech,
+  speechSeconds,
   setSpeechLanguage,
   setSpeechMuted,
   setSpeechVolume,
@@ -54,6 +55,7 @@ const el = {
   volumeSliders: [...document.querySelectorAll('.volume-slider')],
   languages: $('languages'),
   paces: $('paces'),
+  playModes: $('play-modes'),
   voiceNote: $('voice-note'),
   title: $('title'),
   stats: $('stats'),
@@ -268,6 +270,10 @@ function renderLevels() {
     }),
   );
   if (game?.mode === 'idle') game.setScene(store.game(), current);
+  requestAnimationFrame(() => {
+    const selected = el.levels.querySelector('.selected');
+    if (selected) el.levels.scrollLeft = selected.offsetLeft - el.levels.offsetLeft - (el.levels.clientWidth - selected.clientWidth) / 2;
+  });
 }
 
 function renderStart() {
@@ -280,10 +286,26 @@ function renderStart() {
   renderAges();
   renderLevels();
   renderPaces();
+  renderPlayModes();
   renderVoiceNote();
 }
 
 const currentPace = () => (CONFIG.paces[store.get().pace] ? store.get().pace : CONFIG.pace);
+
+function renderPlayModes() {
+  el.playModes.replaceChildren(...['pick', 'run'].map(id => {
+    const button = tag('button', 'play-mode');
+    button.type = 'button';
+    button.classList.toggle('selected', id === store.playMode());
+    button.setAttribute('aria-pressed', String(id === store.playMode()));
+    button.append(tag('strong', '', t.playModes[id]), tag('span', '', t.playModeNotes[id]));
+    button.addEventListener('click', () => {
+      store.update({ playMode: id });
+      renderPlayModes();
+    });
+    return button;
+  }));
+}
 
 // The belt speed picker.
 function renderPaces() {
@@ -377,7 +399,7 @@ function shapePicture(id, face = false) {
 const WOW_COLORS = ['#e53935', '#fb8c00', '#fbc02d', '#43a047', '#1e88e5', '#8e24aa'];
 let wowTimer = 0;
 
-function wow(text, big = false) {
+function wow(text, big = false, reward = false) {
   const word = tag('span', 'wow-word');
   let colored = 0;
   for (const letter of text) {
@@ -385,20 +407,21 @@ function wow(text, big = false) {
     if (letter.trim()) span.style.color = WOW_COLORS[colored++ % WOW_COLORS.length];
     word.append(span);
   }
-  const count = big ? 14 : 8;
+  const count = big || reward ? 14 : 8;
   const stars = Array.from({ length: count }, (_, i) => {
     const star = tag('span', 'wow-star', '⭐');
     star.style.setProperty('--turn', `${(360 / count) * i}deg`);
     return star;
   });
-  el.wow.replaceChildren(...stars, word);
+  el.wow.replaceChildren(...stars, ...(reward ? [tag('span', 'reward-star', '⭐')] : []), word);
   el.wow.classList.toggle('big', big);
+  el.wow.classList.toggle('reward', reward);
   el.wow.hidden = false;
   replay(el.wow, 'go');
   clearTimeout(wowTimer);
   wowTimer = setTimeout(() => {
     el.wow.hidden = true;
-  }, big ? 1900 : 1300);
+  }, reward ? (big ? 1250 : 850) : big ? 1900 : 1300);
 }
 
 // Shows a question in the banner. "solved" adds the answer.
@@ -476,6 +499,11 @@ function measureQuestionArea() {
     placeTutorialHand();
     return;
   }
+  if (currentQuestion && !el.hud.hidden) {
+    const bottom = Math.max(...[el.question, el.ask, el.progress].map(node => node.getBoundingClientRect().bottom));
+    game.setTopClear(bottom / window.innerHeight);
+    return;
+  }
   const wasHidden = el.hud.hidden;
   const keep = { nodes: [...el.question.childNodes], ask: el.ask.textContent, className: el.question.className };
   el.hud.style.visibility = 'hidden';
@@ -516,14 +544,14 @@ function showProgress() {
 // --- A run -----------------------------------------------------------------------
 
 function tutorialWords() {
-  return game.tutorialStep === 'tap' ? t.tutorialTap : game.tutorialStep === 'swipe' ? t.tutorialSwipe : t.say.praise[0];
+  return game.tutorialStep === 'tap' ? t.tutorialTap : game.tutorialStep === 'swipe' ? t.tutorialSwipe : game.tutorialStep === 'through' ? t.say.go : t.say.praise[0];
 }
 
 function placeTutorialHand() {
   if (screen !== 'tutorial') return;
   const gesture = $('tutorial-gesture');
   const step = game.tutorialStep;
-  gesture.hidden = step === 'done';
+  gesture.hidden = step === 'done' || step === 'through';
   gesture.dataset.step = step;
   const fromLane = step === 'tap' ? (game.lane === 0 ? 2 : 0) : game.lane;
   const toLane = fromLane === 2 ? 1 : fromLane + 1;
@@ -542,8 +570,9 @@ function startTutorial(playAfter = false) {
   setMusicSpeed(1);
   game.setCharacter(currentCharacter());
   show('tutorial');
+  $('tutorial-mode').textContent = `${t.playModes[store.playMode()]} · ${t.playModeNotes[store.playMode()]}`;
   preloadSpeech([t.tutorialTap, t.tutorialSwipe]);
-  game.startTutorial({ age: store.age(), pace: currentPace() });
+  game.startTutorial({ age: store.age(), pace: currentPace(), playMode: store.playMode() });
 }
 
 function finishTutorial() {
@@ -554,7 +583,7 @@ function finishTutorial() {
 
 // endless: true for the mode that gets faster and faster and goes on the high score table.
 function startRun(endless = false, skipTutorial = false) {
-  if (!endless && !skipTutorial && currentLevel() === 0 && !store.get().tutorialAges[store.age()]) {
+  if (!endless && !skipTutorial && !store.knowsMode()) {
     startTutorial(true);
     return;
   }
@@ -581,6 +610,7 @@ function startRun(endless = false, skipTutorial = false) {
     level: runLevel,
     reached: store.cleared(runGame),
     pace: currentPace(),
+    playMode: store.playMode(),
     endless: runEndless,
   });
   // Nothing is spoken in an endless run: it has sounds only.
@@ -632,7 +662,7 @@ const gameEvents = {
     $('btn-tutorial-repeat').hidden = step === 'done';
     $('btn-tutorial-done').querySelector('[data-t]').textContent = tutorialStartsRun ? t.play : t.done;
     if (step === 'done') {
-      store.update({ tutorialAges: { ...store.get().tutorialAges, [store.age()]: true } });
+      store.finishTutorial(game.playMode);
       sfx.correct();
     }
     measureQuestionArea();
@@ -645,12 +675,13 @@ const gameEvents = {
     el.question.className = 'question';
     replay(el.question, 'new');
     showProgress();
+    measureQuestionArea();
     // An endless run has sounds but no talking, and its music speeds up with the belt.
     if (runEndless) {
       setMusicSpeed(Math.sqrt(CONFIG.paces[currentPace()].travel / game.row.travelTime));
       return;
     }
-    speak(askText(question), { queue: true });
+    speak(askText(question));
     // Fetch what might be said next, so it comes without a pause.
     preloadSpeech([spokenAnswer(question), answerText(question), ...t.say.praise]);
   },
@@ -670,21 +701,21 @@ const gameEvents = {
       if (info.trick) sfx.trick();
       else sfx.correct();
       replay(el.scorePill, 'pop');
-      // Spoken praise comes with every other right answer and with every trick,
-      // so the voice is not talking all the time.
-      if (!info.endless && (info.trick || info.score % 2 === 1)) {
-        const praise = pick(t.say.praise);
-        speak(praise);
-        wow(praise, info.trick);
-      }
+      // Every correct answer gets a star burst and praise. Short clips fit inside the
+      // gate animation; they never hold the next question behind a speech queue.
+      const shortPraise = t.say.praise.filter(text => speechSeconds(text) <= 0.85);
+      const praise = pick(shortPraise.length ? shortPraise : t.say.praise);
+      if (!info.endless) speak(praise);
+      wow(praise, info.trick, true);
     } else {
       sfx.wrong();
       if (!info.endless) speak(spokenAnswer(info.question));
     }
   },
 
-  // Leave room for praise before showing the next question.
+  // Leave room for a correction before showing the next question.
   isSpeaking,
+  questionSeconds: (question) => speechSeconds(askText(question)),
 
   onMove() {
     el.hint.hidden = true;
@@ -1173,7 +1204,7 @@ function wireButtons() {
     slider.addEventListener('change', () => slider.blur());
   }
 
-  // Regular questions wait for a choice, so replaying never starts a countdown.
+  // Pick doors waits indefinitely; Run & choose renews the time after the repeated voice.
   el.question.addEventListener('click', () => {
     if (screen === 'play' && currentQuestion && game.replayQuestion()) speak(askText(currentQuestion));
   });

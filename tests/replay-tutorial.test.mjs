@@ -9,18 +9,20 @@ function practiceGame() {
   const voice = { busy: false };
   const motion = [];
   Object.assign(game, {
-    mode: 'running', age: 3, pace: CONFIG.paces.normal, endless: false,
+    mode: 'running', age: 3, pace: CONFIG.paces.normal, endless: false, playMode: 'pick',
     gameId: 'colors', level: 0, reached: 0, results: [], speedSteps: 0,
     runnerX: 0, runnerZ: 0, lane: 1, speed: 4, pathOffset: 0,
-    character: { front: 0.5, root: new THREE.Object3D(), update(dt, speed) { motion.push(speed); }, calm() {} },
+    character: { front: 0.5, root: new THREE.Object3D(), update(dt, speed) { motion.push(speed); }, calm() {}, react() {} },
     camera: new THREE.PerspectiveCamera(), cameraHome: new THREE.Vector3(),
     shadow: new THREE.Object3D(), sparks: [], dancers: [], shake: 0,
     worldMaterials: { path: { map: { offset: { y: 0 } } } },
-    inputLocked: false, gapTimer: 0, doorsDone: 0, score: 0, wrong: 0, doors: [],
-    row: { state: 'approach', z: -12, age: 1, locked: false, committed: false,
+    inputLocked: false, gapTimer: 0, doorsDone: 0, score: 0, wrong: 0,
+    doors: Array.from({length: 3}, () => ({ panelMaterial: {color: new THREE.Color()}, frameMaterial: {color: new THREE.Color()}, hinge: new THREE.Object3D(), group: new THREE.Object3D(), signGroup: {} })),
+    row: { state: 'approach', z: -CONFIG.choiceDistance, age: 1, locked: false, committed: false,
       fade: 1, group: { visible: true }, travelTime: 5,
       question: { kind: 'color', choices: ['red', 'green', 'blue'], correctIndex: 1 } },
     events: { isSpeaking: () => voice.busy },
+    resize() {}, setScene() {}, drawSign() {}, popSparks() {},
     placeRow() {}, setRowFade(value) { this.row.fade = value; },
     answeredRight() { this.score++; this.doorsDone++; },
     answeredWrong() { this.wrong++; this.doorsDone++; this.row.state = 'pushing'; },
@@ -97,7 +99,7 @@ test('replaying with silent, busy or stuck speech keeps the question untimed and
     for (let i = 0; i < 3; i++) {
       assert.equal(game.replayQuestion(), true);
       advance(15);
-      assert.equal(game.row.z, -12);
+      assert.equal(game.row.z, -CONFIG.choiceDistance);
       assert.equal(game.row.question, question);
       assert.equal(game.doorsDone, 0);
       assert(game.speed > 0);
@@ -147,6 +149,7 @@ test('practice advances only after a real lane-changing tap and swipe; arrows al
   for (const keyboard of [false, true]) {
     const { game } = practiceGame();
     game.mode = 'tutorial';
+    game.playMode = 'run';
     game.tutorialStep = 'tap';
     const steps = [];
     game.events.onTutorialStep = (step) => steps.push(step);
@@ -163,4 +166,65 @@ test('practice advances only after a real lane-changing tap and swipe; arrows al
     assert.equal(game.doorsDone, 0);
     assert.equal(game.row.committed, false);
   }
+});
+
+test('correct feedback never waits for speech, but a mistake keeps time for its correction', () => {
+  for (const correct of [true, false]) {
+    const { game, voice, advance } = practiceGame();
+    game.answeredRight = Game.prototype.answeredRight;
+    game.answeredWrong = Game.prototype.answeredWrong;
+    voice.busy = true;
+    let next = 0;
+    game.events.onQuestion = () => next++;
+    game.setLane(correct ? 1 : 0);
+    advance(1.8);
+    assert.equal(next, correct ? 1 : 0);
+    assert.equal(game.doorsDone, 1);
+    if (!correct) {
+      advance(1);
+      assert.equal(next, 0, 'still listening to the correction');
+      voice.busy = false;
+      advance(0.1);
+      assert.equal(next, 1);
+    }
+  }
+});
+
+test('Run & choose automatically approaches, permits lane changes, and replay grants fresh time', () => {
+  const { game, voice, advance } = practiceGame();
+  game.playMode = 'run';
+  game.nextQuestion();
+  assert.equal(game.row.z, -CONFIG.runSpawnDistance);
+  const first = game.row.z;
+  advance(1);
+  assert(game.row.z > first);
+  game.setLane(0);
+  game.setLane(2);
+  assert.equal(game.inputLocked, false);
+  assert.equal(game.row.committed, false);
+  voice.busy = true;
+  assert.equal(game.replayQuestion(), true);
+  const held = game.row.z;
+  advance(2);
+  assert.equal(game.row.z, held);
+  voice.busy = false;
+  game.setLane(game.row.question.correctIndex);
+  advance(game.thinkingTime(game.row.question) + 0.2);
+  assert.equal(game.score, 1);
+});
+
+test('Pick doors practice teaches a deliberate choice and passage without asking for a swipe or awarding points', () => {
+  const { game, advance } = practiceGame();
+  const steps = [];
+  game.events.onTutorialStep = step => steps.push(step);
+  game.startTutorial({playMode: 'pick'});
+  advance(15);
+  assert.equal(game.tutorialStep, 'tap');
+  assert.equal(game.row.z, -CONFIG.choiceDistance);
+  assert(game.speed > 0);
+  assert.equal(game.setLane(game.lane), true);
+  advance(2);
+  assert.deepEqual(steps, ['tap', 'through', 'done']);
+  assert.equal(game.score, 0);
+  assert.equal(game.doorsDone, 0);
 });

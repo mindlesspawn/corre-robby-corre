@@ -13,14 +13,17 @@ export const CONFIG = {
   // The game picked the first time someone plays. The games are listed in src/questions.js.
   game: 'numbers',
   age: 3, // the age picked the first time someone plays: 3, 4, 5 or 6 (six and older)
+  playMode: 'pick', // 'pick' waits for a choice; 'run' brings the gates toward the runner
 
   // --- Treadmill -----------------------------------------------------------
   laneWidth: 2, // distance between lane centres
   spawnDistance: 32, // starting distance in Endless, also the reference distance for running speed
+  runSpawnDistance: 18, // closer, more readable gates in the regular running mode
+  choiceDistance: 5.5, // large, nearby gates in the default picking mode
 
   // --- Speed ---------------------------------------------------------------
-  // Settings controls running speed. Regular answers wait for a deliberate choice;
-  // travel is the time to cover spawnDistance, not an answer deadline.
+  // Settings controls running speed. Pick doors waits for a deliberate choice;
+  // Run & choose also uses this pace to set its answer window.
   paces: {
     slow: { travel: 6.5 },
     normal: { travel: 5.0 },
@@ -28,6 +31,11 @@ export const CONFIG = {
   },
   pace: 'normal', // the speed picked the first time someone plays
   maxWaitForVoice: 6, // the next doors wait up to this long for the voice to finish talking
+  // Only Run & choose has an answer window. Counting and younger ages get more time.
+  ageEase: {
+    3: { slower: 1.3, perItem: 0.7 }, 4: { slower: 1.15, perItem: 0.5 },
+    5: { slower: 1.05, perItem: 0.3 }, 6: { slower: 1, perItem: 0.15 },
+  },
 
   // The belt keeps one steady speed through a run, because guidance for small children says
   // to avoid fast-paced games. To make it speed up during a run (for older children), set
@@ -72,13 +80,15 @@ export const CONFIG = {
   nameMaxLength: 10,
 
   // --- Pauses between questions (seconds) ----------------------------------
-  // The next doors also wait for the voice to finish, so these are the shortest pauses.
-  gapAfterCorrect: 0.6,
+  // Wrong answers also wait for the spoken correction; correct ones move on promptly.
+  gapAfterCorrect: 0.12,
+  gapAfterTrick: 1.25, // room for the special third-answer move
   gapAfterWrong: 1.6, // longer, so the right door can be seen
 };
 
 // Round lengths and thresholds are playtesting choices, not developmental norms.
 export const roundRules = (age) => CONFIG.rounds[age] ?? CONFIG.rounds[CONFIG.age];
+export const playModeOrDefault = (mode) => mode === 'run' ? 'run' : CONFIG.playMode;
 
 // The door colors, which are also the colors taught in the colors game.
 // Their names in each language are in src/text.js.

@@ -3,7 +3,7 @@
 // readRaw() and writeRaw() are the only two functions that touch the device. On the
 // website they use the browser's storage; inside the iOS app they use the phone's own.
 
-import { CONFIG } from './config.js';
+import { CONFIG, playModeOrDefault } from './config.js';
 import { AGES, GAME_IDS, LEVELS, ageOrDefault, gameOrDefault } from './questions.js';
 import { t } from './text.js';
 import { AUDIO_DEFAULTS, restoreVolumes } from './audio-settings.js';
@@ -32,6 +32,8 @@ const DEFAULTS = {
   age: 0, // the age picked on the start screen: 3, 4, 5 or 6 (six and older); 0 means the one in config.js
   cleared: {}, // how many levels are cleared in each game, kept apart for each age: { 3: { numbers: 4 } }
   tutorialAges: {}, // completed movement practice, separately for each age sharing this device
+  playMode: CONFIG.playMode,
+  tutorials: { pick: {}, run: {} }, // each mode teaches its own controls, once per age
 };
 
 // Inside the iOS app the save goes into the phone's own settings store, which iOS keeps
@@ -126,6 +128,10 @@ export const store = {
         age: AGES.includes(saved.age) ? saved.age : 0,
         cleared: cleanCleared(saved.cleared),
         tutorialAges: Object.fromEntries(AGES.filter((age) => saved.tutorialAges?.[age] === true).map((age) => [age, true])),
+        playMode: playModeOrDefault(saved.playMode),
+        tutorials: Object.fromEntries(['pick', 'run'].map(mode => [mode,
+          Object.fromEntries(AGES.filter(age => saved.tutorials?.[mode]?.[age] === true).map(age => [age, true])),
+        ])),
       };
     } catch {
       state = { ...DEFAULTS, cleared: cleanCleared({}) };
@@ -152,6 +158,14 @@ export const store = {
   // so two children of different ages can share a device.
   age() {
     return ageOrDefault(state.age);
+  },
+
+  playMode() { return playModeOrDefault(state.playMode); },
+
+  knowsMode(mode = this.playMode()) { return state.tutorials?.[mode]?.[this.age()] === true; },
+
+  finishTutorial(mode = this.playMode()) {
+    this.update({ tutorials: { ...state.tutorials, [mode]: { ...state.tutorials?.[mode], [this.age()]: true } } });
   },
 
   // How many levels of a game are cleared, for the age that is picked.
@@ -212,6 +226,7 @@ export const store = {
       character: DEFAULTS.character,
       cleared: cleanCleared({}),
       tutorialAges: {},
+      tutorials: { pick: {}, run: {} },
     });
   },
 };

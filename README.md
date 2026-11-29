@@ -1,6 +1,6 @@
 # corre, robby, corre
 
-A learning runner for small children. The character keeps running along a storybook path while three answer doors wait for the child to choose. Regular rounds have no answer deadline.
+A learning runner for small children. The character keeps running along a storybook path while three answer doors wait for the child to choose. The default Pick doors mode has no answer deadline; Run & choose brings the gates toward the runner.
 
 The first time it is opened, the game asks which language to use: two big buttons, each with a flag, so a child can pick too. Each device remembers the choice, and the settings screen (the ⚙️ button on the start screen) has an Español / English switch to change it. Until one is picked the game is in English. The title is the same in both, and is written all in lower case on purpose.
 
@@ -18,9 +18,9 @@ Pick a game on the start screen.
 
 ## Ages and levels
 
-Before level 1, each age gets a short, untimed movement practice: tap a door, then swipe sideways. An animated hand and two spoken instructions show what to do in Spanish or English. Practice awards no points and can be skipped; completing both actions saves it for that age on this device. **Settings → How to play / Cómo jugar** repeats it at any time.
+The home screen offers **Pick doors / Elige puertas** (the default) and **Run & choose / Corre y elige**. The first play in each mode shows its own untimed tutorial, separately for each age, even when that child has already cleared levels. Pick doors teaches a deliberate tap and passage through the selected gate; Run & choose teaches tapping and swiping between lanes. Practice awards no points and can be skipped. **Settings → How to play / Cómo jugar** repeats the selected mode’s lesson.
 
-The start screen has four things to pick, one of each: a character, a game, an age, and a level. Each group sits on its own softly tinted strip. The four tints are worked out from the gold used for the pick: blue sits straight across the color wheel from gold, so the strips are four cool tints spaced evenly around blue (orchid, periwinkle, sky, aqua), all with the same lightness and strength. Gold is then the only warm color on the card, so the pick stands out on every strip, and going down the card the hue steps toward the green of Play. The values and the reasoning are in a comment in `src/style.css`. and in each one the thing that is picked is gold and a bit bigger than the rest; nothing moves or hides when something is picked. The characters are at the top (the chosen one is big, with its name, and the others stand smaller beside it; all of them are always on the screen), then the games in rows of four on a phone and one row on a tablet (every game keeps its picture and name, and the picked one grows a little where it stands), then one row of age buttons (3, 4, 5, and 6+) and, under it, the ten levels of the chosen game: two rows of five where the screen is tall enough, one row of small buttons where it is not. The level about to be played is gold with a ring of light around it (a white ring and a soft glow), because gold alone was easy to miss next to the pale gold of a cleared level. It starts on the next level to clear, or on level 10 once all ten are cleared, and tapping a cleared level moves the ring there. Nothing on the start screen scrolls; the tiles get shorter on short or wide screens so Play always stays in view.
+The start screen has a character, game, age, level, and play-style choice. The selected item in each group is gold. All four characters stay visible; the selected character is larger and animated. Levels use large targets in a horizontally swipeable row that keeps the selected level in view. A compact title leaves room for both play-style buttons above Play. The two modes share learning progress and the six-gate round length.
 
 - Picking an age is the only difficulty setting. Every game has its own ten levels for each age.
 - A level is six doors at every age. Four correct answers clear it and open the next one. Otherwise the same level is available to try again. Saved progress and stickers are preserved.
@@ -71,7 +71,7 @@ Endless mode is on the settings screen (the ⚙️ button), under "Para adultos 
 
 ## How a run works
 
-- A run is six doors at every age. The third correct answer triggers a special trick; the sixth gate leads into the full 8.5-second party instead of another trick. Every regular question waits for a deliberate choice.
+- A run is six doors at every age. The third correct answer triggers a special trick; the sixth gate leads into the full 8.5-second party instead of another trick. In Pick doors, every question waits for a deliberate choice.
 - A right door opens, with confetti and a short celebration. Every third right answer earns a special trick. The dinosaur mixes roars, stomps, wiggles, hops, backflips, double spins, and dances; the princess twirls, waves, curtsies, and dances. The ninja adds cartwheels, triple spins, kicks, bows and martial-arts flourishes, with relaxed shoulders and bent elbows. Moves shuffle through the full set before repeating.
 - The ninja plants his feet while standing and waving. His wave stays outside the hood, with a small forearm arc; his running stride, body bounce and dance sway are restrained so the hips stay steady. Kicks, flips and spins retain their full actions.
 - The selected portrait stays animated. Hovering or keyboard-focusing another character animates that portrait; leaving returns to the selected one. Characters mostly wave gently (the limbless apple bobs), with one brief trick after 7 seconds and 8 seconds of waving between later tricks. Reduced-motion preferences keep still portraits.
@@ -84,10 +84,10 @@ Endless mode is on the settings screen (the ⚙️ button), under "Para adultos 
 - A wrong door gives a soft bump, shows which door was right, and says the answer. For small amounts the voice counts them out first. The next right door brings the runner forward again.
 - The question is shown as a picture, written underneath in words, and said out loud. Tapping the question says it again.
 - The belt has three speeds, picked on the settings screen (the ⚙️ button on the start screen): slow, normal, and fast. It keeps that speed through a run.
-- In regular rounds the doors wait at a readable distance while the path and runner keep moving. Tap a door or swipe to an adjacent lane to choose; tapping the current lane also counts. The runner then reaches that door before the answer is scored. Waiting never counts as an answer, and extra taps cannot change a committed choice or carry it into the next question.
-- Running speed affects the animation and the approach after a choice, not the time available to answer. The next question waits briefly for spoken feedback to finish. Endless retains its timed, automatically approaching doors.
-- Tapping an unanswered question repeats its voice without moving the doors or stopping the runner. On a keyboard, arrows choose an adjacent lane, 1/2/3 pick the left/middle/right door, and Space or Enter chooses the current lane. Held keys do not submit later questions.
-- Praise is spoken with every other right answer and with every trick, not every time.
+- In Pick doors the doors wait at a readable distance while the path and runner keep moving. Tap a door or swipe to an adjacent lane to choose; tapping the current lane also counts. The runner then reaches that door before the answer is scored. Waiting never counts as an answer, and extra taps cannot change a committed choice or carry it into the next question.
+- In Pick doors, speed affects motion rather than answer time. Correct answers clear quickly and never wait on the speech queue; the third-answer trick keeps a short celebration beat. Wrong answers retain a longer pause for the correction. Run & choose has approaching gates with extra time for younger ages, counting and spoken questions. Endless keeps its separate speed challenge.
+- Tapping an unanswered question repeats its voice. Pick doors stays untimed; Run & choose holds the gates for the voice and renews the thinking window. On a keyboard, arrows choose an adjacent lane, 1/2/3 pick the left/middle/right door, and Space or Enter chooses the current lane. Held keys do not submit later questions.
+- Every correct answer gets a large gold star, a burst of smaller stars, rainbow praise, a short rising chime, confetti and a character reaction. Short recorded praise fits inside the transition; the next spoken question has priority. The normal reward lasts 0.85 seconds and the third-answer reward lasts 1.25 seconds. These effects never block input.
 - Every character is unlocked from the start. (A character can be turned into a prize again by giving it an unlock cost in `src/characters.js`.) The high score table is for endless runs.
 
 ## What the learning steps are based on
@@ -153,7 +153,7 @@ Limits worth knowing:
 - Nearly all of this research was done with English-speaking children.
 - The princess game (finding a picture from its name) fits the general goal of fast-growing vocabulary at this age (source 2), but the sources do not prescribe that particular activity. It is a design choice.
 - Not built yet, though the sources recommend them: counting out a requested number ("dame 3"), tapping things to count them, "what comes before", and dots in varied arrangements (tried, and it looked messy on the doors).
-- The guidance for this age says to avoid fast-paced programs and let children go at their own pace (sources 8, 10). Regular questions now wait as long as the child needs, while the character keeps running. The speed settings in `src/config.js` control motion; only the optional Endless challenge has timed answers.
+- The guidance for this age says to avoid fast-paced programs and let children go at their own pace (sources 8, 10). Pick doors waits as long as the child needs while the character keeps running. Run & choose and Endless are optional timed modes; the pace controls are in `src/config.js`.
 - The sources give no direct evidence on how long a round should be or on penalties.
 
 Sources:
@@ -191,7 +191,7 @@ The game speaks with recorded clips in both languages, so it says the same thing
 - The clips are made with the ElevenLabs model `eleven_v4`, on a paid plan: ElevenLabs' free plan does not allow commercial use.
 - The clips are in `public/voice/es/` and `public/voice/en/`, one for each line the game can say: 449 in each language, including two movement-practice instructions, about 18 minutes of speech in each.
 - After recording, the original 447 clips in each language were transcribed back (with OpenAI's speech recognition) and compared with their lines: 447 of 447 matched word for word in both languages. Those clips were also decoded and measured: none is clipped, and none has more than 0.3 seconds of quiet before the voice or 0.6 after. The four new tutorial recordings use the same custom ElevenLabs voice; their provenance is in `public/voice/tutorial.json`.
-- The new voice talks faster than the old ones: the English clips add up to 1,079 seconds where the last set was 1,373, and the Spanish to 1,052 where it was 1,301. Regular rounds wait indefinitely for an answer regardless of clip length.
+- The new voice talks faster than the old ones: the English clips add up to 1,079 seconds where the last set was 1,373, and the Spanish to 1,052 where it was 1,301. Pick doors waits indefinitely for an answer regardless of clip length. Run & choose accounts for the spoken question before its thinking window.
 - `scripts/trim-voice.mjs` cuts dead air from clips. It was written for OpenAI's clips, which often ended in a second or two of near silence, and it only understands their layout. The ElevenLabs clips do not need it.
 - Sums bigger than 10 have no clip. For those the game uses the voice built into the device. If the device has no voice for that language, the game stays quiet for those sums, and the written question under the banner is there for a grown-up to read aloud.
 - The sound button turns off the sound effects and the voice.

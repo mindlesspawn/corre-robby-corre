@@ -253,8 +253,10 @@ export const sfx = {
     tone({ freq: 560, slideTo: 700, length: 0.07, type: 'triangle', volume: 0.08 });
   },
   correct() {
-    tone({ freq: 660, length: 0.12, type: 'triangle', volume: 0.22 });
-    tone({ freq: 990, start: 0.1, length: 0.22, type: 'triangle', volume: 0.22 });
+    // A little rising major arpeggio: quick, bright, and clearly different from the bump.
+    [659, 831, 1047].forEach((freq, i) => {
+      tone({ freq, start: i * 0.085, length: i === 2 ? 0.28 : 0.12, type: 'triangle', volume: 0.2 });
+    });
   },
   wrong() {
     // A soft low bump, not a harsh buzzer.

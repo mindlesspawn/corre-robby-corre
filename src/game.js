@@ -2,7 +2,7 @@
 // It knows nothing about menus, saving, or speech. It reports what happens through "events".
 
 import * as THREE from 'three';
-import { COLORS, CONFIG, DOOR_COLORS, THEME, roundRules } from './config.js';
+import { COLORS, CONFIG, DOOR_COLORS, THEME, roundRules, playModeOrDefault } from './config.js';
 import { buildCharacter, disposeObject } from './looks.js';
 import { CHARACTERS } from './characters.js';
 import { buildScenery, createPathTexture, PATH_REPEAT, sceneFor } from './scenery.js';
@@ -25,10 +25,10 @@ const RUNNER_SCREEN_SPOT = 0.84; // how far down the screen the bumped-back runn
 
 const IDLE_SPEED = 4;
 const LOCK_TIME = 0.16; // the lane choice is fixed this many seconds before the doors arrive
-const CHOICE_Z = -12; // regular rounds keep the answers within view until the child chooses
+const CHOICE_Z = -CONFIG.choiceDistance;
 const DOOR_OPEN_TIME = 0.13;
 const DOOR_HEIGHT = 2.8;
-const SIGN_HEIGHT = 1.5;
+const SIGN_HEIGHT = 1.8;
 const SIGN_TOP_Y = DOOR_HEIGHT + 0.3 + SIGN_HEIGHT + 0.05; // the very top of a door's sign
 const SPARKS_PER_POP = 14;
 const DANCE_SPOTS = [[-1.15, 1.1], [1.15, 1.1], [-1.5, -2.8], [1.5, -2.8]];
@@ -223,7 +223,7 @@ export class Game {
       // Games without written answers (colors) hide the sign.
       const canvas = document.createElement('canvas');
       canvas.width = 512;
-      canvas.height = 400;
+      canvas.height = 480; // matches the larger sign without stretching the answer artwork
       const texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = anisotropy;
@@ -276,7 +276,7 @@ export class Game {
       const picture = emojiImage(emoji, () => {
         if (door.signTurn === turn) this.drawSign(door, value, mood);
       });
-      const size = h * 0.29; // Same size for every amount, including the wrong answers.
+      const size = w * 0.23; // Same size for every amount; leaves space between clustered objects.
       for (const [x, y] of objectLayout(value, doorLayout)) {
         if (picture?.img) g.drawImage(picture.img, x * w - size / 2, y * h - size / 2, size, size);
         else if (picture?.failed) {
@@ -452,6 +452,9 @@ export class Game {
     this.shake = 0;
     this.row.state = 'none';
     this.row.committed = false;
+    this.row.replayHold = false;
+    this.row.replaySpeed = null;
+    this.waitForFeedback = true;
     this.tutorialStep = null;
     this.row.group.visible = false;
     this.character?.calm();
@@ -508,10 +511,11 @@ export class Game {
   // reached: the highest level open to the child, which an endless run draws from.
   // pace: 'slow', 'normal' or 'fast' (see config.js).
   // endless: true for the mode that gets faster and faster until the first miss ends it.
-  startRun({ game = CONFIG.game, age = CONFIG.age, level = 0, reached = level, pace = CONFIG.pace, endless = false } = {}) {
+  startRun({ game = CONFIG.game, age = CONFIG.age, level = 0, reached = level, pace = CONFIG.pace, endless = false, playMode = CONFIG.playMode } = {}) {
     this.resetRun();
     this.pace = CONFIG.paces[pace] ?? CONFIG.paces[CONFIG.pace];
     this.endless = endless;
+    this.playMode = playModeOrDefault(playMode);
     this.endlessTravel = this.pace.travel;
     this.gameId = game;
     this.age = age;
@@ -520,6 +524,8 @@ export class Game {
     this.reached = Math.min(LEVELS - 1, Math.max(0, reached));
     this.gapTimer = 0.25;
     this.mode = 'running';
+    this.character?.root.scale.setScalar(1.2);
+    this.resize();
     if (this.character?.def?.greeting) this.character.react(this.character.def.greeting);
   }
 
@@ -545,11 +551,13 @@ export class Game {
 
   setLane(index, input = 'tap') {
     if (!['running', 'tutorial'].includes(this.mode) || this.inputLocked) return false;
-    const choosing = this.mode === 'running' && !this.endless;
+    const tutorialPick = this.mode === 'tutorial' && this.playMode === 'pick';
+    if (tutorialPick && this.tutorialStep !== 'tap') return false;
+    const choosing = this.mode === 'running' && this.waitsForChoice;
     if (choosing && (this.row.state !== 'approach' || this.row.committed)) return false;
     const lane = clamp(Math.round(index), 0, LANE_X.length - 1);
     // Choosing the door directly ahead counts too; merely standing there never does.
-    if (lane === this.lane && !choosing) return false;
+    if (lane === this.lane && !choosing && !tutorialPick) return false;
     this.lane = lane;
     if (choosing) {
       this.row.committed = true;
@@ -557,7 +565,13 @@ export class Game {
     }
     this.events.onMove?.(lane);
     if (this.mode === 'tutorial') {
-      if (this.tutorialStep === 'tap' && (input === 'tap' || input === 'keyboard')) {
+      if (tutorialPick) {
+        this.row.committed = true;
+        this.doors[lane].opening = true;
+        this.inputLocked = true;
+        this.tutorialStep = 'through';
+        this.events.onTutorialStep?.('through');
+      } else if (this.tutorialStep === 'tap' && (input === 'tap' || input === 'keyboard')) {
         this.tutorialStep = 'swipe';
         this.events.onTutorialStep?.('swipe');
       } else if (this.tutorialStep === 'swipe' && (input === 'swipe' || input === 'keyboard')) {
@@ -588,7 +602,7 @@ export class Game {
       const t = (this.row.z - origin.z) / direction.z;
       const y = origin.y + direction.y * t;
       const x = origin.x + direction.x * t;
-      if (t > 0 && y >= 0 && y <= DOOR_HEIGHT + 2.2 && Math.abs(x) <= reach) return this.setLane(laneAt(x));
+      if (t > 0 && y >= 0 && y <= SIGN_TOP_Y + 0.2 && Math.abs(x) <= reach) return this.setLane(laneAt(x));
     }
     if (direction.y < 0) {
       const t = -origin.y / direction.y;
@@ -602,21 +616,36 @@ export class Game {
   // --- Questions ------------------------------------------------------------
 
   get round() { return roundRules(this.age); }
+  get waitsForChoice() { return !this.endless && this.playMode !== 'run'; }
 
   travelTime() {
     if (this.endless) return this.endlessTravel;
     return Math.max(CONFIG.minTravelTime, this.pace.travel - CONFIG.travelTimeStep * this.speedSteps);
   }
 
-  // The answers already wait indefinitely. Replaying only repeats the question's voice.
+  thinkingTime(question) {
+    const ease = CONFIG.ageEase[this.age] ?? CONFIG.ageEase[6];
+    const shown = ['same', 'count'].includes(question.kind) ? question.answer : question.kind === 'add' && question.pictures ? question.answer : 0;
+    const counted = ['dots', 'both', 'objects'].includes(question.doors) ? Math.max(...question.choices) : 0;
+    const think = this.pace === CONFIG.paces.slow ? 3.5 : this.pace === CONFIG.paces.fast ? 1.8 : 2.5;
+    return think * ease.slower + Math.min(14, shown + counted) * ease.perItem + 0.5;
+  }
+
+  // Pick mode already waits. Run mode pauses the gates for speech and renews thinking time.
   replayQuestion() {
     const row = this.row;
-    return this.mode === 'running' && !this.endless && row.state === 'approach' && !row.committed && !row.locked;
+    if (this.mode !== 'running' || this.endless || row.state !== 'approach' || row.committed || row.locked) return false;
+    if (!this.waitsForChoice) {
+      row.replayHold = true;
+      row.replayWait = 0;
+      row.replayWaitLimit = (this.events.questionSeconds?.(row.question) ?? 0) + CONFIG.maxWaitForVoice;
+    }
+    return true;
   }
 
   // Practice uses the actual controls and doors, with no timer, questions, or points.
-  startTutorial({ age = CONFIG.age, pace = CONFIG.pace } = {}) {
-    this.startRun({ game: 'colors', age, pace });
+  startTutorial({ age = CONFIG.age, pace = CONFIG.pace, playMode = CONFIG.playMode } = {}) {
+    this.startRun({ game: 'colors', age, pace, playMode });
     this.mode = 'tutorial';
     this.nextQuestion();
     this.row.z = CHOICE_Z;
@@ -625,6 +654,17 @@ export class Game {
     this.placeRow(0);
     this.tutorialStep = 'tap';
     this.events.onTutorialStep?.('tap');
+  }
+
+  updateTutorial(dt) {
+    if (this.tutorialStep !== 'through') return;
+    this.row.z += this.speed * dt;
+    this.placeRow(dt);
+    if (this.row.z > this.runnerZ + 0.9) {
+      this.row.group.visible = false;
+      this.tutorialStep = 'done';
+      this.events.onTutorialStep?.('done');
+    }
   }
 
   tutorialPosition(lane) {
@@ -644,10 +684,17 @@ export class Game {
 
     const row = this.row;
     row.question = question;
-    row.z = this.endless ? FRONT_Z - CONFIG.spawnDistance : CHOICE_Z;
+    row.distance = this.endless ? CONFIG.spawnDistance : this.waitsForChoice ? CONFIG.choiceDistance : CONFIG.runSpawnDistance;
+    row.z = FRONT_Z - row.distance;
     // Pace controls the running animation and approach after a choice, never answer time.
     row.travelTime = this.travelTime();
+    if (!this.endless && !this.waitsForChoice) {
+      row.travelTime = Math.max(row.travelTime * CONFIG.ageEase[this.age].slower,
+        (this.events.questionSeconds?.(question) ?? 0) + this.thinkingTime(question));
+    }
     row.committed = false;
+    row.replayHold = false;
+    row.replaySpeed = null;
     row.age = 0;
     row.state = 'approach';
     row.locked = false;
@@ -709,18 +756,20 @@ export class Game {
     if (this.score % CONFIG.correctPerSpeedStep === 0) this.speedSteps += 1;
 
     door.opening = true;
+    door.pulse = 0.65;
     this.drawSign(door, row.question.answer, 'signRight');
-    this.popSparks(LANE_X[row.chosen], 1.6, this.runnerZ - 0.6);
+    this.popSparks(LANE_X[row.chosen], 1.6, this.runnerZ - 0.6, 1.25);
     // Mostly a jump and a spin; every so often a special trick (a backflip, a dance...).
     const trick = this.score % CONFIG.trickEvery === 0 && (this.endless || this.doorsDone < this.round.doors);
     const move = this.character.react(trick ? 'trick' : 'cheer');
+    this.waitForFeedback = false;
     if (this.endless) {
       // Every right answer makes the belt faster.
       this.endlessTravel = Math.max(CONFIG.endless.minTravel, this.endlessTravel * CONFIG.endless.faster);
       this.gapTimer = Math.min(CONFIG.gapAfterCorrect, this.endlessTravel * 0.12);
     } else {
       this.pushedBack = false; // a right answer brings the runner back to the front
-      this.gapTimer = CONFIG.gapAfterCorrect;
+      this.gapTimer = trick ? CONFIG.gapAfterTrick : CONFIG.gapAfterCorrect;
     }
     this.report(true, trick, move);
   }
@@ -746,6 +795,7 @@ export class Game {
       return;
     }
     this.pushedBack = true;
+    this.waitForFeedback = true;
     row.state = 'pushing';
     this.gapTimer = CONFIG.gapAfterWrong;
     this.report(false);
@@ -776,9 +826,9 @@ export class Game {
   }
 
   update(dt) {
-    const playing = this.mode === 'running' || this.mode === 'finishing';
+    const playing = this.mode === 'running' || this.mode === 'finishing' || (this.mode === 'tutorial' && this.playMode === 'pick');
     const travel = this.row.state === 'none' ? this.travelTime() : (this.row.travelTime ?? this.travelTime());
-    const targetSpeed = this.dancers.length || this.mode === 'tutorial' ? 0
+    const targetSpeed = this.dancers.length || (this.mode === 'tutorial' && this.playMode !== 'pick') ? 0
       : playing ? CONFIG.spawnDistance / travel : IDLE_SPEED;
     this.speed += (targetSpeed - this.speed) * Math.min(1, dt * 2.5);
 
@@ -791,6 +841,7 @@ export class Game {
     const dx = this.runnerX - before;
 
     if (this.mode === 'running') this.updateRow(dt);
+    if (this.mode === 'tutorial') this.updateTutorial(dt);
     if (this.mode === 'finishing') this.updateFinish(dt);
 
     if (this.row.state !== 'pushing') {
@@ -851,25 +902,33 @@ export class Game {
     if (row.state === 'none') {
       if (this.gapTimer > 0) return;
       // Let the voice finish what it is saying before the next doors come, within reason.
-      if (!this.endless && this.gapTimer > -CONFIG.maxWaitForVoice && this.events.isSpeaking?.()) return;
+      if (!this.endless && this.waitForFeedback && this.gapTimer > -CONFIG.maxWaitForVoice && this.events.isSpeaking?.()) return;
       if (!this.endless && this.doorsDone >= this.round.doors) this.startFinish();
       else this.nextQuestion();
       return;
     }
 
     row.age += dt;
-    if (!this.endless && row.state === 'approach' && !row.committed) {
+    if (this.waitsForChoice && row.state === 'approach' && !row.committed) {
       // The path and character keep running, but no answer is submitted by elapsed time.
       this.placeRow(dt);
       return;
     }
 
-    row.z += this.speed * dt;
+    if (row.replayHold) {
+      row.replayWait += dt;
+      if (row.replayWait < 0.15 || (this.events.isSpeaking?.() && row.replayWait < row.replayWaitLimit)) return;
+      row.replayHold = false;
+      row.replaySpeed = Math.max(0, this.runnerZ - this.character.front - row.z) / this.thinkingTime(row.question);
+    }
+    const rowSpeed = !this.endless && row.locked ? Math.max(this.speed, CONFIG.spawnDistance / CONFIG.paces.normal.travel)
+      : !this.endless && !this.waitsForChoice ? row.replaySpeed ?? row.distance / row.travelTime : this.speed;
+    row.z += rowSpeed * dt;
     const front = this.character.front;
     const contactZ = this.runnerZ - front; // where the doors touch the runner
 
     if (row.state === 'approach') {
-      if (!row.locked && row.z >= contactZ - this.speed * LOCK_TIME) this.lockIn();
+      if (!row.locked && row.z >= contactZ - rowSpeed * LOCK_TIME) this.lockIn();
       if (row.locked && row.z >= contactZ) {
         if (row.correct) row.state = 'passing';
         else this.answeredWrong();
@@ -886,7 +945,7 @@ export class Game {
       if (row.z > this.runnerZ + 0.4) this.inputLocked = false;
       // After a wrong answer the doors fade slowly, so the right one can be seen.
       const fadeFrom = row.correct ? this.runnerZ + 0.9 : this.runnerZ - front;
-      const fadeTime = row.correct ? 0.25 : 0.55;
+      const fadeTime = row.correct ? 0.18 : 0.55;
       if (row.z > fadeFrom) {
         this.setRowFade(Math.max(0, row.fade - dt / fadeTime));
         if (row.fade <= 0) {
@@ -948,7 +1007,7 @@ export class Game {
   // How much of the top of the screen the question area covers (0 to 1).
   // The view is framed so that the door signs never go under it.
   setTopClear(fraction) {
-    const value = clamp(fraction || 0, 0, 0.46);
+    const value = clamp(fraction || 0, 0, 0.62);
     if (Math.abs(value - this.topClear) < 0.005) return;
     this.topClear = value;
     this.resize();
@@ -985,7 +1044,8 @@ export class Game {
 
       // How far below level the camera has to look to see each of the two things.
       const toRunner = CAMERA_HEIGHT_ANGLE;
-      const toSigns = Math.atan2(camY - SIGN_TOP_Y, camZ - (FRONT_Z - CONFIG.spawnDistance));
+      const farthest = this.mode === 'tutorial' || this.waitsForChoice ? CONFIG.choiceDistance : this.endless ? CONFIG.spawnDistance : CONFIG.runSpawnDistance;
+      const toSigns = Math.atan2(camY - SIGN_TOP_Y, camZ - (FRONT_Z - farthest));
       const screenY = (angle, tilt) => 0.5 + Math.tan(angle - tilt) / (2 * tanUp);
 
       // First choice: the runner at its usual spot.
@@ -1026,6 +1086,7 @@ export class Game {
       mode: this.mode,
       game: this.gameId,
       endless: this.endless,
+      playMode: this.playMode,
       travel: this.travelTime(),
       lane: this.lane,
       score: this.score,
@@ -1035,7 +1096,7 @@ export class Game {
       speed: this.speed,
       rowState: this.row.state,
       rowZ: this.row.z,
-      awaitingChoice: !this.endless && this.row.state === 'approach' && !this.row.committed,
+      awaitingChoice: this.waitsForChoice && this.row.state === 'approach' && !this.row.committed,
       question: this.row.question,
     };
   }
