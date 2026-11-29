@@ -19,6 +19,7 @@ const RULES = 4;
 const DEFAULTS = {
   rules: RULES,
   totalPoints: 0, // points across all games, used for unlocks
+  partyStars: {}, // the child's collection, shared by activities within each age group
   best: 0, // best single run
   highScores: [], // [{ name, score, date }]
   lastName: '', // remembered so it does not have to be typed again
@@ -44,6 +45,7 @@ const DEFAULTS = {
 // short.) On the website nothing changes: the save stays in the browser.
 const inApp = () => typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.() === true;
 let phoneStore = null;
+let phoneWrites = Promise.resolve();
 async function nativeStore() {
   // Return the module, not the plugin proxy. An async function would treat the
   // proxy's generated `then` method as a promise and stall native startup.
@@ -53,7 +55,10 @@ async function nativeStore() {
 
 async function readRaw() {
   try {
-    if (inApp()) return (await (await nativeStore()).Preferences.get({ key: KEY })).value;
+    if (inApp()) {
+      await phoneWrites;
+      return (await (await nativeStore()).Preferences.get({ key: KEY })).value;
+    }
     return window.localStorage.getItem(KEY);
   } catch {
     return null;
@@ -63,7 +68,12 @@ async function readRaw() {
 async function writeRaw(text) {
   try {
     if (inApp()) {
-      await (await nativeStore()).Preferences.set({ key: KEY, value: text });
+      // Fast bubble taps still reach native storage in order. A failed write
+      // must not prevent the next save from being attempted.
+      phoneWrites = phoneWrites.then(async () => {
+        try { await (await nativeStore()).Preferences.set({ key: KEY, value: text }); } catch {}
+      });
+      await phoneWrites;
       return;
     }
     window.localStorage.setItem(KEY, text);
@@ -138,6 +148,7 @@ export const store = {
       state = {
         rules: RULES,
         totalPoints: wholeNumber(saved.totalPoints),
+        partyStars: Object.fromEntries(AGE_GROUPS.map(age => [age, wholeNumber(saved.partyStars?.[age])])),
         best: sameRules ? wholeNumber(saved.best) : 0,
         highScores: sameRules ? cleanScores(saved.highScores) : [],
         lastName: typeof saved.lastName === 'string' ? saved.lastName.slice(0, CONFIG.nameMaxLength) : '',
@@ -186,6 +197,15 @@ export const store = {
   },
 
   playMode() { return playModeOrDefault(state.playMode); },
+
+  partyStars(age = this.age()) { return wholeNumber(state.partyStars?.[ageGroupOrDefault(age)]); },
+
+  collectPartyStar(age = this.age()) {
+    age = ageGroupOrDefault(age);
+    const total = Math.min(Number.MAX_SAFE_INTEGER, this.partyStars(age) + 1);
+    this.update({ partyStars: { ...state.partyStars, [age]: total } });
+    return total;
+  },
 
   learning(gameId = this.game()) { return restoreLearning(this.age(), gameId, state.learning?.[this.age()]?.[gameId]); },
 
@@ -242,7 +262,9 @@ export const store = {
     for (const age of ages) if (AGES.includes(age)) cleared[age] = empty[age];
     const learning = { ...state.learning };
     for (const age of ages) if (AGES.includes(age)) delete learning[age];
-    this.update({ cleared, learning });
+    const partyStars = { ...state.partyStars };
+    for (const age of ages) if (AGES.includes(age)) delete partyStars[age];
+    this.update({ cleared, learning, partyStars });
   },
 
   // Empties the high score table. The best endless run goes with it: it is the top of that table.
@@ -256,6 +278,7 @@ export const store = {
   eraseEverything() {
     this.update({
       totalPoints: 0,
+      partyStars: {},
       best: 0,
       highScores: [],
       lastName: '',

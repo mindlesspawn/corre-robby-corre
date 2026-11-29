@@ -55,7 +55,7 @@ export const CONFIG = {
     6: { doors: 6, clearAt: 4 },
   },
   trickEvery: 3, // every third right answer; the final door leads into the party instead
-  celebrateTime: 10.5, // a signature entrance, interactive party and shared finale
+  celebrateTime: 15, // signature entrance, a bubble-popping bonus and shared finale
   endlessCelebrateTime: 2.4,
 
   // --- Endless mode ----------------------------------------------------------

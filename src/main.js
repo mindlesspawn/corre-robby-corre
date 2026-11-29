@@ -7,6 +7,7 @@ import { AGE_GROUPS, COLORS, CONFIG, roundRules } from './config.js';
 import { CHARACTERS } from './characters.js';
 import { Game } from './game.js';
 import { GamePointerInput } from './pointer-input.js';
+import { PARTY_POP_START, PARTY_POP_END } from './party-rewards.js';
 import { renderThumbnails } from './looks.js';
 import { preloadModels } from './model-looks.js';
 import { SCENERY } from './scenery.js';
@@ -93,6 +94,7 @@ let runResults = []; // right and wrong so far in this run
 let runEndless = false; // true while playing (or having just played) an endless run
 let currentQuestion = null;
 let tutorialStartsRun = false;
+const partyReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const tips = makeTipSession(renderTips);
 let supportDestination = 'support';
 
@@ -103,6 +105,8 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 function show(name) {
   const inParty = name === 'play' && game?.mode === 'finishing' && !game.endless;
   $('party-controls').hidden = !inParty;
+  $('party-bank').hidden = !inParty;
+  el.scorePill.hidden = inParty;
   el.hud.classList.toggle('partying', inParty);
   if (name === 'start' || name === 'over' || (name === 'play' && game?.mode === 'running')) $('dance-title').hidden = true;
   if (screen === 'support' && name !== 'support') tips.close();
@@ -249,10 +253,60 @@ function renderLevels() {
   const cleared = store.cleared();
   const current = currentLevel();
   const gameId = store.game();
-  el.levels.hidden = cleared === 0;
-  el.levels.replaceChildren(tag('span', 'sticker-label', t.myStickers),
+  const stars = store.partyStars();
+  el.levels.hidden = cleared === 0 && stars === 0;
+  el.levels.replaceChildren(stars ? partyWallet(stars) : tag('span', 'sticker-label', t.myStickers),
     ...Array.from({ length: cleared }, (_, i) => tag('span', 'collected-sticker', stickerFor(gameId, i))));
   if (game?.mode === 'idle') game.setScene(store.game(), current);
+}
+
+function partyWallet(total) {
+  const wallet = tag('span', 'party-wallet');
+  wallet.append(emojiPicture('⭐'), tag('strong', '', String(total)), tag('span', '', t.myStars));
+  return wallet;
+}
+
+function startPartyBubbles() {
+  const party = game.partyBubbles;
+  $('party-star-count').textContent = String(store.partyStars(game.age));
+  $('party-pop-hint').textContent = t.partyPop;
+  $('party-bubbles').replaceChildren(...Array.from({ length: 6 }, () => {
+    const button = tag('button', 'party-bubble');
+    button.type = 'button';
+    button.disabled = true;
+    button.setAttribute('aria-label', t.partyPopBubble);
+    button.append(emojiPicture('⭐'));
+    button.addEventListener('click', event => {
+      event.stopPropagation();
+      if (screen !== 'play' || !game.collectPartyBubble(Number(button.dataset.bubbleId), party)) return;
+      button.disabled = true;
+      replay(button, 'popped');
+    });
+    return button;
+  }));
+  renderPartyBubbles(0);
+}
+
+function renderPartyBubbles(time) {
+  const party = game.partyBubbles;
+  if (!party) return;
+  $('party-pop-hint').style.visibility = time < PARTY_POP_START ? 'hidden' : '';
+  $('party-pop-hint').textContent = time < PARTY_POP_END ? t.partyPop : t.partyCollected(party.collected);
+  [...$('party-bubbles').children].forEach((button, slot) => {
+    const bubble = party.slots[slot];
+    const ready = bubble && time >= bubble.availableAt && time < bubble.expiresAt && time < PARTY_POP_END;
+    if (ready && button.dataset.bubbleId !== String(bubble.id)) {
+      button.dataset.bubbleId = String(bubble.id);
+      button.classList.remove('popped');
+    }
+    if (ready) {
+      const travel = (time - bubble.availableAt) / (bubble.expiresAt - bubble.availableAt);
+      button.style.left = `${partyReducedMotion.matches ? [17, 50, 83][slot % 3]
+        : [17, 50, 83, 30, 70, 50][slot] + Math.sin(travel * Math.PI * 2 + slot) * 5}%`;
+      button.style.top = `${partyReducedMotion.matches ? (slot < 3 ? 60 : 10) : (slot < 3 ? 78 : 49) * (1 - travel)}%`;
+    }
+    button.disabled = !ready;
+  });
 }
 
 function renderStart() {
@@ -718,6 +772,9 @@ const gameEvents = {
     $('dance-title').classList.remove('finale');
     $('dance-title').hidden = false;
     $('party-controls').hidden = false;
+    $('party-bank').hidden = false;
+    el.scorePill.hidden = true;
+    startPartyBubbles();
     $('btn-party-jump').disabled = true;
     $('btn-party-next').hidden = true;
     el.hud.classList.add('partying');
@@ -727,10 +784,16 @@ const gameEvents = {
   },
 
   onPartyFrame(time) {
+    renderPartyBubbles(time);
     $('btn-party-jump').disabled = time < 2.8;
     $('btn-party-next').hidden = time < 5;
   },
   onPartyJump() { sfx.trick(); },
+  onPartyStar({ age }) {
+    $('party-star-count').textContent = String(store.collectPartyStar(age));
+    replay($('party-bank'), 'pop');
+    sfx.bubble();
+  },
   onCharacterTap() { sfx.bop(); },
   onPartyFinale() {
     $('dance-title').textContent = t.partyFinale;
@@ -780,6 +843,8 @@ function finishRun({ score, total, endless }) {
   write(el.overSticker, earnedSticker ? stickerFor(runGame, cleared) : '');
 
   el.overTitle.textContent = friendlyTitle(score, total, endless);
+  $('over-party-stars').hidden = endless || store.partyStars(game.age) === 0;
+  $('over-party-stars').replaceChildren(partyWallet(store.partyStars(game.age)));
   el.overScore.textContent = String(score);
   el.overScore.parentElement.hidden = !endless && score === 0;
   el.overStars.hidden = endless || score === 0;

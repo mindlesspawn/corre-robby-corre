@@ -12,6 +12,7 @@ import { emojiImage } from './emoji.js';
 import { objectLayout } from './quantity-layout.js';
 import { learningQuestion, learnFromAnswer, restoreLearning } from './learning.js';
 import { celebrationStage, PARTY_SPOTS as DANCE_SPOTS, partyJump, partyHeight, partyFraming } from './celebration.js';
+import { PartyBubbles, PARTY_POP_END } from './party-rewards.js';
 
 const LANE_X = [-CONFIG.laneWidth, 0, CONFIG.laneWidth];
 const BELT_HALF = CONFIG.laneWidth * 1.5;
@@ -484,6 +485,7 @@ export class Game {
     this.partyJumpTime = 1;
     this.partyFinale = false;
     this.partyFrame = null;
+    this.partyBubbles = null;
     if (this.cameraRunFov) this.camera.fov = this.cameraRunFov;
     this.camera.clearViewOffset();
     if (this.cameraRunRotation) this.camera.quaternion.copy(this.cameraRunRotation);
@@ -491,6 +493,7 @@ export class Game {
 
   startDance() {
     this.clearDance();
+    this.partyBubbles = new PartyBubbles();
     this.lane = 1;
     this.inputLocked = true;
     this.row.group.visible = false;
@@ -523,8 +526,18 @@ export class Game {
 
   finishParty() {
     if (this.mode !== 'finishing' || this.endless || this.finishTimer < 5) return false;
-    this.finishTimer = CONFIG.celebrateTime;
+    this.finishTimer = Math.max(this.finishTimer, CONFIG.celebrateTime);
     this.updateFinish(0);
+    return true;
+  }
+
+  collectPartyBubble(id, party = this.partyBubbles) {
+    if (this.mode !== 'finishing' || this.endless || !party || party !== this.partyBubbles) return false;
+    const slot = party.collect(id, this.finishTimer);
+    if (slot < 0) return false;
+    this.popSparks((slot % 3 - 1) * 1.7, 1.5, 0.8, 0.65);
+    if (this.partyJumpTime >= 0.95) this.partyJumpTime = 0;
+    this.events.onPartyStar?.({ age: this.age, collected: party.collected, slot });
     return true;
   }
 
@@ -1017,8 +1030,9 @@ export class Game {
 
   updateFinish(dt) {
     this.finishTimer += dt;
+    this.partyBubbles?.update(this.finishTimer);
     if (!this.endless && this.dancers?.length) {
-      if (this.finishTimer >= 8 && !this.partyFinale) {
+      if (this.finishTimer >= PARTY_POP_END && !this.partyFinale) {
         this.partyFinale = true;
         this.partyJumpTime = 0;
         this.popSparks(0, 3.3, -1, 1.8);

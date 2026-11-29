@@ -10,6 +10,7 @@ import * as learning from '../src/learning.js';
 
 test('native startup loads preferences without awaiting the plugin proxy and saves changes', async () => {
   const calls = [];
+  let slowWrites = false, failNext = false, activeWrites = 0, mostActive = 0;
   let stored = JSON.stringify({ rules: 4, language: 'es', age: 3, totalPoints: 25, tutorialAges: { 3: true } });
   const context = vm.createContext({ window: { Capacitor: { isNativePlatform: () => true } } });
   // Capacitor exposes a callable for every property, including `then`. Returning
@@ -20,7 +21,13 @@ test('native startup loads preferences without awaiting the plugin proxy and sav
       return async (args) => {
         calls.push({ method, args });
         if (method === 'get') return { value: stored };
-        if (method === 'set') { stored = args.value; return {}; }
+        if (method === 'set') {
+          activeWrites++; mostActive = Math.max(mostActive, activeWrites);
+          if (slowWrites) await new Promise(resolve => setTimeout(resolve, 5));
+          activeWrites--;
+          if (failNext) { failNext = false; throw new Error('Temporary write failure'); }
+          stored = args.value; return {};
+        }
         throw new Error(`Unexpected Preferences method: ${method}`);
       };
     },
@@ -54,4 +61,14 @@ test('native startup loads preferences without awaiting the plugin proxy and sav
   assert.equal(JSON.parse(stored).language, 'en');
   assert.equal(JSON.parse(stored).musicVolume, 0.15);
   assert.deepEqual(calls.map(({ method }) => method), ['get', 'set']);
+  slowWrites = true;
+  for (let i = 0; i < 12; i++) store.collectPartyStar();
+  await store.init();
+  assert.equal(mostActive, 1, 'rapid reward saves cannot complete out of order');
+  assert.equal(store.partyStars(), 12);
+  assert.equal(JSON.parse(stored).partyStars[3], 12);
+  failNext = true;
+  store.collectPartyStar(); store.collectPartyStar();
+  await store.init();
+  assert.equal(store.partyStars(), 14, 'a failed save does not block the next collected star');
 });

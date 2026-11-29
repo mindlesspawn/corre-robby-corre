@@ -246,6 +246,10 @@ function tone({ freq, slideTo, start = 0, length = 0.15, type = 'sine', volume =
 }
 
 export const sfx = {
+  bubble() {
+    tone({ freq: 760, slideTo: 1350, length: 0.09, type: 'sine', volume: 0.14 });
+    tone({ freq: 1568, start: 0.07, length: 0.13, type: 'sine', volume: 0.09 });
+  },
   bop() {
     // A tiny rounded cartoon impact, quieter than the success chime.
     tone({ freq: 190, slideTo: 105, length: 0.075, type: 'triangle', volume: 0.12 });
