@@ -1737,6 +1737,43 @@ h2 {
 .sticker-shelf[hidden] { display: none; }
 .sticker-label { font-size: 14px; margin-right: 4px; }
 .collected-sticker { font-size: 24px; line-height: 1; }
+
+/* Character worlds use picture choices and persistent objects, without a shop or balance. */
+#levels.sticker-shelf { padding: 0; background: transparent; }
+.world-entry { width: 100%; min-height: 44px; padding: 2px 12px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 2px solid #b7ddd3; border-radius: 16px; background: #e8f7ee; font-size: 18px; font-weight: 700; }
+.world-entry > img { height: 38px; width: 38px; object-fit: contain; }
+.world-entry.has-gift { border-color: #f1c35d; background: #fff1bc; }
+.build-btn { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(20px, 5.5vw, 27px); color: var(--ink); text-shadow: none; background: linear-gradient(#ffe9a1, #ffd273); box-shadow: 0 5px 0 #e2ae4e; padding: 5px 12px; min-height: 62px; }
+.build-btn[hidden] { display: none; }
+.build-btn img { width: 54px; height: 54px; object-fit: contain; }
+#screen-world { background: radial-gradient(ellipse at 50% 34%, #fff9e7, var(--world-sky, #dff2e2) 75%); padding: calc(var(--safe-top) + 10px) calc(var(--safe-right) + 12px) calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 12px); }
+.world-layout { width: min(100%, 800px); height: 100%; min-height: 470px; margin: auto; display: flex; flex-direction: column; gap: 8px; }
+.world-header { display: flex; align-items: center; gap: 12px; }
+.world-header h2 { flex: 1; font-size: clamp(22px, 5.8vw, 32px); line-height: 1.05; text-align: center; }
+.world-header .small-btn { flex: 0 0 auto; min-height: 44px; padding: 8px 14px; }
+.world-stage { flex: 1 1 auto; min-height: 160px; position: relative; }
+.world-stage canvas { display: block; width: 100%; height: 100%; position: absolute; inset: 0; touch-action: none; }
+.world-fallback { position: absolute; inset: 0; margin: auto; width: min(60%, 260px); height: 90%; object-fit: contain; }
+.world-status { text-align: center; font-size: clamp(16px, 4.3vw, 21px); font-weight: 600; line-height: 1.15; }
+.world-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(100%, 440px); align-self: center; }
+.world-choice { min-height: 100px; border: 3px solid #d3c4e7; border-radius: 22px; background: #fffdf6; padding: 3px 8px 7px; display: flex; flex-direction: column; align-items: center; font-size: 17px; font-weight: 700; }
+.world-choice img { width: 80px; height: 70px; object-fit: contain; }
+.world-choice[aria-pressed="true"] { background: #fff0b7; border-color: #e5b94e; }
+.world-choice:active { transform: scale(.97); }
+.world-built { display: flex; align-self: center; gap: 4px; }
+.world-piece-tab { width: 44px; height: 44px; padding: 1px; border-radius: 14px; border: 2px solid #fff; background: #ffffffaa; }
+.world-piece-tab img { width: 100%; height: 100%; object-fit: contain; }
+.world-piece-tab[aria-pressed="true"] { border-color: #dba930; background: #fff0b7; }
+.world-actions { display: flex; gap: 10px; width: min(100%, 440px); align-self: center; }
+.world-actions > button { flex: 1; min-height: 48px; font-size: 20px; padding: 9px 12px; }
+.world-choices[hidden], .world-built[hidden], .world-actions > [hidden] { display: none; }
+@media (max-height: 650px) {
+  .world-layout { gap: 5px; }
+  .world-stage { min-height: 140px; }
+  .world-choice { min-height: 86px; font-size: 15px; border-radius: 16px; }
+  .world-choice img { width: 66px; height: 54px; }
+  .world-status { font-size: 15px; }
+}
 .party-controls {
   position: fixed; bottom: 0; left: 0; right: 0;
   display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 82px; pointer-events: none;

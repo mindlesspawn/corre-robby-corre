@@ -84,8 +84,8 @@
         <div id="games" class="games"></div>
         <!-- How hard: the child's age. Each age has its own steps in every game. -->
         <div id="ages" class="ages" role="group" data-t-label="labelAge"></div>
-        <!-- A passive collection, never a difficulty selector. -->
-        <div id="levels" class="sticker-shelf" data-t-label="myStickers" hidden></div>
+        <!-- The selected character's saved world, separate from difficulty. -->
+        <div id="levels" class="sticker-shelf" data-t-label="myWorld" hidden></div>
         <div id="play-modes" class="play-modes" role="group" data-t-label="labelPlayMode"></div>
         <div class="play-row">
           <button id="btn-play" class="big-btn" type="button" data-t="play"></button>
@@ -242,11 +242,26 @@
         </form>
         <!-- A play triangle to keep going, and Home to choose another activity. -->
         <div id="over-buttons">
+          <button id="btn-over-build" class="big-btn build-btn" type="button" hidden><img alt="" width="56" height="56" /><span id="over-build-label"></span></button>
           <button id="btn-again" class="big-btn go-btn" type="button" data-t-label="playAgain"></button>
           <div class="button-row">
             <button id="btn-over-scores" class="small-btn" type="button" data-t="scoresButton"></button>
             <button id="btn-home" class="small-btn home-btn" type="button" data-t-label="home"><img src="./art/ui/home.svg" alt="" width="40" height="40" /><span data-t="home"></span></button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-world" class="screen" hidden>
+      <div class="world-layout">
+        <div class="world-header"><button id="btn-world-back" class="small-btn" type="button" data-t="worldBack"></button><h2 id="world-title"></h2></div>
+        <div id="world-stage" class="world-stage"></div>
+        <div id="world-built" class="world-built" role="group" data-t-label="worldCreations" hidden></div>
+        <p id="world-status" class="world-status" role="status"></p>
+        <div id="world-choices" class="world-choices" role="group" data-t-label="worldChoose"></div>
+        <div class="world-actions">
+          <button id="btn-world-gift" class="small-btn" type="button" data-t="openGift" hidden></button>
+          <button id="btn-world-play" class="big-btn" type="button" data-t="play"></button>
         </div>
       </div>
     </section>

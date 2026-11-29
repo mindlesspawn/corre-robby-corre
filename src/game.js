@@ -910,6 +910,7 @@ export class Game {
     requestAnimationFrame(this.frame);
     const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
     this.last = now;
+    if (this.suspendRendering) return; // the character-world view owns the screen
     if (this.mode !== 'paused') this.update(dt);
     this.renderer.render(this.scene, this.camera);
   }

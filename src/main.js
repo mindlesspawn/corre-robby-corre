@@ -8,6 +8,8 @@ import { CHARACTERS } from './characters.js';
 import { Game } from './game.js';
 import { GamePointerInput } from './pointer-input.js';
 import { PARTY_POP_START, PARTY_POP_END } from './party-rewards.js';
+import { HOME_ITEMS, HOME_THEMES, nextHomeGift } from './home-progress.js';
+import { HomeView } from './home-view.js';
 import { renderThumbnails } from './looks.js';
 import { preloadModels } from './model-looks.js';
 import { SCENERY } from './scenery.js';
@@ -82,7 +84,7 @@ const el = {
   scoreEmpty: $('score-empty'),
 };
 
-const SCREENS = ['language', 'start', 'settings', 'support', 'over', 'scores', 'pause', 'tutorial'];
+const SCREENS = ['language', 'start', 'settings', 'support', 'over', 'scores', 'pause', 'tutorial', 'world'];
 
 let game = null;
 let thumbs = {};
@@ -93,6 +95,12 @@ let runLevel = 0; // the level the current run is playing (0 is the first)
 let runResults = []; // right and wrong so far in this run
 let runEndless = false; // true while playing (or having just played) an endless run
 let runContinuous = false;
+let runCharacter = 'apple';
+let homeView = null;
+let worldCharacter = 'apple';
+let worldAge = CONFIG.age;
+let worldSlot = 0;
+let worldReturn = 'start';
 let currentQuestion = null;
 let tutorialStartsRun = false;
 const partyReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -104,6 +112,10 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 // --- Screens -----------------------------------------------------------------
 
 function show(name) {
+  if (screen === 'world' && name !== 'world') {
+    homeView?.close(); homeView = null; $('world-stage').replaceChildren();
+  }
+  if (game) game.suspendRendering = name === 'world';
   const inParty = name === 'play' && game?.mode === 'finishing' && !game.endless;
   $('party-controls').hidden = !inParty;
   el.scorePill.hidden = inParty;
@@ -248,15 +260,88 @@ function currentLevel() {
   return Math.floor(store.learning().answered / 6) % LEVELS;
 }
 
-// A passive collection replaces the numbered level selector.
+// The selected character's place is a single child-friendly destination.
 function renderLevels() {
-  const cleared = store.cleared();
   const current = currentLevel();
-  const gameId = store.game();
-  el.levels.hidden = cleared === 0;
-  el.levels.replaceChildren(tag('span', 'sticker-label', t.myStickers),
-    ...Array.from({ length: cleared }, (_, i) => tag('span', 'collected-sticker', stickerFor(gameId, i))));
+  const def = currentCharacter(), ready = nextHomeGift(store.characterHome(def.id)) >= 0;
+  const button = tag('button', `world-entry${ready ? ' has-gift' : ''}`);
+  button.type = 'button'; button.id = 'btn-world';
+  const picture = tag('img'); picture.src = thumbs[def.id] || './art/ui/home.svg'; picture.alt = '';
+  button.append(picture, tag('span', '', ready ? t.openGift : t.myWorld));
+  button.setAttribute('aria-label', `${ready ? t.openGift : t.myWorld}: ${nameOf(def)}`);
+  button.addEventListener('click', () => openWorld(def.id));
+  el.levels.hidden = false; el.levels.setAttribute('aria-label', t.myWorld);
+  el.levels.replaceChildren(button);
   if (game?.mode === 'idle') game.setScene(store.game(), current);
+}
+
+function openWorld(character = currentCharacter().id, age = store.age()) {
+  worldCharacter = character; worldAge = age; worldReturn = screen === 'over' ? 'over' : 'start';
+  const def = CHARACTERS.find(c => c.id === character);
+  if (!def) return;
+  stopSpeaking(); stopCharacterPreview();
+  const home = store.characterHome(character, age), next = nextHomeGift(home);
+  worldSlot = next >= 0 ? next : Math.max(0, home.pieces.findIndex(piece => piece !== null));
+  $('world-title').textContent = HOME_THEMES[character][getLanguage()];
+  $('screen-world').style.setProperty('--world-sky', HOME_THEMES[character].sky);
+  show('world');
+  try {
+    homeView = new HomeView($('world-stage'), def, slot => {
+      sfx.bop();
+      if (slot !== 'character') { worldSlot = slot; renderWorldChoices(); }
+    });
+    homeView.renderer.domElement.setAttribute('aria-label', HOME_THEMES[character][getLanguage()]);
+    homeView.setHome(home);
+  } catch {
+    homeView?.close(); homeView = null;
+    const portrait = tag('img', 'world-fallback'); portrait.src = thumbs[character] || './art/ui/home.svg'; portrait.alt = nameOf(def);
+    $('world-stage').replaceChildren(portrait);
+  }
+  renderWorldChoices();
+}
+
+function closeWorld() {
+  stopSpeaking();
+  if (worldReturn === 'start') renderStart();
+  else if (nextHomeGift(store.characterHome(worldCharacter, worldAge)) < 0) $('over-build-label').textContent = t.myWorld;
+  show(worldReturn);
+}
+
+function renderWorldChoices() {
+  const home = store.characterHome(worldCharacter, worldAge);
+  const ready = nextHomeGift(home);
+  $('world-status').textContent = home.earned === 0 ? t.worldStart : home.pieces[worldSlot] === null ? t.worldChoose : t.worldTouch;
+  $('world-choices').hidden = home.earned === 0;
+  $('world-choices').replaceChildren(...(home.earned === 0 ? [] : HOME_THEMES[worldCharacter].projects[worldSlot].map((id, choice) => {
+    const item = HOME_ITEMS[id], button = tag('button', 'world-choice'); button.type = 'button';
+    button.setAttribute('aria-pressed', String(home.pieces[worldSlot] === choice));
+    button.setAttribute('aria-label', item[getLanguage()]);
+    if (homeView) {
+      const image = tag('img'); image.src = homeView.thumbnail(id); image.alt = ''; button.append(image);
+    } else button.append(emojiPicture(item.icon));
+    button.append(tag('span', '', item[getLanguage()]));
+    button.addEventListener('click', () => {
+      if (!store.placeHomePiece(worldCharacter, worldSlot, choice, worldAge)) return;
+      homeView?.setHome(store.characterHome(worldCharacter, worldAge), worldSlot);
+      homeView?.react(worldSlot); sfx.unlock(); speak(pick(t.say.praise));
+      renderWorldChoices();
+    });
+    return button;
+  })));
+  $('world-built').replaceChildren(...home.pieces.flatMap((choice, slot) => {
+    if (choice === null) return [];
+    const id = HOME_THEMES[worldCharacter].projects[slot][choice];
+    const button = tag('button', 'world-piece-tab'); button.type = 'button';
+    button.setAttribute('aria-label', HOME_ITEMS[id][getLanguage()]);
+    button.setAttribute('aria-pressed', String(worldSlot === slot));
+    if (homeView) { const img = tag('img'); img.src = homeView.thumbnail(id); img.alt = ''; button.append(img); }
+    else button.append(emojiPicture(HOME_ITEMS[id].icon));
+    button.addEventListener('click', () => { worldSlot = slot; homeView?.react(slot); sfx.bop(); renderWorldChoices(); });
+    return [button];
+  }));
+  $('world-built').hidden = !home.pieces.some(piece => piece !== null);
+  $('btn-world-gift').hidden = ready < 0 || ready === worldSlot;
+  $('btn-world-play').textContent = home.earned === 0 ? t.playToBuild : t.play;
 }
 
 function startPartyBubbles() {
@@ -629,6 +714,7 @@ function startRun(endless = false, skipTutorial = false) {
   if (runContinuous) el.progress.setAttribute('role', 'img');
   else { el.progress.removeAttribute('role'); el.progress.removeAttribute('aria-label'); }
   runGame = store.game();
+  runCharacter = currentCharacter().id;
   runLevel = currentLevel();
   runResults = [];
   el.progress.replaceChildren(...Array.from({ length: runContinuous ? CONFIG.gentleRun.mistakesAllowed : roundRules(store.age()).doors },
@@ -828,6 +914,12 @@ function finishRun({ score, total, endless, continuous = false }) {
   const passed = !endless;
   const earnedSticker = passed && cleared < LEVELS;
   if (earnedSticker) store.setCleared(runGame, cleared + 1);
+  if (passed) store.earnHomeGift(runCharacter, game.age);
+  const homeGift = !endless && nextHomeGift(store.characterHome(runCharacter, game.age)) >= 0;
+  $('btn-over-build').hidden = !homeGift;
+  const giftPortrait = $('btn-over-build').querySelector('img');
+  giftPortrait.src = thumbs[runCharacter] || './art/ui/home.svg';
+  $('over-build-label').textContent = t.buildFor(nameOf(CHARACTERS.find(c => c.id === runCharacter)));
   el.wow.hidden = true;
   el.overLevel.hidden = !earnedSticker;
   $('btn-over-scores').hidden = !endless; // the high score table is for endless runs
@@ -842,6 +934,7 @@ function finishRun({ score, total, endless, continuous = false }) {
   // A cleared level earns its sticker.
   el.overSticker.hidden = !earnedSticker;
   write(el.overSticker, earnedSticker ? stickerFor(runGame, cleared) : '');
+  if (homeGift) { el.overSticker.hidden = true; el.overLevel.hidden = true; }
 
   el.overTitle.textContent = friendlyTitle(score, total, endless);
   el.overScore.textContent = String(score);
@@ -1202,6 +1295,7 @@ function slideVolume(slider) {
 function wireButtons() {
   window.addEventListener('android-back', (event) => {
     if (el.soundDialog.open) el.soundDialog.close();
+    else if (screen === 'world') closeWorld();
     else if (screen === 'play' || screen === 'tutorial') pauseRun();
     else if (screen === 'support') show('settings');
     else if (['settings', 'scores', 'over', 'pause'].includes(screen)) goHome();
@@ -1219,6 +1313,13 @@ function wireButtons() {
   $('btn-again').addEventListener('click', () => startRun(runEndless));
   $('btn-party-jump').addEventListener('click', () => game.celebrateTap());
   $('btn-party-next').addEventListener('click', () => game.finishParty());
+  $('btn-over-build').addEventListener('click', () => openWorld(runCharacter, game.age));
+  $('btn-world-back').addEventListener('click', closeWorld);
+  $('btn-world-play').addEventListener('click', () => startRun(false));
+  $('btn-world-gift').addEventListener('click', () => {
+    const slot = nextHomeGift(store.characterHome(worldCharacter, worldAge));
+    if (slot >= 0) { worldSlot = slot; renderWorldChoices(); }
+  });
   $('btn-scores-play').addEventListener('click', () => startRun(true));
   $('btn-scores').addEventListener('click', () => showScores());
   $('btn-settings').addEventListener('click', () => {

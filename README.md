@@ -18,7 +18,7 @@ Pick a game on the start screen.
 
 ## Age, quiet difficulty changes, and rewards
 
-Choose a character, activity, approximate age group (3–4, 4–5 or 5–6), and play style, then press Play. New players start with 4–5 selected; returning players keep their group. Children do not select numbered levels or face a pass/fail gate. The home screen shows a passive collection of earned stickers; Play again continues the same activity.
+Choose a character, activity, approximate age group (3–4, 4–5 or 5–6), and play style, then press Play. New players start with 4–5 selected; returning players keep their group. Children do not select numbered levels or face a pass/fail gate. My world on the home screen opens the selected character's saved place; Play again continues the same activity.
 
 Pick doors is the default and waits for a deliberate answer. Run & choose is the optional endless mode for children ready to steer while thinking: approaching gates continue without a six-door finish, until three mistakes in that session. Three hearts show the remaining chances. Correct answers do not reset mistakes. After the third correction, the run ends with the full party and bubbles, even with no correct answers. Each mode has its own untimed, skippable tutorial; tutorials and the advanced Challenge do not change adaptive learning history.
 
@@ -33,6 +33,8 @@ Learning is saved after each regular answer, separately by age group, activity a
 Pick doors rounds are six questions. Run & choose starts gently and increases speed by only 0.1% of the starting speed per correct answer: 2% after twenty successes, capped at 15%. Each miss removes five successes' worth of speed increase. The chosen pace, younger-age allowance and minimum thinking time still apply; each new session starts at the gentle pace again. Pause → Finish & dance ends a running session after at least one answer. Completing a Pick doors round or finishing a running session earns the next sticker in that activity's ten-sticker collection. Stickers do not control difficulty. Scenery cycles with practice, even after the collection is complete.
 
 The 15-second celebration brings all four characters onto a colorful stage, with the selected character larger and performing a signature entrance. The dinosaur still opens with its silent mouth roar. A button (or tapping the stage) makes everyone jump and spin. From 3.2 to 13.8 seconds, up to six large bubbles drift upward, float away and replenish: children can tap rapidly to pop them. Pops make a sound, sparkle and trigger a character reaction, purely for fun. There is no bubble score, saved total or collection, and old bubble totals are no longer restored. The party ends with a shared finale. Skip party is available immediately in its own bottom bar, outside the clipped bubble area. Skipping goes to results; Play again there starts a fresh run with all three chances. Every completed round or finished running session gets the same party, including sessions with no correct answers. Bubble popping never changes answer scores, learning, purchases or character unlocks.
+
+Each character now has a place to decorate: Apple's orchard, the princess's garden, the dinosaur's meadow, and the ninja's garden. Finishing a regular round or Run & choose session earns one project for the character played, regardless of the number of correct answers, up to six projects per character and age group. After the party, Build is optional alongside Play again and Home. Unopened gifts remain available from the home screen. Children choose between two pictures, watch their choice appear in the 3D world, and can tap or change built pieces later. No coins, purchase, or bubble total is involved. The worlds reuse the bundled Tripo characters and buildings, with small procedural decorations and matching picture previews. They save locally using the same browser/native save system; children in the same age group share worlds. Progress erasure includes worlds and stays behind the existing grown-up check. No parent dashboard is shown to children.
 
 The table below describes the source question banks, not rigid age limits or selectable levels:
 | Age | Numbers | Colors | Princess things, animals, fruit | Shapes | Patterns |
@@ -73,7 +75,7 @@ Challenge (Reto in Spanish) is on the settings screen (the ⚙️ button), under
 - Every right answer makes the belt faster, down to under a second per row of doors.
 - It goes on for as long as the answers are right. The first miss ends the run.
 - It has sounds but no talking. The question is shown in the banner and written underneath.
-- A Challenge does not earn a sticker or change adaptive learning.
+- A Challenge does not earn a sticker or building gift, or change adaptive learning.
 
 ## How a run works
 

@@ -8,6 +8,7 @@ import { AGES, GAME_IDS, LEVELS, gameOrDefault } from './questions.js';
 import { t } from './text.js';
 import { AUDIO_DEFAULTS, restoreVolumes } from './audio-settings.js';
 import { cleanLearning, restoreLearning } from './learning.js';
+import { HOME_IDS, HOME_SLOTS, cleanHomes, restoreHome, chooseHomePiece } from './home-progress.js';
 
 const KEY = 'number-run-save-v1';
 
@@ -38,6 +39,7 @@ const DEFAULTS = {
   tutorials: { pick: {}, run: {} }, // each mode teaches its own controls, once per age
   learning: {}, // independent practice history for each age and subject
   runningLearning: {}, // a slower path for combining learning with lane steering
+  homes: {}, // earned projects and chosen decorations, by age group and character
 };
 
 // Inside the iOS app the save goes into the phone's own settings store, which iOS keeps
@@ -164,6 +166,7 @@ export const store = {
         cleared: cleanCleared(saved.cleared),
         learning: cleanLearning(saved.learning),
         runningLearning: cleanLearning(saved.runningLearning, 'run'),
+        homes: cleanHomes(saved.homes),
         tutorialAges: Object.fromEntries(AGES.filter((age) => saved.tutorialAges?.[age] === true).map((age) => [age, true])),
         playMode: playModeOrDefault(saved.playMode),
         tutorials: Object.fromEntries(['pick', 'run'].map(mode => [mode,
@@ -197,6 +200,29 @@ export const store = {
   },
 
   playMode() { return playModeOrDefault(state.playMode); },
+
+  characterHome(character = state.character, age = this.age()) {
+    return restoreHome(state.homes?.[ageGroupOrDefault(age)]?.[character]);
+  },
+
+  earnHomeGift(character, age = this.age()) {
+    if (!HOME_IDS.includes(character)) return false;
+    age = ageGroupOrDefault(age);
+    const home = this.characterHome(character, age);
+    if (home.earned >= HOME_SLOTS) return false;
+    home.earned++;
+    this.update({ homes: { ...state.homes, [age]: { ...state.homes?.[age], [character]: home } } });
+    return true;
+  },
+
+  placeHomePiece(character, slot, choice, age = this.age()) {
+    if (!HOME_IDS.includes(character)) return false;
+    age = ageGroupOrDefault(age);
+    const home = chooseHomePiece(this.characterHome(character, age), slot, choice);
+    if (!home) return false;
+    this.update({ homes: { ...state.homes, [age]: { ...state.homes?.[age], [character]: home } } });
+    return true;
+  },
 
   learning(gameId = this.game(), mode = this.playMode()) {
     const saved = mode === 'run' ? state.runningLearning : state.learning;
@@ -259,7 +285,9 @@ export const store = {
     for (const age of ages) if (AGES.includes(age)) delete learning[age];
     const runningLearning = { ...state.runningLearning };
     for (const age of ages) if (AGES.includes(age)) delete runningLearning[age];
-    this.update({ cleared, learning, runningLearning });
+    const homes = { ...state.homes };
+    for (const age of ages) if (AGES.includes(age)) delete homes[age];
+    this.update({ cleared, learning, runningLearning, homes });
   },
 
   // Empties the high score table. The best endless run goes with it: it is the top of that table.
@@ -282,6 +310,7 @@ export const store = {
       tutorials: { pick: {}, run: {} },
       learning: {},
       runningLearning: {},
+      homes: {},
     });
   },
 };
