@@ -442,6 +442,7 @@ export class Game {
     this.clearDance();
     this.score = 0;
     this.doorsDone = 0;
+    this.mistakes = 0;
     this.results = [];
     this.speedSteps = 0;
     this.runSpeedCredit = 0;
@@ -526,10 +527,8 @@ export class Game {
   }
 
   finishParty() {
-    if (this.mode !== 'finishing' || this.endless || this.finishTimer < 5) return false;
-    this.finishTimer = Math.max(this.finishTimer, CONFIG.celebrateTime);
-    this.updateFinish(0);
-    return true;
+    if (this.endless) return false;
+    return this.endRun();
   }
 
   popPartyBubble(id, party = this.partyBubbles) {
@@ -815,6 +814,7 @@ export class Game {
       move,
       question: this.row.question,
       score: this.score,
+      mistakes: this.mistakes,
       results: [...this.results],
       total: this.answerTotal,
       playMode: this.playMode,
@@ -857,12 +857,13 @@ export class Game {
     this.report(true, trick, move);
   }
 
-  // A wrong door bumps the runner back and shows the right door. Both home-screen
-  // play styles continue. Only the advanced Challenge ends at the first miss.
+  // Run & choose gets three chances; Pick doors completes its short round.
+  // The third correction finishes before the party. Advanced Challenge keeps its own rules.
   answeredWrong() {
     const row = this.row;
     const q = row.question;
     this.doorsDone += 1;
+    this.mistakes = (this.mistakes ?? 0) + 1;
     this.results.push(false);
     if (this.continuousRun) {
       if (this.results.length > 6) this.results.shift();
@@ -889,7 +890,7 @@ export class Game {
     this.report(false);
   }
 
-  // Pick doors and a voluntarily finished Run & choose session get a full dance.
+  // Pick doors and every finished Run & choose session get a full dance.
   // The advanced Challenge has a brief finish after its first miss.
   startFinish() {
     this.mode = 'finishing';
@@ -999,7 +1000,9 @@ export class Game {
       if (this.gapTimer > 0) return;
       // Let the voice finish what it is saying before the next doors come, within reason.
       if (!this.endless && this.waitForFeedback && this.gapTimer > -CONFIG.maxWaitForVoice && this.events.isSpeaking?.()) return;
-      if (!this.endless && !this.continuousRun && this.doorsDone >= this.round.doors) this.startFinish();
+      const finished = this.continuousRun ? this.mistakes >= CONFIG.gentleRun.mistakesAllowed
+        : this.doorsDone >= this.round.doors;
+      if (!this.endless && finished) this.startFinish();
       else this.nextQuestion();
       return;
     }
@@ -1059,6 +1062,7 @@ export class Game {
   }
 
   updateFinish(dt) {
+    if (this.mode !== 'finishing') return;
     this.finishTimer += dt;
     this.partyBubbles?.update(this.finishTimer);
     if (!this.endless && this.dancers?.length) {
@@ -1081,16 +1085,23 @@ export class Game {
       );
     }
     if (this.finishTimer >= (this.endless ? CONFIG.endlessCelebrateTime : CONFIG.celebrateTime)) {
-      this.mode = 'over';
-      this.events.onRunEnd?.({
-        endless: this.endless,
-        score: this.score,
-        total: this.answerTotal,
-        continuous: this.continuousRun,
-        level: this.level,
-        results: [...this.results],
-      });
+      this.endRun();
     }
+  }
+
+  endRun() {
+    if (this.mode !== 'finishing') return false;
+    this.mode = 'over';
+    this.inputVersion = (this.inputVersion ?? 0) + 1;
+    this.events.onRunEnd?.({
+      endless: this.endless,
+      score: this.score,
+      total: this.answerTotal,
+      continuous: this.continuousRun,
+      level: this.level,
+      results: [...this.results],
+    });
+    return true;
   }
 
   placeRow(dt) {

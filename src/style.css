@@ -902,6 +902,11 @@ h2 {
   box-shadow: inset 0 0 0 3px var(--blue);
 }
 
+.progress.chances { padding: 4px 10px; }
+.chance { display: flex; }
+.chance .emoji { width: 22px; height: 22px; }
+.chance.used { filter: grayscale(1); opacity: 0.25; }
+
 /* --- Game picker and step picker on the start screen ---------------------------- */
 
 .games {
@@ -1733,13 +1738,13 @@ h2 {
 .sticker-label { font-size: 14px; margin-right: 4px; }
 .collected-sticker { font-size: 24px; line-height: 1; }
 .party-controls {
-  position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); left: 12px; right: 12px;
+  position: fixed; bottom: 0; left: 0; right: 0;
   display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 82px; pointer-events: none;
 }
 .party-controls[hidden] { display: none; }
 .party-controls button { pointer-events: auto; }
 .party-pop-hint { margin: 0; font-size: clamp(18px, 4.7vw, 24px); font-weight: 700; color: #6432ad; text-shadow: 0 2px #fff; }
-.party-bubbles { position: fixed; left: var(--safe-left); right: var(--safe-right); top: max(142px, 22vh); bottom: max(126px, calc(env(safe-area-inset-bottom) + 108px)); pointer-events: none; }
+.party-bubbles { position: fixed; left: var(--safe-left); right: var(--safe-right); top: max(142px, 22vh); bottom: max(180px, calc(env(safe-area-inset-bottom) + 168px)); overflow: hidden; pointer-events: none; }
 .party-bubble {
   width: clamp(76px, 23vw, 94px); height: clamp(76px, 23vw, 94px); border-radius: 50%; position: absolute; margin-left: clamp(-47px, -11.5vw, -38px);
   border: 3px solid #fff; padding: 12px; touch-action: manipulation;
@@ -1761,8 +1766,8 @@ h2 {
 }
 .party-jump:active { transform: translateY(4px); box-shadow: 0 2px 0 #dc9a25; }
 .party-jump:disabled { visibility: hidden; }
-.party-next { background: #fff; color: #6432ad; font-size: clamp(18px, 4.8vw, 24px); font-weight: 700; border: 3px solid #b9a3e4; border-radius: 22px; min-height: 46px; padding: 6px 14px; box-shadow: 0 3px 0 #b9a3e4; }
-.party-next[hidden] { display: block !important; visibility: hidden; }
+.party-exit { width: 100%; padding: 10px max(16px, var(--safe-right)) max(12px, env(safe-area-inset-bottom)) max(16px, var(--safe-left)); border-top: 2px solid #d7e5f4; background: #eff7ff; }
+.party-next { width: min(100%, 320px); background: #fff; color: #6432ad; font-size: clamp(18px, 4.8vw, 24px); font-weight: 700; border: 3px solid #b9a3e4; border-radius: 22px; min-height: 46px; padding: 6px 14px; box-shadow: 0 3px 0 #b9a3e4; }
 .partying #question, .partying #ask, .partying #progress, .partying #hint { visibility: hidden; }
 .dance-title.finale { animation: party-in 0.45s ease-out both; }
 .go-btn { gap: 12px; }

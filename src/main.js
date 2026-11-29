@@ -283,7 +283,9 @@ function renderPartyBubbles(time) {
   if (!party) return;
   $('party-pop-hint').style.visibility = time < PARTY_POP_START ? 'hidden' : '';
   $('party-pop-hint').textContent = time < PARTY_POP_END ? t.partyPop : t.partyFinale;
-  [...$('party-bubbles').children].forEach((button, slot) => {
+  const field = $('party-bubbles');
+  const rise = Math.max(0, field.clientHeight - (field.firstElementChild?.offsetHeight ?? 0));
+  [...field.children].forEach((button, slot) => {
     const bubble = party.slots[slot];
     const ready = bubble && time >= bubble.availableAt && time < bubble.expiresAt && time < PARTY_POP_END;
     if (ready && button.dataset.bubbleId !== String(bubble.id)) {
@@ -294,7 +296,8 @@ function renderPartyBubbles(time) {
       const travel = (time - bubble.availableAt) / (bubble.expiresAt - bubble.availableAt);
       button.style.left = `${partyReducedMotion.matches ? [17, 50, 83][slot % 3]
         : [17, 50, 83, 30, 70, 50][slot] + Math.sin(travel * Math.PI * 2 + slot) * 5}%`;
-      button.style.top = `${partyReducedMotion.matches ? (slot < 3 ? 60 : 10) : (slot < 3 ? 78 : 49) * (1 - travel)}%`;
+      const position = partyReducedMotion.matches ? (slot < 3 ? 0.6 : 0.1) : (slot < 3 ? 0.78 : 0.49) * (1 - travel);
+      button.style.top = `${position * rise}px`;
     }
     button.disabled = !ready;
   });
@@ -559,8 +562,14 @@ function measureQuestionArea() {
   game.setTopClear(bottom / window.innerHeight);
 }
 
-// One dot per door: gold for right, grey for missed, a ring around the one coming.
-function showProgress() {
+// Pick doors counts answered doors; Run & choose shows its remaining chances.
+function showProgress(mistakes = game?.mistakes ?? 0) {
+  if (runContinuous) {
+    const left = Math.max(0, CONFIG.gentleRun.mistakesAllowed - mistakes);
+    el.progress.setAttribute('aria-label', t.chancesLeft(left));
+    [...el.progress.children].forEach((heart, i) => heart.classList.toggle('used', i >= left));
+    return;
+  }
   [...el.progress.children].forEach((dot, i) => {
     dot.className = i < runResults.length ? (runResults[i] ? 'hit' : 'miss') : i === runResults.length ? 'now' : '';
   });
@@ -614,11 +623,16 @@ function startRun(endless = false, skipTutorial = false) {
   }
   runEndless = endless === true;
   runContinuous = !runEndless && store.playMode() === 'run';
-  el.progress.hidden = runEndless || runContinuous;
+  el.progress.hidden = runEndless;
+  el.progress.classList.toggle('chances', runContinuous);
+  el.progress.setAttribute('aria-hidden', String(!runContinuous));
+  if (runContinuous) el.progress.setAttribute('role', 'img');
+  else { el.progress.removeAttribute('role'); el.progress.removeAttribute('aria-label'); }
   runGame = store.game();
   runLevel = currentLevel();
   runResults = [];
-  el.progress.replaceChildren(...Array.from({ length: roundRules(store.age()).doors }, () => tag('i')));
+  el.progress.replaceChildren(...Array.from({ length: runContinuous ? CONFIG.gentleRun.mistakesAllowed : roundRules(store.age()).doors },
+    () => runContinuous ? tag('span', 'chance', '❤️') : tag('i')));
   currentQuestion = null;
   game.setCharacter(currentCharacter());
   setMusicSpeed(1);
@@ -626,7 +640,7 @@ function startRun(endless = false, skipTutorial = false) {
   el.question.replaceChildren();
   el.question.className = 'question';
   el.ask.textContent = '';
-  showProgress();
+  showProgress(0);
   el.hint.hidden = false;
   show('play');
   measureQuestionArea();
@@ -719,7 +733,7 @@ const gameEvents = {
     el.hint.hidden = true;
     el.score.textContent = String(info.score);
     runResults = info.results;
-    showProgress();
+    showProgress(info.mistakes);
 
     // Show the answer, so the right one is always seen.
     showQuestion(info.question, true);
@@ -769,7 +783,6 @@ const gameEvents = {
     el.scorePill.hidden = true;
     startPartyBubbles();
     $('btn-party-jump').disabled = true;
-    $('btn-party-next').hidden = true;
     el.hud.classList.add('partying');
     sfx.fanfare();
     el.progress.hidden = true;
@@ -779,7 +792,6 @@ const gameEvents = {
   onPartyFrame(time) {
     renderPartyBubbles(time);
     $('btn-party-jump').disabled = time < 2.8;
-    $('btn-party-next').hidden = time < 5;
   },
   onPartyJump() { sfx.trick(); },
   onPartyPop() { sfx.bubble(); },

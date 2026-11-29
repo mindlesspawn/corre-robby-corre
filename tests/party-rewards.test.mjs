@@ -65,17 +65,19 @@ test('reward taps never change answers or mastery, and cannot award from paused,
   }
 });
 
-test('the party ends on time with untouched bubbles, or Continue ends early without adding rewards', () => {
+test('the party ends on time with untouched bubbles, or Skip party ends immediately without adding rewards', () => {
   const { game, awards, finishes } = gameFixture();
   game.finishTimer = CONFIG.celebrateTime - 0.1;
   game.updateFinish(0.2);
   assert.equal(game.mode, 'over'); assert.equal(finishes(), 1); assert.equal(awards(), 0);
   assert.equal(game.popPartyBubble(1), false);
   const early = gameFixture();
-  early.game.finishTimer = 5;
+  early.game.finishTimer = 0;
   assert.equal(early.game.finishParty(), true);
   assert.equal(early.finishes(), 1); assert.equal(early.awards(), 0);
   assert.equal(early.game.finishParty(), false);
+  early.game.updateFinish(30);
+  assert.equal(early.finishes(), 1, 'late animation frames cannot bank a skipped party twice');
 });
 
 test('the retired bubble total is not restored or saved; other progress is preserved', async () => {

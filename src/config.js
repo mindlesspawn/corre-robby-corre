@@ -44,6 +44,7 @@ export const CONFIG = {
   correctPerSpeedStep: 3, // right answers needed for one speed step
   speedStepsLostOnMiss: 2, // a wrong answer slows things down again
   gentleRun: {
+    mistakesAllowed: 3,
     startTravelScale: 1.15,
     speedPerCorrect: 0.001, // one tenth of one percent per successful answer
     maxSpeedIncrease: 0.15, // at most 15% above this session's gentle starting speed
@@ -51,7 +52,7 @@ export const CONFIG = {
   },
 
   // --- A run ---------------------------------------------------------------
-  // Pick doors has short rounds. Run & choose continues until the player finishes.
+  // Pick doors has short rounds. Run & choose ends after three mistakes or when stopped.
   // A wrong door bumps the runner back; the next right door brings it forward again.
   rounds: {
     3: { doors: 6, clearAt: 4 },

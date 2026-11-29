@@ -14,7 +14,7 @@ test('levels cycle through three distinct settings and princess starts in the ca
   for (let i = 0; i < 10; i++) assert(SCENERY.includes(sceneFor('numbers', i)));
 });
 
-test('interactive celebration is bounded, never scores, and allows an early exit after the entrance', () => {
+test('interactive celebration is bounded, never scores, and allows an early exit', () => {
   let jumps = 0, ends = 0;
   const game = Object.assign(Object.create(Game.prototype), {
     mode: 'finishing', endless: false, finishTimer: 1, partyJumpTime: 1, score: 4,
@@ -22,7 +22,6 @@ test('interactive celebration is bounded, never scores, and allows an early exit
     events: { onPartyJump() { jumps++; }, onRunEnd() { ends++; } }, age: 3,
   });
   assert.equal(game.celebrateTap(), false);
-  assert.equal(game.finishParty(), false);
   game.finishTimer = 3;
   assert.equal(game.celebrateTap(), true);
   assert.equal(game.celebrateTap(), false, 'Rapid taps do not restart the jump');
@@ -58,7 +57,7 @@ test('the entire jumping cast stays between the title and controls on phones and
       const p = new THREE.Vector3(x, y, z).project(camera);
       const px = (p.x + 1) * width / 2, py = (1 - p.y) * height / 2;
       assert(px >= 8 && px <= width - 8, `${width}x${height}: horizontal clipping`);
-      assert(py >= Math.max(126, height * .2) - .01 && py <= height - 128 + .01, `${width}x${height}: title or controls overlap`);
+      assert(py >= Math.max(126, height * .2) - .01 && py <= height - 164 + .01, `${width}x${height}: title or controls overlap`);
     }
   }
 });

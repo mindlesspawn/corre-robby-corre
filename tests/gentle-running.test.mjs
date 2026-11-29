@@ -5,6 +5,7 @@ import { Game } from '../src/game.js';
 import { CONFIG } from '../src/config.js';
 import { RUN_PRACTICE, learningQuestion, learnFromAnswer, restoreLearning } from '../src/learning.js';
 import { store } from '../src/storage.js';
+import { PartyBubbles } from '../src/party-rewards.js';
 
 function runningGame() {
   const answers = [], endings = [], reactions = [];
@@ -18,7 +19,7 @@ function runningGame() {
     events: { onAnswer(info) { answers.push(info); }, onRunEnd(info) { endings.push(info); } },
     clearDance() {}, resize() {}, setScene() {}, drawSign() {}, placeRow() {}, popSparks() {},
     setRowFade(value) { this.row.fade = value; },
-    startDance() { this.row.group.visible = false; },
+    startDance() { this.row.group.visible = false; this.partyBubbles = new PartyBubbles(); },
   });
   game.startRun({ age: 4, playMode: 'run', game: 'numbers' });
   const answer = (correct = true) => {
@@ -32,22 +33,60 @@ function runningGame() {
   return { game, answer, answers, endings, reactions };
 }
 
-test('Run & choose continues beyond six doors, keeps tricks, and survives repeated wrong answers', () => {
+test('Run & choose continues beyond six doors, then celebrates after three total mistakes', () => {
   const { game, answer, answers, reactions } = runningGame();
   for (let i = 0; i < 12; i++) answer();
   assert.equal(game.mode, 'running');
   assert.equal(game.score, 12);
   assert.equal(reactions.filter(move => move === 'trick').length, 4);
-  for (let i = 0; i < 8; i++) answer(false);
-  answer();
+  for (let i = 0; i < 2; i++) {
+    answer(false);
+    answer();
+    assert.equal(game.mistakes, i + 1, 'correct answers do not erase a mistake');
+    assert.equal(game.mode, 'running');
+  }
+  answer(false);
+  assert.equal(game.mistakes, 3);
   assert.equal(game.mode, 'running');
-  assert.equal(game.score, 13);
-  assert.equal(game.learning.answered, 21);
-  assert.equal(answers.length, 21, 'each contact reports one answer');
-  assert.equal(answers.at(-1).total, 21);
+  assert.equal(game.row.group.visible, true, 'the last answer gets its correction before the party');
+  assert.equal(game.row.correct, false);
+  assert.equal(game.row.feedbackDelay, CONFIG.gapAfterWrong);
+  assert.equal(game.score, 14);
+  assert.equal(game.learning.answered, 17);
+  assert.equal(answers.length, 17, 'each contact reports one answer');
+  assert.equal(answers.at(-1).total, 17);
+  assert.equal(answers.at(-1).mistakes, 3);
   assert.equal(answers.at(-1).playMode, 'run');
   assert.equal(answers.at(-1).continuous, true);
   assert.equal(game.results.length, 6, 'a long session retains only recent feedback');
+  for (let i = 0; i < 1000 && game.mode === 'running'; i++) game.updateRow(0.02);
+  assert.equal(game.mode, 'finishing');
+  assert.equal(game.doorsDone, 17, 'the next question never starts');
+  assert.equal(game.row.group.visible, false);
+  game.finishTimer = 4.3;
+  assert.equal(game.popPartyBubble(0), true);
+});
+
+test('three misses and zero correct answers still get a party; replay starts with three fresh chances', () => {
+  const { game, answer, endings } = runningGame();
+  for (let i = 0; i < 3; i++) answer(false);
+  for (let i = 0; i < 1000 && game.mode === 'running'; i++) game.updateRow(0.02);
+  assert.equal(game.mode, 'finishing');
+  assert.equal(game.score, 0);
+  assert(game.partyBubbles instanceof PartyBubbles);
+  assert.equal(game.finishParty(), true, 'Skip party works immediately');
+  assert.equal(game.mode, 'over', 'skipping lands on results, never restarts automatically');
+  assert.equal(endings.length, 1);
+  assert.equal(endings[0].score, 0);
+  assert.equal(endings[0].total, 3);
+  assert.equal(game.finishParty(), false);
+  game.updateFinish(30);
+  assert.equal(endings.length, 1);
+  game.startRun({ age: 4, playMode: 'run', learning: game.learning });
+  assert.equal(game.mistakes, 0);
+  assert.equal(game.runSpeedCredit, 0);
+  assert.equal(game.doorsDone, 0);
+  assert.equal(game.learning.answered, 3);
 });
 
 test('speed grows by only 2% over twenty correct answers, eases after misses, caps and restarts gently', () => {
@@ -70,7 +109,7 @@ test('Finish & dance is available after practice, from running or pause, with on
   for (const pause of [false, true]) {
     const { game, answer, endings } = runningGame();
     assert.equal(game.finishContinuousRun(), false);
-    for (let i = 0; i < 8; i++) answer(i % 2 === 0);
+    for (let i = 0; i < 8; i++) answer(i !== 2 && i !== 5);
     if (pause) game.pause();
     const version = game.inputVersion;
     assert.equal(game.finishContinuousRun(), true);
@@ -83,7 +122,7 @@ test('Finish & dance is available after practice, from running or pause, with on
     game.updateFinish(0.02);
     assert.equal(game.mode, 'over');
     assert.equal(endings.length, 1);
-    assert.equal(endings[0].score, 4);
+    assert.equal(endings[0].score, 6);
     assert.equal(endings[0].total, 8);
     assert.equal(endings[0].continuous, true);
     assert.equal(game.finishParty(), false);

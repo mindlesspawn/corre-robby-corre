@@ -74,7 +74,7 @@ export function partyFraming(width, height) {
   const target = new THREE.Vector3(0, 2.1, -0.4);
   const points = [];
   for (const x of [-2.65, 2.65]) for (const y of [0, 4.6]) for (const z of [-2.4, 1.4]) points.push(new THREE.Vector3(x, y, z));
-  const top = Math.max(126, height * 0.2), bottom = height - 128;
+  const top = Math.max(126, height * 0.2), bottom = height - 164;
   let bounds;
   for (let distance = 8; distance <= 45; distance += 0.25) {
     camera.position.set(0, target.y + distance * 0.32, target.z + distance * 0.9474);
