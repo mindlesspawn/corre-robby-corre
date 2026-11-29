@@ -51,6 +51,7 @@ test.add_dependency(app)
 test.build_configurations.each do |config|
   config.build_settings.merge!({
     'PRODUCT_BUNDLE_IDENTIFIER' => "#{catalog.fetch('bundleId')}.reviewtests",
+    'PRODUCT_NAME' => 'ReviewCapture',
     'GENERATE_INFOPLIST_FILE' => 'YES', 'SWIFT_VERSION' => '5.0',
     'TEST_TARGET_NAME' => 'App', 'TARGETED_DEVICE_FAMILY' => '1,2',
     'CODE_SIGNING_ALLOWED' => 'NO',
