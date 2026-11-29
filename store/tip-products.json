@@ -9,20 +9,20 @@
     {
       "id": "com.mindlesspawn.correrobbycorre.tip.small",
       "suggestedUSD": "0.99",
-      "en-US": {"name": "Small tip", "description": "Optional one-time support. No game content is unlocked."},
-      "es-MX": {"name": "Propina pequeña", "description": "Apoyo opcional de una sola vez. No desbloquea contenido."}
+      "en-US": {"name": "Small tip", "description": "Optional support. No content unlocked."},
+      "es-MX": {"name": "Propina pequeña", "description": "Apoyo opcional. No desbloquea contenido."}
     },
     {
       "id": "com.mindlesspawn.correrobbycorre.tip.medium",
       "suggestedUSD": "2.99",
-      "en-US": {"name": "Medium tip", "description": "Optional one-time support. No game content is unlocked."},
-      "es-MX": {"name": "Propina mediana", "description": "Apoyo opcional de una sola vez. No desbloquea contenido."}
+      "en-US": {"name": "Medium tip", "description": "Optional support. No content unlocked."},
+      "es-MX": {"name": "Propina mediana", "description": "Apoyo opcional. No desbloquea contenido."}
     },
     {
       "id": "com.mindlesspawn.correrobbycorre.tip.large",
       "suggestedUSD": "4.99",
-      "en-US": {"name": "Large tip", "description": "Optional one-time support. No game content is unlocked."},
-      "es-MX": {"name": "Propina grande", "description": "Apoyo opcional de una sola vez. No desbloquea contenido."}
+      "en-US": {"name": "Large tip", "description": "Optional support. No content unlocked."},
+      "es-MX": {"name": "Propina grande", "description": "Apoyo opcional. No desbloquea contenido."}
     }
   ]
 }

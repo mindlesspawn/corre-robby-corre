@@ -1,0 +1,57 @@
+name: Capture iOS review materials
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths:
+      - '.github/workflows/ios-review-capture.yml'
+      - 'ios/ReviewCapture/**'
+      - 'scripts/prepare-ios-review-capture.rb'
+      - 'scripts/run-ios-review-capture.sh'
+      - 'scripts/finish-ios-review-capture.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-review-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ios
+      - name: Prepare isolated capture target
+        run: |
+          if ! ruby -e "require 'xcodeproj'"; then
+            gem install --user-install xcodeproj -v 1.27.0 --no-document
+          fi
+          ruby scripts/prepare-ios-review-capture.rb
+      - name: Record native iOS and local StoreKit flow
+        run: bash scripts/run-ios-review-capture.sh
+      - name: Prepare review video and evidence
+        if: success()
+        run: |
+          if ! command -v ffmpeg >/dev/null; then brew install ffmpeg; fi
+          python3 scripts/finish-ios-review-capture.py
+      - name: Keep captures and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-review-materials
+          path: |
+            build/ios-review-output/
+            build/ios-review-inputs/Tips.storekit
+          if-no-files-found: warn
+          retention-days: 14
