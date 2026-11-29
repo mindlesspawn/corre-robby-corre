@@ -43,6 +43,8 @@ Juega partidas cortas de seis preguntas, con saltos, giros y movimientos especia
 
 Explora números, colores, figuras, patrones, animales, frutas y un tema de princesas. Las actividades y preguntas cambian según la edad elegida, con diez niveles en cada actividad disponible. Los más pequeños comienzan con imágenes conocidas y grupos pequeños de objetos; los mayores pueden practicar conteo, comparaciones y sumas.
 
+El diseño de las actividades toma como referencia el Marco de Head Start sobre los resultados del aprendizaje temprano y la guía Teaching Math to Young Children del Institute of Education Sciences. Estas orientaciones ayudaron a elegir actividades para reconocer cantidades pequeñas, relacionarlas con números escritos y practicar figuras y patrones. Las imágenes de frutas, los puntos y las figuras ofrecen distintas maneras de practicar estas ideas.
+
 Las imágenes y las preguntas en voz alta ayudan a jugar antes de saber leer. Toca una pregunta para volver a escucharla. Si hay un error, el juego muestra la respuesta correcta antes de continuar.
 
 • Juega en español de México o en inglés, con preguntas en voz alta en ambos idiomas.
@@ -81,6 +83,8 @@ Play short rounds of six questions, with jumps, spins and special character move
 
 Explore numbers, colors, shapes, patterns, animals, fruit and a princess theme. Activities and questions vary with the age you choose, with ten levels in each available activity. Younger children begin with familiar pictures and small groups of objects, while older children can work on counting, comparisons and addition.
 
+The learning design draws on Head Start's Early Learning Outcomes Framework and the Institute of Education Sciences' Teaching Math to Young Children. This guidance helped shape activities for recognizing small quantities, connecting them to written numbers, and practicing shapes and patterns. Fruit pictures, dots and shapes give children different ways to practice these ideas.
+
 Picture prompts and spoken questions help children play before they can read. Tap a question to hear it again. If they miss an answer, the game shows the correct one before moving on.
 
 • Play in English or Mexican Spanish, with spoken questions in both languages.
@@ -113,6 +117,13 @@ Both feature the four approved characters and work for English (U.S.) and Spanis
 The English promotional text is Robby's selected wording. The November 28 English and Spanish descriptions were drafted here using Writing Agent 001's read-only foundation and current writing guidance. WA001 did not run a separate writer model or approve this copy. The copy describes verified game behavior using ordinary wording; fictional viewpoint rules were not applied to marketing copy. The descriptions remain drafts for review.
 
 English promotional text: **123 characters**. Spanish promotional text: **140 characters**. Both fit Apple's 170-character field. English keywords: **88 UTF-8 bytes**; Spanish keywords: **88 UTF-8 bytes**. Keywords avoid repeating the name, subtitle and category. These are relevance-based starting choices, not measured search-volume or ranking claims. Promotional text does not affect App Store search rankings. Sources: [Apple product-page guidance](https://developer.apple.com/app-store/product-page/), [Apple search guidance](https://developer.apple.com/app-store/search/), [platform version fields](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/).
+
+## Learning references behind the description
+
+The source names are included in both descriptions, with the detailed links here for verification. The learning design draws on these materials; the named organizations have not tested or endorsed this app. The exact level sequence and round length are implementation choices, not a validated curriculum. The full evidence-to-feature mapping and its limits are in [README.md](../README.md#what-the-learning-steps-are-based-on).
+
+- [Head Start Early Learning Outcomes Framework: Ages Birth to Five](https://www.govinfo.gov/content/pkg/GOVPUB-HE23_1100-PURL-gpo65456/pdf/GOVPUB-HE23_1100-PURL-gpo65456.pdf), particularly preschool mathematics goals for small quantities, quantity-to-numeral connections, shapes and patterns.
+- [Institute of Education Sciences: Teaching Math to Young Children](https://ies.ed.gov/ncee/wwc/PracticeGuide/18), recommendations to use developmental progressions for number, operations, geometry and patterns. Its recommendations have different levels of supporting evidence.
 
 ## Privacy answers ("App Privacy" in App Store Connect)
 
