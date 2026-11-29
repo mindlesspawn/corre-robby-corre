@@ -9,7 +9,8 @@ Robby's individual Apple Developer membership is confirmed. Mexico is required. 
 | Field | Value |
 | --- | --- |
 | App name (30 letters at most) | corre, robby, corre (the same in English and in Spanish) |
-| Bundle ID | `com.mindlesspawn.correrobbycorre` **DECIDE**: this can be changed until the first upload, never after. It is set in `capacitor.config.json` and in Xcode. |
+| Bundle ID | `com.mindlesspawn.correrobbycorre` (registered; matches Capacitor and Xcode) |
+| App Store Connect record | Apple ID `6840480487` |
 | Seller name | The legal name on Robby's existing individual Apple Developer account. |
 | Primary language | English (U.S.) |
 | Other language | Spanish (Mexico) |
@@ -17,7 +18,7 @@ Robby's individual Apple Developer membership is confirmed. Mexico is required. 
 | Secondary category | Games, then Family |
 | Made for Kids | Yes: ages 5 and under |
 | Price | Free |
-| Availability | Mexico required; also select the United States or other desired storefronts. |
+| Availability | Mexico, United States, and Europe, as requested. Verify the selected territories in App Store Connect before release. |
 | In-app purchases | Optional consumable tips behind the parent gate. Register and review all three products with the first version. |
 | Devices | iPhone (upright only) and iPad (any way up) |
 | Privacy policy | <https://mindlesspawn.github.io/corre-robby-corre/privacy.html> |
@@ -32,7 +33,7 @@ Números, colores y figuras
 
 **Promotional text (170 letters at most)**
 
-Un juego de aprender para los más pequeños: gratis, sin anuncios y en español de México. Elige un personaje, corre y entra por la puerta correcta.
+Cuenta fresas, encuentra figuras y baila con un dinosaurio. Partidas cortas para niños de 3 a 6 años, en español e inglés. Gratis y sin anuncios.
 
 **Description**
 
@@ -73,7 +74,7 @@ La voz del juego está generada por inteligencia artificial; no es una persona.
 
 **Keywords (100 letters at most, separated by commas)**
 
-preescolar,niños,números,colores,figuras,contar,sumar,patrones,aprender,kínder,educativo,princesa
+preescolar,niños,contar,matemáticas,patrones,aprender,infantil,inglés,frutas,animales
 
 **What's new (first version)**
 
@@ -87,7 +88,7 @@ Numbers, colors and shapes
 
 **Promotional text**
 
-A learning game for the littlest ones: free, no ads, in Spanish and English. Pick a character, run, and go through the right door.
+Count strawberries, match shapes and dance with a dinosaur. Short rounds for ages 3–6, in English and Spanish. Free to play, with no ads.
 
 **Description**
 
@@ -128,11 +129,24 @@ The game's voice is AI-generated, not a person.
 
 **Keywords**
 
-preschool,toddler,kids,numbers,colors,shapes,counting,addition,patterns,learning,spanish,princess
+preschool,toddler,kids,counting,math,matching,patterns,spanish,offline,addition,dinosaur
 
 **What's new (first version)**
 
 First version.
+
+## Header and Search Results artwork
+
+Use the two dedicated assets in [artwork/README.md](artwork/README.md):
+
+- Header: [app-store-header.png](artwork/app-store-header.png), 3840 × 1646, opaque RGB PNG.
+- Search Results: [app-store-search.png](artwork/app-store-search.png), 1920 × 1280, opaque RGB PNG.
+
+Both feature the four approved characters and work for English (U.S.) and Spanish (Mexico). These are creative assets, not gameplay screenshots. Real native screenshots are still required. Preview both placements and device orientations in App Store Connect before submitting.
+
+The November 28 promotional copy was drafted here using Writing Agent 001's read-only foundation and current writing guidance. WA001 did not run a separate writer model or approve this copy. It uses concrete game actions and ordinary wording; fictional viewpoint rules were not applied to marketing copy.
+
+English promotional text: **137 characters**. Spanish promotional text: **145 characters**. Both fit Apple's 170-character field. English keywords: **88 UTF-8 bytes**; Spanish keywords: **88 UTF-8 bytes**. Keywords avoid repeating the name, subtitle and category. These are relevance-based starting choices, not measured search-volume or ranking claims. Promotional text does not affect App Store search rankings. Sources: [Apple product-page guidance](https://developer.apple.com/app-store/product-page/), [Apple search guidance](https://developer.apple.com/app-store/search/), [platform version fields](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/).
 
 ## Privacy answers ("App Privacy" in App Store Connect)
 

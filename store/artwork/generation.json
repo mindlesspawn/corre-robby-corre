@@ -1,0 +1,93 @@
+{
+  "createdAt": "2026-11-28",
+  "appName": "corre, robby, corre",
+  "appleAppId": "6840480487",
+  "service": "OpenAI built-in image_gen",
+  "mode": "Built-in generation and image edits; no CLI fallback",
+  "references": [
+    {
+      "file": "art-library/branding/all-four-friends-original.png",
+      "role": "Approved all-four-character icon; identity, color and style reference"
+    },
+    {
+      "file": "build/brand-review/characters.png",
+      "role": "Actual game-model render; character proportions and design reference"
+    }
+  ],
+  "generations": [
+    {
+      "id": "exec-402fb5b6-e541-4282-9179-611119bad3b1",
+      "placement": "header",
+      "status": "composition draft",
+      "prompt": "Use case: ads-marketing / identity-preserve.\nAsset: production Apple App Store product-page header, a single opaque landscape artwork, target 3840x1646, extra-wide 21:9. No mockup.\nReference image 1: approved app icon for character identities, colors, friendly expressions and soft polished 3D toy finish. Reference image 2: actual game characters; keep recognizable identities and full-body proportions.\nCreate an inviting preschool learning adventure featuring exactly these four friends together: happy green T. rex with pale belly and little arms; brown-haired princess in pink dress and gold crown with a gently shaped face and small natural blush; smiling red apple with stem and leaf and NO arms or legs; navy-clad little ninja with red headband and sash, no weapons. The dinosaur grins, princess waves with hand clear of head, ninja does a playful balanced dance pose with relaxed arms, apple gently bounces.\nCRITICAL COMPOSITION for Apple cropping: ALL FOUR COMPLETE CHARACTERS, including crown, tail, hands and feet, must fit inside the CENTRAL rectangle x29%-71%, y31%-69%. They are a compact side-by-side group approximately 39% of the image width, standing at the same baseline. Leave generous empty sky above and foreground below. Do not enlarge faces to fill the entire banner. The far left and right are purely atmospheric scenery, with no essential faces, lettering or symbols.\nSetting: the game's happy green rolling countryside, bright sky blue, a few soft white clouds, rounded little trees, a distant simple pink castle off to the right. A warm tan brick path with three gently suggested lanes approaches the group, no yellow brick. Simple colored wooden learning blocks near their feet: a red cube, blue sphere and yellow triangle, small enough not to distract. Soft warm sunshine, saturated yet tasteful colors, clean silhouettes, pleasing depth, high-end family game key art. Broad landscape continuous to all edges, no panel divisions.\nNo text, no logo, no border, no phone frame, no watermark, no app icon container, no price, no badges. This is marketing artwork, not a screenshot. Keep the apple limbless. Make all four look like the same team in the references."
+    },
+    {
+      "id": "exec-1982db0f-5795-4ca2-97d9-d3a402701207",
+      "placement": "header",
+      "status": "crop-safety revision",
+      "prompt": "Use case: precise-object-edit. Edit this App Store header artwork with ONE layout correction, retaining the same art style, four character identities, expressions, poses, sunny landscape and colors. Output one full-bleed 21:9 landscape image.\nMake the central group of ALL FOUR characters 22% SMALLER than in the reference, and center that smaller group at x50%, y49% of the canvas. This is necessary because Apple's crop cuts off the characters' feet in the original. The ENTIRE dinosaur including tail and feet, apple, princess including crown and feet, and ninja including both hands and feet must fit within x29% to71% and y31% to69% of the COMPLETE IMAGE. Heads and feet must stay away from those boundaries. In pixel terms on a 1915x821 image this means ALL character anatomy inside x555..1360 and y255..560. Keep the three colored shape toys SMALL and close to the characters' feet inside this same rectangle, or slightly beside their feet rather than below them. All four faces are still clearly visible. Retain exactly the same character poses and identities. Extend the existing scenic background naturally around the smaller central group; do not zoom into the scenery or crop the canvas. Do not draw any rectangles, guide lines, labels or text. No new characters, apple remains limbless, no weapons."
+    },
+    {
+      "id": "exec-421683d5-2f1d-4c63-aa4a-d0c5229a1b2f",
+      "placement": "header",
+      "status": "selected export source",
+      "prompt": "Use case: precise-object-edit. Keep this exact wide header composition, four characters, their sizes and positions, lighting and palette. Only polish the background continuity: remove the conspicuous rectangular patch and sharp vertical/horizontal seams in the grass immediately behind and to the LEFT of the dinosaur near x31% y62% of the full canvas, blending naturally into the rolling grass and tan brick path. Restore seamless coherent grass and paving. Move the small red cube, blue sphere and yellow triangle slightly upward and arrange them modestly alongside the characters' feet, with their bottoms no lower than the feet, so all three shapes and all characters lie above y69% of the canvas. Keep all characters unchanged, same scale and pose; apple has no limbs. No text. Full 21:9 opaque landscape artwork.",
+      "width": 1913,
+      "height": 822,
+      "sha256": "b9076e3e07751aa8022b9e7e6ba6f304e7655001806c871549243071135d21cc"
+    },
+    {
+      "id": "exec-d8129870-3df4-41ee-93f7-e7e3214e9615",
+      "placement": "search",
+      "status": "composition draft",
+      "prompt": "Use case: ads-marketing / identity-preserve.\nCreate a companion Apple App Store SEARCH RESULTS image, landscape 3:2, target 3840x2560, opaque full bleed, no presentation frame.\nReference 1 is the approved matching header composition and visual world. Reference 2 is the approved icon defining the four character faces. Preserve these exact recognizable identities and smooth soft 3D toy rendering: friendly green T. rex with cream belly, petite brown-haired pink-dress princess with gold crown and gentle blush, smiling red apple with leaf and NO arms or legs, little navy ninja with red headband and sash and no weapons.\nConcept: a joyful little learning celebration, visibly about counting, colors and shapes. Four friends pose in a close group on a sunny tan brick path across green rolling countryside. Dinosaur and princess behind, apple and ninja beside them, all looking welcoming. Three simple chunky colorful toy learning tiles in a row at their feet show exactly the numerals \"1\", \"2\", \"3\", each only once, easily readable. Small red cube, blue ball and yellow triangle flank the tiles. Characters and tiles are the main subject, with minimal clutter.\nCRITICAL CROP SAFE COMPOSITION: Every entire character, crown, tail, hands, feet, numeral and learning shape must fit WITHIN x23%-77% and y31%-69% of the COMPLETE 3:2 canvas. Keep all four faces between y35%-53%. The full cluster occupies only the middle half of the width and middle 36% of the height. Leave generous background sky above and simple ground below. Do not fill the canvas with heads. The corners and edges contain scenery only. All four friends must remain visible when the artwork is center-cropped to a short horizontal band.\nContinuous landscape: soft blue sky and wispy clouds at top, distant rounded green trees, a small pink castle far off to the right in background, warm tan brick ground with gentle 3-lane lines in foreground. No yellow brick, no weapons, no extra characters or animals.\nHigh-end welcoming preschool game key art, strong silhouettes, vibrant clean colors, warm soft light. All characters look like the reference team. Only numerals 1 2 3 on the three toys; NO other lettering, branding, badge, price, UI, phone, border or watermark. This is illustrative marketing art, not a fabricated gameplay screenshot."
+    },
+    {
+      "id": "exec-d10a1c5c-824f-4294-a632-2eacb392cdd5",
+      "placement": "search",
+      "status": "selected export source",
+      "prompt": "Use case: precise-object-edit. Refine this 3:2 App Store search artwork only for crop safety. Keep the same characters, identities, poses, colors and landscape. Scale the ENTIRE central group of four friends plus number tiles and colored shapes down by 15 percent, and center that group at x50%, y50% of the full canvas. All key elements must lie inside x23%-77% and y31%-69%, including the bottom of the red/blue/yellow \"1\", \"2\", \"3\" blocks and all character anatomy. In a 1536x1024 canvas all essential art must be fully inside x353..1182, y317..706, with all feet and number tiles ending above y695. Keep every numeral clearly readable. Naturally reconstruct the grass and path around the smaller group, with no rectangular seams or patches. Leave broad background-only areas above and below. Preserve exactly four characters and limbless apple; no weapons. Output a single full-bleed opaque 3:2 landscape marketing image, no text besides 1 2 3, no borders or guides.",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "b72a8d82c2cb3c2b5ebf0fc08752de9a51346000fcc2261957c9e5163b44a229"
+    }
+  ],
+  "export": "Mechanical high-quality bicubic resize to accepted Apple dimensions and opaque 8-bit RGB PNG. Generated sources upscaled; no artistic modifications during export.",
+  "outputs": [
+    {
+      "file": "store/artwork/app-store-header.png",
+      "width": 3840,
+      "height": 1646,
+      "safeArea": {
+        "x": 1097,
+        "y": 493,
+        "width": 1646,
+        "height": 661
+      },
+      "sha256": "c3fae4e59ad2087ac2ca9bd59ee9124032e029111d99ddc63aec8ea79482b8f9"
+    },
+    {
+      "file": "store/artwork/app-store-search.png",
+      "width": 1920,
+      "height": 1280,
+      "safeArea": {
+        "x": 418,
+        "y": 382.5,
+        "width": 1084,
+        "height": 515
+      },
+      "sha256": "b20373babdadfc4bf1e66a6f99451547b7601a56f7e718d5b4726fd5e03cad29"
+    }
+  ],
+  "validation": {
+    "dimensions": "checked",
+    "pngBitDepth": 8,
+    "pngColorType": 2,
+    "alpha": false,
+    "safeAreaCrops": "visually reviewed",
+    "appStoreConnectPreview": "not performed; user tab unavailable",
+    "uploaded": false,
+    "submitted": false
+  },
+  "specification": "https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications"
+}
