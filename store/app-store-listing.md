@@ -33,44 +33,27 @@ Números, colores y figuras
 
 **Promotional text (170 letters at most)**
 
-Cuenta fresas, encuentra figuras y baila con un dinosaurio. Partidas cortas para niños de 3 a 6 años, en español e inglés. Gratis y sin anuncios.
+Cuenta frutas, encuentra la figura correcta y baila con un dinosaurio. Para niños de 3 a 6 años, en inglés y español. Gratis y sin anuncios.
 
 **Description**
 
-corre, robby, corre es un juego de aprender para niñas y niños de 3 a 6 años. Tres puertas vienen por el camino y hay que entrar por la correcta.
+corre, robby, corre convierte los números, colores y figuras en pequeñas aventuras para niñas y niños de 3 a 6 años. Elige un dinosaurio, una princesa, un ninja o una manzana sonriente, escucha la pregunta y toca la pantalla o desliza el dedo hacia la respuesta correcta.
 
-Es gratis, no tiene anuncios y no recoge ningún dato.
+Juega partidas cortas de seis preguntas, con saltos, giros y movimientos especiales de los personajes. Al terminar, los cuatro amigos se reúnen para bailar.
 
-Los adultos pueden dejar una propina opcional mediante Apple, detrás de una pregunta para adultos. Las propinas son pagos únicos: no desbloquean funciones ni dan premios a los niños.
+Explora números, colores, figuras, patrones, animales, frutas y un tema de princesas. Las actividades y preguntas cambian según la edad elegida, con diez niveles en cada actividad disponible. Los más pequeños comienzan con imágenes conocidas y grupos pequeños de objetos; los mayores pueden practicar conteo, comparaciones y sumas.
 
-SIETE JUEGOS
-• Números: cantidades, más y menos, contar, qué número sigue y sumas.
-• Colores: diez colores, primero viéndolos y luego solo por su nombre.
-• Princesa: coronas, castillos, unicornios y más.
-• Animales: encuentra animales por su imagen y por su nombre.
-• Frutas: reconoce frutas y escucha sus nombres.
-• Figuras: círculo, cuadrado, triángulo y otras seis, en distintos tamaños y posiciones.
-• Patrones: rojo, azul, rojo, azul... ¿qué sigue?
+Las imágenes y las preguntas en voz alta ayudan a jugar antes de saber leer. Toca una pregunta para volver a escucharla. Si hay un error, el juego muestra la respuesta correcta antes de continuar.
 
-HECHO PARA SU EDAD
-• Se elige la edad (3, 4, 5 o 6 en adelante) y cada juego tiene diez niveles para esa edad.
-• Lo que se pide en cada edad sigue guías de educación inicial.
-• La pregunta se muestra, se escribe y se dice en voz alta, y el juego espera.
-• Al tocar una pregunta sin responder, las puertas esperan mientras se repite y luego dan más tiempo para contestar.
-• Nunca castiga: una puerta equivocada enseña cuál era la correcta y dice la respuesta.
+• Juega en español de México o en inglés, con preguntas en voz alta en ambos idiomas.
+• Aprende a tocar y deslizar el dedo en una práctica sin límite de tiempo.
+• Elige entre tres velocidades y ajusta la música, la voz y los efectos de sonido.
+• Gana estampas al completar niveles, con el avance guardado por separado para cada edad.
+• Juega sin internet y sin crear una cuenta. El avance se queda en el dispositivo.
 
-PARA SEGUIR JUGANDO SOLOS
-• Una práctica sin tiempo enseña a tocar una puerta o deslizar el dedo.
-• Al pasar un nivel se gana una estampa.
-• Un solo botón grande lleva al siguiente nivel. No hace falta saber leer.
+Todos los personajes y actividades son gratis, y no hay anuncios. Los adultos pueden dejar una propina opcional de una sola vez mediante Apple, después de responder una pregunta para adultos. Las propinas no desbloquean contenido ni dan premios a los niños.
 
-PARA LA FAMILIA
-• En español de México y en inglés, con voz en los dos idiomas.
-• Cuatro personajes: manzana, princesa, dinosaurio y ninja.
-• Tres velocidades y controles de volumen general, música, voz y efectos.
-• El avance se guarda por edad, para que hermanos de distintas edades compartan el mismo aparato.
-
-La voz del juego está generada por inteligencia artificial; no es una persona.
+La voz está generada por inteligencia artificial e incluida en el juego.
 
 **Keywords (100 letters at most, separated by commas)**
 
@@ -88,44 +71,27 @@ Numbers, colors and shapes
 
 **Promotional text**
 
-Count strawberries, match shapes and dance with a dinosaur. Short rounds for ages 3–6, in English and Spanish. Free to play, with no ads.
+Count fruits, match shapes and dance with a dinosaur. Made for ages 3–6, in English and Spanish. Free to play, with no ads.
 
 **Description**
 
-corre, robby, corre is a learning game for children aged 3 to 6. Three doors come down the road, and the runner goes through the right one.
+corre, robby, corre turns counting, colors and shapes into little running adventures for children ages 3–6. Choose a dinosaur, princess, ninja or smiling apple, listen to the question, and tap or swipe toward the right answer.
 
-It is free, has no ads, and collects no data.
+Play short rounds of six questions, with jumps, spins and special character moves along the way. At the finish, all four friends get together for a dance party.
 
-Adults can optionally leave a one-time tip through Apple, behind a parental gate. Tips do not unlock features or give children rewards.
+Explore numbers, colors, shapes, patterns, animals, fruit and a princess theme. Activities and questions vary with the age you choose, with ten levels in each available activity. Younger children begin with familiar pictures and small groups of objects, while older children can work on counting, comparisons and addition.
 
-SEVEN GAMES
-• Numbers: amounts, more and fewer, counting, what number comes next, and sums.
-• Colors: ten colors, first by sight and then from the name alone.
-• Princess: crowns, castles, unicorns and more.
-• Animals: find animals by their pictures and names.
-• Fruit: recognize fruit and hear its names.
-• Shapes: circle, square, triangle and six more, in different sizes and positions.
-• Patterns: red, blue, red, blue... what comes next?
+Picture prompts and spoken questions help children play before they can read. Tap a question to hear it again. If they miss an answer, the game shows the correct one before moving on.
 
-MADE FOR THEIR AGE
-• Pick an age (3, 4, 5, or 6 and up) and every game has ten levels for that age.
-• What each age is asked follows early-childhood teaching guidance.
-• The question is shown, written and said aloud, and the game waits.
-• Tap an unanswered question to hold the doors while it repeats, then get more time to answer.
-• It never punishes: a wrong door shows which one was right and says the answer.
+• Play in English or Mexican Spanish, with spoken questions in both languages.
+• Learn the tap and swipe controls in an untimed practice round.
+• Choose from three speeds and adjust the music, voice and sound effects.
+• Earn stickers for completed levels, with progress saved separately for each age setting.
+• Play offline, without an account. Progress stays on the device.
 
-PLAYING ON ALONE
-• Untimed practice shows how to tap a door or swipe sideways.
-• Clearing a level earns a sticker.
-• One big button leads to the next level. No reading needed.
+Every character and activity is free, and there are no ads. Adults can leave an optional one-time tip through Apple after a parent check. Tips do not unlock content or give children rewards.
 
-FOR THE FAMILY
-• In Mexican Spanish and in English, with a voice in both.
-• Four characters: an apple, a princess, a dinosaur and a ninja.
-• Three speeds and separate overall, music, voice and effects volume controls.
-• Progress is kept for each age, so brothers and sisters of different ages can share a device.
-
-The game's voice is AI-generated, not a person.
+The spoken voice is AI-generated and included in the app.
 
 **Keywords**
 
@@ -144,9 +110,9 @@ Use the two dedicated assets in [artwork/README.md](artwork/README.md):
 
 Both feature the four approved characters and work for English (U.S.) and Spanish (Mexico). These are creative assets, not gameplay screenshots. Real native screenshots are still required. Preview both placements and device orientations in App Store Connect before submitting.
 
-The November 28 promotional copy was drafted here using Writing Agent 001's read-only foundation and current writing guidance. WA001 did not run a separate writer model or approve this copy. It uses concrete game actions and ordinary wording; fictional viewpoint rules were not applied to marketing copy.
+The English promotional text is Robby's selected wording. The November 28 English and Spanish descriptions were drafted here using Writing Agent 001's read-only foundation and current writing guidance. WA001 did not run a separate writer model or approve this copy. The copy describes verified game behavior using ordinary wording; fictional viewpoint rules were not applied to marketing copy. The descriptions remain drafts for review.
 
-English promotional text: **137 characters**. Spanish promotional text: **145 characters**. Both fit Apple's 170-character field. English keywords: **88 UTF-8 bytes**; Spanish keywords: **88 UTF-8 bytes**. Keywords avoid repeating the name, subtitle and category. These are relevance-based starting choices, not measured search-volume or ranking claims. Promotional text does not affect App Store search rankings. Sources: [Apple product-page guidance](https://developer.apple.com/app-store/product-page/), [Apple search guidance](https://developer.apple.com/app-store/search/), [platform version fields](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/).
+English promotional text: **123 characters**. Spanish promotional text: **140 characters**. Both fit Apple's 170-character field. English keywords: **88 UTF-8 bytes**; Spanish keywords: **88 UTF-8 bytes**. Keywords avoid repeating the name, subtitle and category. These are relevance-based starting choices, not measured search-volume or ranking claims. Promotional text does not affect App Store search rankings. Sources: [Apple product-page guidance](https://developer.apple.com/app-store/product-page/), [Apple search guidance](https://developer.apple.com/app-store/search/), [platform version fields](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/).
 
 ## Privacy answers ("App Privacy" in App Store Connect)
 
