@@ -19,7 +19,6 @@ const RULES = 4;
 const DEFAULTS = {
   rules: RULES,
   totalPoints: 0, // points across all games, used for unlocks
-  partyStars: {}, // the child's collection, shared by activities within each age group
   best: 0, // best single run
   highScores: [], // [{ name, score, date }]
   lastName: '', // remembered so it does not have to be typed again
@@ -38,6 +37,7 @@ const DEFAULTS = {
   playMode: CONFIG.playMode,
   tutorials: { pick: {}, run: {} }, // each mode teaches its own controls, once per age
   learning: {}, // independent practice history for each age and subject
+  runningLearning: {}, // a slower path for combining learning with lane steering
 };
 
 // Inside the iOS app the save goes into the phone's own settings store, which iOS keeps
@@ -68,7 +68,7 @@ async function readRaw() {
 async function writeRaw(text) {
   try {
     if (inApp()) {
-      // Fast bubble taps still reach native storage in order. A failed write
+      // Progress updates reach native storage in order. A failed write
       // must not prevent the next save from being attempted.
       phoneWrites = phoneWrites.then(async () => {
         try { await (await nativeStore()).Preferences.set({ key: KEY, value: text }); } catch {}
@@ -148,7 +148,6 @@ export const store = {
       state = {
         rules: RULES,
         totalPoints: wholeNumber(saved.totalPoints),
-        partyStars: Object.fromEntries(AGE_GROUPS.map(age => [age, wholeNumber(saved.partyStars?.[age])])),
         best: sameRules ? wholeNumber(saved.best) : 0,
         highScores: sameRules ? cleanScores(saved.highScores) : [],
         lastName: typeof saved.lastName === 'string' ? saved.lastName.slice(0, CONFIG.nameMaxLength) : '',
@@ -164,6 +163,7 @@ export const store = {
         ageGroupsVersion: 1,
         cleared: cleanCleared(saved.cleared),
         learning: cleanLearning(saved.learning),
+        runningLearning: cleanLearning(saved.runningLearning, 'run'),
         tutorialAges: Object.fromEntries(AGES.filter((age) => saved.tutorialAges?.[age] === true).map((age) => [age, true])),
         playMode: playModeOrDefault(saved.playMode),
         tutorials: Object.fromEntries(['pick', 'run'].map(mode => [mode,
@@ -198,20 +198,15 @@ export const store = {
 
   playMode() { return playModeOrDefault(state.playMode); },
 
-  partyStars(age = this.age()) { return wholeNumber(state.partyStars?.[ageGroupOrDefault(age)]); },
-
-  collectPartyStar(age = this.age()) {
-    age = ageGroupOrDefault(age);
-    const total = Math.min(Number.MAX_SAFE_INTEGER, this.partyStars(age) + 1);
-    this.update({ partyStars: { ...state.partyStars, [age]: total } });
-    return total;
+  learning(gameId = this.game(), mode = this.playMode()) {
+    const saved = mode === 'run' ? state.runningLearning : state.learning;
+    return restoreLearning(this.age(), gameId, saved?.[this.age()]?.[gameId], mode);
   },
 
-  learning(gameId = this.game()) { return restoreLearning(this.age(), gameId, state.learning?.[this.age()]?.[gameId]); },
-
-  saveLearning(gameId, age, learning) {
+  saveLearning(gameId, age, learning, mode = this.playMode()) {
     age = ageGroupOrDefault(age);
-    this.update({ learning: { ...state.learning, [age]: { ...state.learning?.[age], [gameId]: restoreLearning(age, gameId, learning) } } });
+    const key = mode === 'run' ? 'runningLearning' : 'learning';
+    this.update({ [key]: { ...state[key], [age]: { ...state[key]?.[age], [gameId]: restoreLearning(age, gameId, learning, mode) } } });
   },
 
   knowsMode(mode = this.playMode()) { return state.tutorials?.[mode]?.[this.age()] === true; },
@@ -262,9 +257,9 @@ export const store = {
     for (const age of ages) if (AGES.includes(age)) cleared[age] = empty[age];
     const learning = { ...state.learning };
     for (const age of ages) if (AGES.includes(age)) delete learning[age];
-    const partyStars = { ...state.partyStars };
-    for (const age of ages) if (AGES.includes(age)) delete partyStars[age];
-    this.update({ cleared, learning, partyStars });
+    const runningLearning = { ...state.runningLearning };
+    for (const age of ages) if (AGES.includes(age)) delete runningLearning[age];
+    this.update({ cleared, learning, runningLearning });
   },
 
   // Empties the high score table. The best endless run goes with it: it is the top of that table.
@@ -278,7 +273,6 @@ export const store = {
   eraseEverything() {
     this.update({
       totalPoints: 0,
-      partyStars: {},
       best: 0,
       highScores: [],
       lastName: '',
@@ -287,6 +281,7 @@ export const store = {
       tutorialAges: {},
       tutorials: { pick: {}, run: {} },
       learning: {},
+      runningLearning: {},
     });
   },
 };

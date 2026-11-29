@@ -92,6 +92,7 @@ let runGame = CONFIG.game; // the game the current run is playing
 let runLevel = 0; // the level the current run is playing (0 is the first)
 let runResults = []; // right and wrong so far in this run
 let runEndless = false; // true while playing (or having just played) an endless run
+let runContinuous = false;
 let currentQuestion = null;
 let tutorialStartsRun = false;
 const partyReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -105,7 +106,6 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 function show(name) {
   const inParty = name === 'play' && game?.mode === 'finishing' && !game.endless;
   $('party-controls').hidden = !inParty;
-  $('party-bank').hidden = !inParty;
   el.scorePill.hidden = inParty;
   el.hud.classList.toggle('partying', inParty);
   if (name === 'start' || name === 'over' || (name === 'play' && game?.mode === 'running')) $('dance-title').hidden = true;
@@ -253,32 +253,23 @@ function renderLevels() {
   const cleared = store.cleared();
   const current = currentLevel();
   const gameId = store.game();
-  const stars = store.partyStars();
-  el.levels.hidden = cleared === 0 && stars === 0;
-  el.levels.replaceChildren(stars ? partyWallet(stars) : tag('span', 'sticker-label', t.myStickers),
+  el.levels.hidden = cleared === 0;
+  el.levels.replaceChildren(tag('span', 'sticker-label', t.myStickers),
     ...Array.from({ length: cleared }, (_, i) => tag('span', 'collected-sticker', stickerFor(gameId, i))));
   if (game?.mode === 'idle') game.setScene(store.game(), current);
 }
 
-function partyWallet(total) {
-  const wallet = tag('span', 'party-wallet');
-  wallet.append(emojiPicture('⭐'), tag('strong', '', String(total)), tag('span', '', t.myStars));
-  return wallet;
-}
-
 function startPartyBubbles() {
   const party = game.partyBubbles;
-  $('party-star-count').textContent = String(store.partyStars(game.age));
   $('party-pop-hint').textContent = t.partyPop;
   $('party-bubbles').replaceChildren(...Array.from({ length: 6 }, () => {
     const button = tag('button', 'party-bubble');
     button.type = 'button';
     button.disabled = true;
     button.setAttribute('aria-label', t.partyPopBubble);
-    button.append(emojiPicture('⭐'));
     button.addEventListener('click', event => {
       event.stopPropagation();
-      if (screen !== 'play' || !game.collectPartyBubble(Number(button.dataset.bubbleId), party)) return;
+      if (screen !== 'play' || !game.popPartyBubble(Number(button.dataset.bubbleId), party)) return;
       button.disabled = true;
       replay(button, 'popped');
     });
@@ -291,7 +282,7 @@ function renderPartyBubbles(time) {
   const party = game.partyBubbles;
   if (!party) return;
   $('party-pop-hint').style.visibility = time < PARTY_POP_START ? 'hidden' : '';
-  $('party-pop-hint').textContent = time < PARTY_POP_END ? t.partyPop : t.partyCollected(party.collected);
+  $('party-pop-hint').textContent = time < PARTY_POP_END ? t.partyPop : t.partyFinale;
   [...$('party-bubbles').children].forEach((button, slot) => {
     const bubble = party.slots[slot];
     const ready = bubble && time >= bubble.availableAt && time < bubble.expiresAt && time < PARTY_POP_END;
@@ -331,6 +322,7 @@ function renderPlayModes() {
     button.type = 'button';
     button.classList.toggle('selected', id === store.playMode());
     button.setAttribute('aria-pressed', String(id === store.playMode()));
+    button.setAttribute('aria-label', `${t.playModes[id]}: ${t.playModeNotes[id]}`);
     button.append(tag('strong', '', t.playModes[id]), tag('span', '', t.playModeNotes[id]));
     button.addEventListener('click', () => {
       store.update({ playMode: id });
@@ -621,7 +613,8 @@ function startRun(endless = false, skipTutorial = false) {
     return;
   }
   runEndless = endless === true;
-  el.progress.hidden = runEndless; // an endless run has no fixed number of doors to count off
+  runContinuous = !runEndless && store.playMode() === 'run';
+  el.progress.hidden = runEndless || runContinuous;
   runGame = store.game();
   runLevel = currentLevel();
   runResults = [];
@@ -683,6 +676,7 @@ function goHome() {
 
 function pauseRun() {
   if ((screen === 'play' || screen === 'tutorial') && game.pause()) {
+    $('btn-finish-run').hidden = !game.continuousRun || game.modeBeforePause !== 'running' || game.doorsDone < 1;
     stopSpeaking();
     show('pause');
   }
@@ -721,7 +715,7 @@ const gameEvents = {
   },
 
   onAnswer(info) {
-    if (info.learning && !info.endless) store.saveLearning(runGame, game.age, info.learning);
+    if (info.learning && !info.endless) store.saveLearning(runGame, game.age, info.learning, info.playMode);
     el.hint.hidden = true;
     el.score.textContent = String(info.score);
     runResults = info.results;
@@ -772,7 +766,6 @@ const gameEvents = {
     $('dance-title').classList.remove('finale');
     $('dance-title').hidden = false;
     $('party-controls').hidden = false;
-    $('party-bank').hidden = false;
     el.scorePill.hidden = true;
     startPartyBubbles();
     $('btn-party-jump').disabled = true;
@@ -789,11 +782,7 @@ const gameEvents = {
     $('btn-party-next').hidden = time < 5;
   },
   onPartyJump() { sfx.trick(); },
-  onPartyStar({ age }) {
-    $('party-star-count').textContent = String(store.collectPartyStar(age));
-    replay($('party-bank'), 'pop');
-    sfx.bubble();
-  },
+  onPartyPop() { sfx.bubble(); },
   onCharacterTap() { sfx.bop(); },
   onPartyFinale() {
     $('dance-title').textContent = t.partyFinale;
@@ -818,7 +807,7 @@ function friendlyTitle(score, total, endless) {
   return t.roundFinished;
 }
 
-function finishRun({ score, total, endless }) {
+function finishRun({ score, total, endless, continuous = false }) {
   lastScore = score;
   const { newest, lastName } = bankRun(score);
 
@@ -843,14 +832,12 @@ function finishRun({ score, total, endless }) {
   write(el.overSticker, earnedSticker ? stickerFor(runGame, cleared) : '');
 
   el.overTitle.textContent = friendlyTitle(score, total, endless);
-  $('over-party-stars').hidden = endless || store.partyStars(game.age) === 0;
-  $('over-party-stars').replaceChildren(partyWallet(store.partyStars(game.age)));
   el.overScore.textContent = String(score);
   el.overScore.parentElement.hidden = !endless && score === 0;
-  el.overStars.hidden = endless || score === 0;
+  el.overStars.hidden = endless || continuous || score === 0;
   el.overStars.style.gridTemplateColumns = `repeat(${Math.min(total, 6)}, auto)`;
   el.overStars.replaceChildren(
-    ...Array.from({ length: total }, (_, i) => {
+    ...Array.from({ length: continuous ? 0 : total }, (_, i) => {
       const star = tag('span', i < score ? 'earned' : '', '⭐');
       star.style.animationDelay = `${0.25 + i * 0.09}s`; // earned stars pop in one after another
       return star;
@@ -1243,6 +1230,9 @@ function wireButtons() {
   $('btn-scores-home').addEventListener('click', goHome);
   $('btn-pause-home').addEventListener('click', goHome);
   $('btn-pause').addEventListener('click', pauseRun);
+  $('btn-finish-run').addEventListener('click', () => {
+    if (game.finishContinuousRun()) show('play');
+  });
   $('btn-resume').addEventListener('click', () => {
     game.resume();
     show(game.mode === 'tutorial' ? 'tutorial' : 'play');

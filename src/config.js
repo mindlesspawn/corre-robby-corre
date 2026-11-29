@@ -37,17 +37,22 @@ export const CONFIG = {
     5: { slower: 1.05, perItem: 0.3 }, 6: { slower: 1, perItem: 0.15 },
   },
 
-  // The belt keeps one steady speed through a run, because guidance for small children says
-  // to avoid fast-paced games. To make it speed up during a run (for older children), set
-  // travelTimeStep to something like 0.25.
+  // Pick doors keeps a steady pace. Run & choose uses the gentler curve below;
+  // its spoken-question and thinking-time minimums still apply.
   minTravelTime: 2.5, // never faster than this, so there is always time to look
   travelTimeStep: 0, // how much quicker each speed step is; 0 means no speeding up
   correctPerSpeedStep: 3, // right answers needed for one speed step
   speedStepsLostOnMiss: 2, // a wrong answer slows things down again
+  gentleRun: {
+    startTravelScale: 1.15,
+    speedPerCorrect: 0.001, // one tenth of one percent per successful answer
+    maxSpeedIncrease: 0.15, // at most 15% above this session's gentle starting speed
+    easeAfterMiss: 5,
+  },
 
   // --- A run ---------------------------------------------------------------
-  // A run is a short, fixed number of doors. A wrong door bumps the
-  // runner back; the next right door brings it forward again.
+  // Pick doors has short rounds. Run & choose continues until the player finishes.
+  // A wrong door bumps the runner back; the next right door brings it forward again.
   rounds: {
     3: { doors: 6, clearAt: 4 },
     4: { doors: 6, clearAt: 4 },
@@ -58,8 +63,8 @@ export const CONFIG = {
   celebrateTime: 15, // signature entrance, a bubble-popping bonus and shared finale
   endlessCelebrateTime: 2.4,
 
-  // --- Endless mode ----------------------------------------------------------
-  // "Sin fin": questions come at random and every right answer makes the belt faster.
+  // --- Advanced Challenge (called `endless` internally) -----------------------
+  // Questions come at random and every right answer makes the belt faster.
   // It goes on until the first miss, which ends the run. Sounds play, but nothing is spoken.
   endless: {
     faster: 0.93, // each right answer multiplies the travel time by this

@@ -444,6 +444,7 @@ export class Game {
     this.doorsDone = 0;
     this.results = [];
     this.speedSteps = 0;
+    this.runSpeedCredit = 0;
     this.pushedBack = false;
     this.endless = false;
     this.lane = 1;
@@ -531,13 +532,22 @@ export class Game {
     return true;
   }
 
-  collectPartyBubble(id, party = this.partyBubbles) {
+  popPartyBubble(id, party = this.partyBubbles) {
     if (this.mode !== 'finishing' || this.endless || !party || party !== this.partyBubbles) return false;
-    const slot = party.collect(id, this.finishTimer);
+    const slot = party.pop(id, this.finishTimer);
     if (slot < 0) return false;
     this.popSparks((slot % 3 - 1) * 1.7, 1.5, 0.8, 0.65);
     if (this.partyJumpTime >= 0.95) this.partyJumpTime = 0;
-    this.events.onPartyStar?.({ age: this.age, collected: party.collected, slot });
+    this.events.onPartyPop?.({ slot });
+    return true;
+  }
+
+  finishContinuousRun() {
+    const running = this.mode === 'running' || (this.mode === 'paused' && this.modeBeforePause === 'running');
+    if (!this.continuousRun || !running || this.doorsDone < 1) return false;
+    this.inputVersion++;
+    this.row.state = 'none';
+    this.startFinish();
     return true;
   }
 
@@ -554,7 +564,7 @@ export class Game {
     this.endlessTravel = this.pace.travel;
     this.gameId = game;
     this.age = age;
-    this.learning = endless ? null : restoreLearning(age, game, learning);
+    this.learning = endless ? null : restoreLearning(age, game, learning, this.playMode);
     this.level = Math.min(LEVELS - 1, Math.max(0, level));
     this.setScene(game, this.level);
     this.reached = Math.min(LEVELS - 1, Math.max(0, reached));
@@ -665,10 +675,16 @@ export class Game {
   // --- Questions ------------------------------------------------------------
 
   get round() { return roundRules(this.age); }
+  get continuousRun() { return !this.endless && this.playMode === 'run'; }
+  get answerTotal() { return this.continuousRun ? this.doorsDone : this.round.doors; }
   get waitsForChoice() { return !this.endless && this.playMode !== 'run'; }
 
   travelTime() {
     if (this.endless) return this.endlessTravel;
+    if (this.continuousRun) {
+      const increase = Math.min(CONFIG.gentleRun.maxSpeedIncrease, (this.runSpeedCredit ?? 0) * CONFIG.gentleRun.speedPerCorrect);
+      return this.pace.travel * CONFIG.gentleRun.startTravelScale / (1 + increase);
+    }
     return Math.max(CONFIG.minTravelTime, this.pace.travel - CONFIG.travelTimeStep * this.speedSteps);
   }
 
@@ -730,7 +746,7 @@ export class Game {
     const widest = Math.min(LEVELS - 1, Math.max(this.reached, CONFIG.endless.minSteps - 1));
     const level = this.endless ? Math.floor(Math.random() * (widest + 1)) : this.level;
     const question = this.learning && !this.endless && this.mode !== 'tutorial'
-      ? learningQuestion(this.age, this.gameId, this.learning, this.lastText)
+      ? learningQuestion(this.age, this.gameId, this.learning, this.lastText, this.playMode)
       : makeQuestion(this.gameId, this.age, level, this.lastText);
     this.lastText = question.text;
 
@@ -773,7 +789,9 @@ export class Game {
       this.drawSign(door, question.choices[i]);
     });
 
-    if (this.mode !== 'tutorial') this.events.onQuestion?.(question, { level, index: this.doorsDone, total: this.round.doors });
+    if (this.mode !== 'tutorial') this.events.onQuestion?.(question, {
+      level, index: this.doorsDone, total: this.continuousRun ? null : this.round.doors,
+    });
   }
 
   // Score near the doors so the reaction happens as the runner reaches the answer.
@@ -788,7 +806,7 @@ export class Game {
 
   report(correct, trick = false, move = null) {
     if (this.learning && !this.endless && Number.isInteger(this.row.question.learningStep)) {
-      this.learning = learnFromAnswer(this.age, this.gameId, this.learning, correct, this.row.question.learningStep);
+      this.learning = learnFromAnswer(this.age, this.gameId, this.learning, correct, this.row.question.learningStep, this.playMode);
     }
     this.events.onAnswer?.({
       learning: this.endless ? null : this.learning,
@@ -798,7 +816,9 @@ export class Game {
       question: this.row.question,
       score: this.score,
       results: [...this.results],
-      total: this.round.doors,
+      total: this.answerTotal,
+      playMode: this.playMode,
+      continuous: this.continuousRun,
       endless: this.endless,
       travel: this.row.travelTime, // seconds this row of doors took to arrive
     });
@@ -810,6 +830,11 @@ export class Game {
     this.score += 1;
     this.doorsDone += 1;
     this.results.push(true);
+    if (this.continuousRun) {
+      if (this.results.length > 6) this.results.shift();
+      this.runSpeedCredit = Math.min(CONFIG.gentleRun.maxSpeedIncrease / CONFIG.gentleRun.speedPerCorrect,
+        (this.runSpeedCredit ?? 0) + 1);
+    }
     if (this.score % CONFIG.correctPerSpeedStep === 0) this.speedSteps += 1;
 
     door.opening = true;
@@ -817,7 +842,7 @@ export class Game {
     this.drawSign(door, row.question.answer, 'signRight');
     this.popSparks(LANE_X[row.chosen], 1.6, this.runnerZ - 0.6, 1.25);
     // Mostly a jump and a spin; every so often a special trick (a backflip, a dance...).
-    const trick = this.score % CONFIG.trickEvery === 0 && (this.endless || this.doorsDone < this.round.doors);
+    const trick = this.score % CONFIG.trickEvery === 0 && (this.endless || this.continuousRun || this.doorsDone < this.round.doors);
     const move = this.character.react(trick ? 'trick' : 'cheer');
     this.waitForFeedback = false;
     row.feedbackDelay = trick ? CONFIG.gapAfterTrick : CONFIG.gapAfterCorrect;
@@ -832,13 +857,17 @@ export class Game {
     this.report(true, trick, move);
   }
 
-  // A wrong door bumps the runner back and shows the right door. In an ordinary run that is
-  // all. An endless run ends right there, at the first miss.
+  // A wrong door bumps the runner back and shows the right door. Both home-screen
+  // play styles continue. Only the advanced Challenge ends at the first miss.
   answeredWrong() {
     const row = this.row;
     const q = row.question;
     this.doorsDone += 1;
     this.results.push(false);
+    if (this.continuousRun) {
+      if (this.results.length > 6) this.results.shift();
+      this.runSpeedCredit = Math.max(0, (this.runSpeedCredit ?? 0) - CONFIG.gentleRun.easeAfterMiss);
+    }
     this.speedSteps = Math.max(0, this.speedSteps - CONFIG.speedStepsLostOnMiss);
 
     this.drawSign(this.doors[row.chosen], q.choices[row.chosen], 'signWrong');
@@ -860,8 +889,8 @@ export class Game {
     this.report(false);
   }
 
-  // The run is over. After the last door of an ordinary run: confetti and a happy dance.
-  // After the miss that ends an endless run: confetti for the score, but no dance.
+  // Pick doors and a voluntarily finished Run & choose session get a full dance.
+  // The advanced Challenge has a brief finish after its first miss.
   startFinish() {
     this.mode = 'finishing';
     this.finishTimer = 0;
@@ -871,7 +900,7 @@ export class Game {
       this.pushedBack = false;
       this.startDance();
     }
-    this.events.onFinishing?.({ score: this.score, total: this.round.doors, endless: this.endless });
+    this.events.onFinishing?.({ score: this.score, total: this.answerTotal, endless: this.endless });
   }
 
   // --- Every frame ----------------------------------------------------------
@@ -886,7 +915,8 @@ export class Game {
 
   update(dt) {
     const playing = this.mode === 'running' || this.mode === 'finishing' || (this.mode === 'tutorial' && this.playMode === 'pick');
-    const travel = this.row.state === 'none' ? this.travelTime() : (this.row.travelTime ?? this.travelTime());
+    const travel = this.continuousRun ? this.travelTime() * (CONFIG.ageEase[this.age]?.slower ?? 1)
+      : this.row.state === 'none' ? this.travelTime() : (this.row.travelTime ?? this.travelTime());
     const targetSpeed = this.dancers.length || (this.mode === 'tutorial' && this.playMode !== 'pick') ? 0
       : playing ? CONFIG.spawnDistance / travel : IDLE_SPEED;
     this.speed += (targetSpeed - this.speed) * Math.min(1, dt * 2.5);
@@ -969,7 +999,7 @@ export class Game {
       if (this.gapTimer > 0) return;
       // Let the voice finish what it is saying before the next doors come, within reason.
       if (!this.endless && this.waitForFeedback && this.gapTimer > -CONFIG.maxWaitForVoice && this.events.isSpeaking?.()) return;
-      if (!this.endless && this.doorsDone >= this.round.doors) this.startFinish();
+      if (!this.endless && !this.continuousRun && this.doorsDone >= this.round.doors) this.startFinish();
       else this.nextQuestion();
       return;
     }
@@ -1055,7 +1085,8 @@ export class Game {
       this.events.onRunEnd?.({
         endless: this.endless,
         score: this.score,
-        total: this.round.doors,
+        total: this.answerTotal,
+        continuous: this.continuousRun,
         level: this.level,
         results: [...this.results],
       });

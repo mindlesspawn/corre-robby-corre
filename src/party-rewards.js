@@ -3,12 +3,11 @@ export const PARTY_POP_END = 13.8;
 const LIFE = 3.2;
 
 // A short bonus frenzy: six big bubbles drift away and keep replenishing.
-// An already-popped bubble can never give a second star.
+// Each bubble pops once. There is no score or collection.
 export class PartyBubbles {
   constructor() {
     this.nextId = 0;
     this.slots = Array.from({ length: 6 }, (_, slot) => this.bubble(PARTY_POP_START + slot * 0.2));
-    this.collected = 0;
   }
 
   bubble(availableAt) {
@@ -20,12 +19,11 @@ export class PartyBubbles {
       : bubble && time >= bubble.expiresAt ? this.bubble(time + 0.06) : bubble);
   }
 
-  collect(id, time) {
+  pop(id, time) {
     if (!Number.isInteger(id) || id < 0 || !Number.isFinite(time) || time >= PARTY_POP_END) return -1;
     const slot = this.slots.findIndex(bubble => bubble?.id === id && time >= bubble.availableAt && time < bubble.expiresAt);
     if (slot < 0) return -1;
     this.slots[slot] = this.bubble(time + 0.22);
-    this.collected++;
     return slot;
   }
 }

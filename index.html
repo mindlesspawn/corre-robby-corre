@@ -32,10 +32,6 @@
     <div id="hud" class="hud" hidden>
       <div class="hud-row">
         <div class="pill" data-t-label="labelScore"><span aria-hidden="true" data-emoji="⭐"></span> <span id="score">0</span></div>
-        <div id="party-bank" class="party-bank" role="status" aria-live="polite" hidden>
-          <small data-t="myStars"></small>
-          <div><span aria-hidden="true" data-emoji="⭐"></span><strong id="party-star-count">0</strong></div>
-        </div>
         <div class="hud-buttons">
           <button id="btn-mute" class="icon-btn" type="button" data-t-label="soundControls" aria-haspopup="dialog"></button>
           <button id="btn-pause" class="icon-btn" type="button" data-t-label="labelPause">
@@ -222,7 +218,6 @@
           <span data-t="scoreBefore"></span><strong id="over-score">0</strong><span data-t="scoreAfter"></span>
         </p>
         <!-- A sticker for completing a round, independent of difficulty. -->
-        <div id="over-party-stars" hidden></div>
         <div id="over-sticker" class="over-sticker" aria-hidden="true" hidden></div>
         <p id="over-level" class="over-level" hidden></p>
         <div id="over-unlock" class="unlock" hidden>
@@ -273,6 +268,7 @@
         <h2 data-t="paused"></h2>
         <button id="btn-resume" class="big-btn go-btn" type="button" data-t="resume"></button>
         <div class="button-row">
+          <button id="btn-finish-run" class="small-btn" type="button" data-t="finishRun" hidden></button>
           <button id="btn-pause-home" class="small-btn" type="button" data-t="home"></button>
         </div>
         <button class="small-btn sound-btn mute-button" type="button"></button>
