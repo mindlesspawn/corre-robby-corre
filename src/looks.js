@@ -162,6 +162,7 @@ export function buildCharacter(def) {
   let blinkFor = 0;
 
   function stand() {
+    reaction.scale.set(1, 1, 1);
     reaction.position.set(0, 0, 0);
     reaction.rotation.set(0, 0, 0);
     flipper.rotation.set(0, 0, 0);
@@ -200,6 +201,13 @@ export function buildCharacter(def) {
     const weight = poseWeight(s, duration);
 
     switch (kind) {
+      case 'tap': {
+        const bop = Math.sin(Math.min(1, s / duration) * Math.PI);
+        reaction.scale.set(1 + bop * 0.045, 1 - bop * 0.06, 1 + bop * 0.045);
+        reaction.position.y = bop * 0.07;
+        reaction.rotation.z = Math.sin(s * 20) * 0.035 * bop;
+        break;
+      }
       case 'cheer': {
         const p = Math.min(1, s / 0.6);
         reaction.position.y = Math.sin(Math.PI * p) * 0.9;

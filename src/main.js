@@ -6,6 +6,7 @@ import './style.css';
 import { COLORS, CONFIG, roundRules } from './config.js';
 import { CHARACTERS } from './characters.js';
 import { Game } from './game.js';
+import { GamePointerInput } from './pointer-input.js';
 import { renderThumbnails } from './looks.js';
 import { preloadModels } from './model-looks.js';
 import { SCENERY } from './scenery.js';
@@ -731,6 +732,7 @@ const gameEvents = {
     $('btn-party-next').hidden = time < 5;
   },
   onPartyJump() { sfx.trick(); },
+  onCharacterTap() { sfx.bop(); },
   onPartyFinale() {
     $('dance-title').textContent = t.partyFinale;
     replay($('dance-title'), 'finale');
@@ -1223,33 +1225,16 @@ function wireTouch() {
     document.addEventListener(type, wake, { capture: true, passive: true });
   }
 
-  // Tap a lane to go there, or swipe left or right to move one lane.
-  let press = null;
-  el.canvas.addEventListener('pointerdown', (event) => {
-    press = { id: event.pointerId, x: event.clientX, y: event.clientY, swiped: false };
+  // Answer gestures are tied to their visible target and originating question.
+  const pointerInput = new GamePointerInput(game);
+  el.canvas.addEventListener('pointerdown', event => {
+    pointerInput.down(event);
+    if (event.button === 0) el.canvas.setPointerCapture(event.pointerId);
   });
-  el.canvas.addEventListener('pointermove', (event) => {
-    if (!press || event.pointerId !== press.id || press.swiped) return;
-    const dx = event.clientX - press.x;
-    const dy = event.clientY - press.y;
-    if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-      press.swiped = true;
-      if (screen === 'play' || screen === 'tutorial') game.moveLane(Math.sign(dx));
-    }
-  });
-  el.canvas.addEventListener('pointerup', (event) => {
-    if (!press || event.pointerId !== press.id) return;
-    const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y);
-    if (!press.swiped && moved < 22 && (screen === 'play' || screen === 'tutorial')) {
-      if (game.mode === 'finishing') game.celebrateTap();
-      else game.tapAt(press.x, press.y);
-    }
-    press = null;
-  });
-  el.canvas.addEventListener('pointercancel', () => {
-    press = null;
-  });
-
+  el.canvas.addEventListener('pointermove', event => pointerInput.move(event));
+  el.canvas.addEventListener('pointerup', event => pointerInput.up(event));
+  el.canvas.addEventListener('pointercancel', event => pointerInput.cancel(event));
+  el.canvas.addEventListener('lostpointercapture', event => pointerInput.cancel(event));
   // Arrows choose an adjacent lane; 1/2/3 pick any door, and Space picks straight ahead.
   window.addEventListener('keydown', (event) => {
     if (screen !== 'play' && screen !== 'tutorial') return;

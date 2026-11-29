@@ -247,6 +247,8 @@ export class Game {
         texture,
         frameMaterial,
         panelMaterial,
+        tapMeshes: [panel, ...door.children.filter(child => child.isMesh)],
+        signTarget: signBack,
         materials: [frameMaterial, panelMaterial, knobMaterial, signMaterial],
         opening: false,
         open: 0,
@@ -435,6 +437,7 @@ export class Game {
   // --- Starting, stopping, pausing --------------------------------------------
 
   resetRun() {
+    this.inputVersion = (this.inputVersion ?? 0) + 1;
     this.clearDance();
     this.score = 0;
     this.doorsDone = 0;
@@ -556,6 +559,7 @@ export class Game {
 
   pause() {
     if (!['running', 'finishing', 'tutorial'].includes(this.mode)) return false;
+    this.inputVersion = (this.inputVersion ?? 0) + 1;
     this.modeBeforePause = this.mode;
     this.mode = 'paused';
     return true;
@@ -574,6 +578,7 @@ export class Game {
     const tutorialPick = this.mode === 'tutorial' && this.playMode === 'pick';
     if (tutorialPick && this.tutorialStep !== 'tap') return false;
     const choosing = this.mode === 'running' && this.waitsForChoice;
+    if ((choosing || tutorialPick) && input === 'swipe') return false;
     if (choosing && (this.row.state !== 'approach' || this.row.committed)) return false;
     const lane = clamp(Math.round(index), 0, LANE_X.length - 1);
     // Choosing the door directly ahead counts too; merely standing there never does.
@@ -606,31 +611,42 @@ export class Game {
     return this.setLane(this.lane + direction, input);
   }
 
-  // A tap picks the lane under the finger: a door if the finger is on one,
-  // otherwise the spot on the belt, otherwise the left/middle/right third of the screen.
-  tapAt(clientX, clientY) {
+  // Only visible geometry is a target. Sky, scenery, floor and gaps have no answer.
+  tapTarget(clientX, clientY) {
+    if (!['running', 'tutorial'].includes(this.mode)) return null;
     const rect = this.canvas.getBoundingClientRect();
     const across = (clientX - rect.left) / rect.width;
     const down = (clientY - rect.top) / rect.height;
+    if (across < 0 || across > 1 || down < 0 || down > 1) return null;
+    this.camera.updateMatrixWorld();
+    this.row.group.updateMatrixWorld(true);
+    this.character.root.updateMatrixWorld(true);
     this.raycaster.setFromCamera(new THREE.Vector2(across * 2 - 1, -(down * 2 - 1)), this.camera);
-    const { origin, direction } = this.raycaster.ray;
-
-    const laneAt = (x) => clamp(Math.round(x / CONFIG.laneWidth) + 1, 0, LANE_X.length - 1);
-    const reach = BELT_HALF + 0.8;
-
-    if (this.row.state === 'approach' && direction.z < 0) {
-      const t = (this.row.z - origin.z) / direction.z;
-      const y = origin.y + direction.y * t;
-      const x = origin.x + direction.x * t;
-      if (t > 0 && y >= 0 && y <= SIGN_TOP_Y + 0.2 && Math.abs(x) <= reach) return this.setLane(laneAt(x));
+    const characterMeshes = [];
+    this.character.root.traverseVisible(node => { if (node.isMesh) characterMeshes.push(node); });
+    const characterHit = this.raycaster.intersectObjects(characterMeshes, false)[0];
+    let closest = characterHit ? { kind: 'character', distance: characterHit.distance } : null;
+    if (this.row.state === 'approach' && this.row.group.visible && !this.row.locked && !this.row.committed) {
+      this.doors.forEach((door, lane) => {
+        const targets = [...door.tapMeshes, ...(door.signGroup.visible ? [door.signTarget] : [])];
+        const hit = this.raycaster.intersectObjects(targets, false)[0];
+        if (hit && (!closest || hit.distance < closest.distance)) closest = { kind: 'door', lane, distance: hit.distance };
+      });
     }
-    if (direction.y < 0) {
-      const t = -origin.y / direction.y;
-      const x = origin.x + direction.x * t;
-      const z = origin.z + direction.z * t;
-      if (z > FAR_Z && Math.abs(x) <= reach) return this.setLane(laneAt(x));
-    }
-    return this.setLane(Math.floor(clamp(across, 0, 0.999) * LANE_X.length));
+    return closest;
+  }
+
+  tapAt(clientX, clientY) {
+    const target = this.tapTarget(clientX, clientY);
+    if (target?.kind === 'character') return this.tapCharacter();
+    return target?.kind === 'door' && this.row.age >= 0.4 ? this.setLane(target.lane) : false;
+  }
+
+  tapCharacter() {
+    if (!['running', 'tutorial'].includes(this.mode) || this.inputLocked || this.row.locked || this.row.committed) return false;
+    this.character.react('tap');
+    this.events.onCharacterTap?.();
+    return true;
   }
 
   // --- Questions ------------------------------------------------------------
@@ -696,6 +712,7 @@ export class Game {
   }
 
   nextQuestion() {
+    this.inputVersion = (this.inputVersion ?? 0) + 1;
     // Endless runs pull questions at random from every level open to the child.
     const widest = Math.min(LEVELS - 1, Math.max(this.reached, CONFIG.endless.minSteps - 1));
     const level = this.endless ? Math.floor(Math.random() * (widest + 1)) : this.level;
@@ -721,6 +738,7 @@ export class Game {
     row.state = 'approach';
     row.locked = false;
     row.correct = false;
+    row.feedbackDelay = 0;
     this.inputLocked = false;
     row.group.visible = true;
     this.setRowFade(1);
@@ -789,6 +807,7 @@ export class Game {
     const trick = this.score % CONFIG.trickEvery === 0 && (this.endless || this.doorsDone < this.round.doors);
     const move = this.character.react(trick ? 'trick' : 'cheer');
     this.waitForFeedback = false;
+    row.feedbackDelay = trick ? CONFIG.gapAfterTrick : CONFIG.gapAfterCorrect;
     if (this.endless) {
       // Every right answer makes the belt faster.
       this.endlessTravel = Math.max(CONFIG.endless.minTravel, this.endlessTravel * CONFIG.endless.faster);
@@ -822,6 +841,7 @@ export class Game {
     }
     this.pushedBack = true;
     this.waitForFeedback = true;
+    row.feedbackDelay = CONFIG.gapAfterWrong;
     row.state = 'pushing';
     this.gapTimer = CONFIG.gapAfterWrong;
     this.report(false);
@@ -982,6 +1002,9 @@ export class Game {
       if (row.z > fadeFrom) {
         this.setRowFade(Math.max(0, row.fade - dt / fadeTime));
         if (row.fade <= 0) {
+          // The quiet beat begins after the answer leaves, not while it is still
+          // passing the character. Every child gets time to absorb the feedback.
+          if (!this.endless) this.gapTimer = row.feedbackDelay ?? 0;
           row.state = 'none';
           row.group.visible = false;
           this.inputLocked = false;

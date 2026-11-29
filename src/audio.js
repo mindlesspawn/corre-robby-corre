@@ -246,6 +246,10 @@ function tone({ freq, slideTo, start = 0, length = 0.15, type = 'sine', volume =
 }
 
 export const sfx = {
+  bop() {
+    // A tiny rounded cartoon impact, quieter than the success chime.
+    tone({ freq: 190, slideTo: 105, length: 0.075, type: 'triangle', volume: 0.12 });
+  },
   tap() {
     tone({ freq: 440, length: 0.06, type: 'triangle', volume: 0.12 });
   },

@@ -81,9 +81,9 @@ export const CONFIG = {
 
   // --- Pauses between questions (seconds) ----------------------------------
   // Wrong answers also wait for the spoken correction; correct ones move on promptly.
-  gapAfterCorrect: 0.12,
+  gapAfterCorrect: 0.6,
   gapAfterTrick: 1.25, // room for the special third-answer move
-  gapAfterWrong: 1.6, // longer, so the right door can be seen
+  gapAfterWrong: 1.2, // measured after the door clears; speech can hold this longer
 };
 
 // Round lengths and thresholds are playtesting choices, not developmental norms.

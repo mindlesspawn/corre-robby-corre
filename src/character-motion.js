@@ -56,6 +56,7 @@ export function partyMotion(time) {
 }
 
 export const MOVE_SECONDS = {
+  tap: 0.38,
   cheer: 1, flip: 1.15, bigspin: 1.15, dance: 1.2, oops: 1.5,
   wave: 1.25, nod: 0.85, curious: 1.2, stomp: 1.25,
   wiggle: 1.2, pounce: 1.25, twirl: 1.25, curtsy: 1.25,

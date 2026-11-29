@@ -22,6 +22,10 @@ Choose a character, activity, approximate age, and play style, then press Play. 
 
 Pick doors is the default and waits for a deliberate answer. Run & choose keeps the approaching gates. Each mode has its own untimed, skippable tutorial; practice and Endless do not change adaptive learning history.
 
+Answer taps must start and end on the same visible door or sign after its entrance settles. The ground, sky and scenery never choose a lane. Rapid repeated tapping, multiple fingers, and touches held across questions are ignored; a fresh tap works after a short pause. Swipes steer only in Run & choose. The character itself is a separate target: tapping it during a waiting question produces a tiny squash-and-bounce and a quiet cartoon bop, with no score or learning effect. These taps cannot interrupt answer feedback.
+
+After an answered door clears, ordinary correct answers now leave a 0.6-second beat and mistakes 1.2 seconds, with additional time for a spoken correction when necessary. The character keeps running throughout.
+
 `src/learning.js` orders the existing question templates into a shared path for each subject. Age chooses a starting point and minimum practice: 24 correct answers at age 3, 12 at age 4, 9 at age 5, and 6 at age 6+. Advancement also requires two correct next-step trial questions and at least five successes in the last six attempts, so actual practice can take longer. Trials appear among familiar tasks; one miss brings easier review, repeated misses step back. Age is not a permanent ceiling. These thresholds are playtesting choices, not a developmental assessment.
 
 Learning is saved after each regular answer, separately by age and activity, and shared by both play styles. Existing points and stickers are preserved. Saves without learning history start with the age's warm-up. Two children of the same age still share progress on this device; this is not a named-profile system. Erasing an age's progress also erases its learning history.

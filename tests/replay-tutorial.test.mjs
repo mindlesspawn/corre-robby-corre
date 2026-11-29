@@ -73,8 +73,8 @@ test('a deliberate same-lane tap runs through that answer exactly once and the n
   assert.equal(game.score, 1, 'no choice carries over to the next question');
 });
 
-test('tap, swipe and keyboard commit the chosen lane, including a wrong answer', () => {
-  for (const input of ['tap', 'swipe', 'keyboard']) {
+test('tap and keyboard commit the chosen lane, including a wrong answer', () => {
+  for (const input of ['tap', 'keyboard']) {
     const { game, advance } = practiceGame();
     assert.equal(input === 'tap' ? game.setLane(0, input) : game.moveLane(-1, input), true);
     assert.equal(game.lane, 0);
@@ -178,13 +178,17 @@ test('correct feedback never waits for speech, but a mistake keeps time for its 
     game.events.onQuestion = () => next++;
     game.setLane(correct ? 1 : 0);
     advance(1.8);
-    assert.equal(next, correct ? 1 : 0);
+    assert.equal(next, 0, 'feedback has time to land before the next question');
     assert.equal(game.doorsDone, 1);
+    if (correct) {
+      advance(1.2);
+      assert.equal(next, 1, 'correct answers still progress even if speech is stuck');
+    }
     if (!correct) {
       advance(1);
       assert.equal(next, 0, 'still listening to the correction');
       voice.busy = false;
-      advance(0.1);
+      advance(1.3);
       assert.equal(next, 1);
     }
   }
