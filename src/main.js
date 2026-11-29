@@ -1120,6 +1120,14 @@ function slideVolume(slider) {
 // --- Wiring ----------------------------------------------------------------------------
 
 function wireButtons() {
+  window.addEventListener('android-back', (event) => {
+    if (el.soundDialog.open) el.soundDialog.close();
+    else if (screen === 'play' || screen === 'tutorial') pauseRun();
+    else if (screen === 'support') show('settings');
+    else if (['settings', 'scores', 'over', 'pause'].includes(screen)) goHome();
+    else return; // At Home, let Android put the app in the background.
+    event.preventDefault();
+  });
   $('btn-tutorial').addEventListener('click', () => startTutorial(false));
   $('btn-tutorial-skip').addEventListener('click', finishTutorial);
   $('btn-tutorial-done').addEventListener('click', finishTutorial);

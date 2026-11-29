@@ -264,6 +264,8 @@ For the iOS app this will need another look: Apple's rules for children's apps a
 
 The game is also set up to be an iPhone and iPad app, made from the same files as the website. `npm run ios` puts the newest game into the app. The steps for the Mac, and what is and is not done yet, are in [IOS.md](IOS.md). The draft App Store listing is in [store/app-store-listing.md](store/app-store-listing.md), and the privacy page is at <https://mindlesspawn.github.io/corre-robby-corre/privacy.html>.
 
+The Android project uses the same game. `npm run android` synchronizes it for Android Studio and verifies the offline assets. Google Play setup, signing, testing and outstanding release work are in [ANDROID.md](ANDROID.md), with a bilingual [Play listing draft](store/google-play-listing.md). Android tips are not enabled yet.
+
 ## Play it from this computer
 
 Start the game from this folder:

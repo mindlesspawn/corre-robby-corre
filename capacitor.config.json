@@ -3,6 +3,13 @@
   "appName": "corre, robby, corre",
   "webDir": "dist",
   "backgroundColor": "#9ad8ff",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  },
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false
