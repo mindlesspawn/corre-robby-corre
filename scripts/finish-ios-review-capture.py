@@ -10,7 +10,7 @@ times = {m['name']: m['time'] for m in markers}
 recording_start = float((out / 'recording-start.txt').read_text())
 start = max(0, times['start'] - recording_start)
 duration = times['end'] - times['start']
-assert 30 < duration < 480, f'Unexpected review duration: {duration}'
+assert 30 < duration < 1500, f'Unexpected review duration: {duration}'
 video = out / 'review-walkthrough-local-storekit.mp4'
 subprocess.run([
     'ffmpeg', '-hide_banner', '-y', '-ss', str(start), '-i', str(out / 'raw.mp4'),

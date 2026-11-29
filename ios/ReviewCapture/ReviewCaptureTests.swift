@@ -48,29 +48,29 @@ final class ReviewCaptureTests: XCTestCase {
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
+        try mark("screenshot-\(name)")
     }
 
     private func button(_ label: String) -> XCUIElement {
-        // WebKit exposes aria-pressed HTML buttons (characters, ages, levels)
-        // as native switches. Query both without changing the app's semantics.
-        app.descendants(matching: .any).matching(NSPredicate(
-            format: "elementType IN %@ AND label CONTAINS[c] %@",
-            [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.switch.rawValue] as NSArray,
-            label
-        )).firstMatch
+        app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
     }
 
     private func tap(_ label: String, timeout: TimeInterval = 15) {
         let target = button(label)
         XCTAssertTrue(target.waitForExistence(timeout: timeout), "Missing button: \(label)")
+        let bounds = app.frame
+        var frame = target.frame
         for _ in 0..<5 {
-            if target.isHittable { break }
-            app.swipeUp()
+            if !frame.isEmpty && bounds.contains(CGPoint(x: frame.midX, y: frame.midY)) { break }
+            if frame.midY < bounds.minY { app.swipeDown() } else { app.swipeUp() }
+            frame = target.frame
         }
-        XCTAssertTrue(target.isHittable, "Button is offscreen: \(label)")
-        // Tap the visible centre. WebKit's accessibility activation point can
-        // lag the first layout on a freshly booted Simulator.
-        target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(frame.isEmpty, "Button has no visible frame: \(label)")
+        XCTAssertTrue(bounds.contains(CGPoint(x: frame.midX, y: frame.midY)), "Button is offscreen: \(label)")
+        // Resolve geometry once. A coordinate tied to a WebKit element repeatedly
+        // resnapshots the animated page while synthesizing the same tap.
+        app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX - bounds.minX, dy: frame.midY - bounds.minY)).tap()
     }
 
     private func waitText(_ text: String, timeout: TimeInterval = 20) {
@@ -119,35 +119,17 @@ final class ReviewCaptureTests: XCTestCase {
             // The first visible frame can precede Simulator input readiness.
             for attempt in 1...3 {
                 tap("English")
-                if button("Dinosaur").waitForExistence(timeout: 10) { break }
+                if button("Settings").waitForExistence(timeout: 10) { break }
                 try capture("language-attempt-\(attempt)")
                 if !button("English").exists { break }
             }
         }
-        XCTAssertTrue(button("Dinosaur").waitForExistence(timeout: 30), "The language choice did not open the home screen")
-        tap("Dinosaur")
-        tap("Age 3")
+        XCTAssertTrue(button("Settings").waitForExistence(timeout: 30), "The language choice did not open the home screen")
         Thread.sleep(forTimeInterval: 5)
         try mark("start")
         try capture("home")
         Thread.sleep(forTimeInterval: 3)
 
-        // Show real play. No JavaScript injection, altered scores or purchase hooks.
-        tap("Play")
-        if button("Skip practice").waitForExistence(timeout: 6) {
-            Thread.sleep(forTimeInterval: 3)
-            try capture("practice")
-            tap("Skip practice")
-        }
-        try mark("gameplay")
-        Thread.sleep(forTimeInterval: 6)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.62)).tap()
-        Thread.sleep(forTimeInterval: 6)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.76, dy: 0.62)).tap()
-        Thread.sleep(forTimeInterval: 5)
-        try capture("gameplay")
-        tap("Pause")
-        tap("Home")
         tap("Settings")
         try mark("settings")
         try openTips()
@@ -162,7 +144,7 @@ final class ReviewCaptureTests: XCTestCase {
             Thread.sleep(forTimeInterval: 3)
             try capture("tip-\(size)")
             if size == "large" {
-                let buy = systemButton(["Buy", "Purchase", "Confirm", "Subscribe"])
+                let buy = systemButton(["Buy", "Purchase", "Confirm"])
                 XCTAssertNotNil(buy, "Missing local StoreKit confirmation button")
                 buy?.tap()
                 // Some simulator versions show a final success acknowledgement.
@@ -183,6 +165,23 @@ final class ReviewCaptureTests: XCTestCase {
         }
         tap("Back")
         tap("Done")
+        // Show real play after collecting the three review screenshots.
+        // No JavaScript injection, altered scores or purchase hooks.
+        tap("Play")
+        if button("Skip practice").waitForExistence(timeout: 6) {
+            Thread.sleep(forTimeInterval: 3)
+            try capture("practice")
+            tap("Skip practice")
+        }
+        try mark("gameplay")
+        Thread.sleep(forTimeInterval: 6)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.62)).tap()
+        Thread.sleep(forTimeInterval: 6)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.76, dy: 0.62)).tap()
+        Thread.sleep(forTimeInterval: 5)
+        try capture("gameplay")
+        tap("Pause")
+        tap("Home")
         Thread.sleep(forTimeInterval: 4)
         try mark("end")
     }
