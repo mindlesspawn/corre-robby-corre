@@ -51,7 +51,13 @@ final class ReviewCaptureTests: XCTestCase {
     }
 
     private func button(_ label: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
+        // WebKit exposes aria-pressed HTML buttons (characters, ages, levels)
+        // as native switches. Query both without changing the app's semantics.
+        app.descendants(matching: .any).matching(NSPredicate(
+            format: "elementType IN %@ AND label CONTAINS[c] %@",
+            [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.switch.rawValue] as NSArray,
+            label
+        )).firstMatch
     }
 
     private func tap(_ label: String, timeout: TimeInterval = 15) {

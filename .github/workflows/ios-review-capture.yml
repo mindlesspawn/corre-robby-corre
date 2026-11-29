@@ -32,6 +32,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run ios
+      - name: Restore native build cache
+        id: native-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: build/ios-review-derived
+          key: ios-review-xcode26.3-${{ hashFiles('package-lock.json', 'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/*.swift') }}
       - name: Prepare isolated capture target
         run: |
           if ! ruby -e "require 'xcodeproj'"; then
@@ -52,6 +58,14 @@ jobs:
           name: ios-review-materials
           path: |
             build/ios-review-output/
+            '!build/ios-review-output/ReviewCapture.xcresult/**'
+            '!build/ios-review-output/diagnostics/**'
             build/ios-review-inputs/Tips.storekit
           if-no-files-found: warn
           retention-days: 14
+      - name: Save native build cache
+        if: always() && steps.native-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: build/ios-review-derived
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}

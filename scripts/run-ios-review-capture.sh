@@ -61,6 +61,7 @@ finish() {
   xcrun simctl io "$DEVICE" screenshot "$OUT/final-simulator.png" || true
   if [ -d "$OUT/ReviewCapture.xcresult" ]; then
     xcrun xcresulttool export diagnostics --path "$OUT/ReviewCapture.xcresult" --output-path "$OUT/diagnostics" || true
+    find "$OUT/diagnostics" -name 'StandardOutputAndStandardError*.txt' -exec cp {} "$OUT/" \; || true
   fi
 }
 trap finish EXIT
