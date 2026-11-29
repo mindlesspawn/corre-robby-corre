@@ -18,7 +18,7 @@ Pick a game on the start screen.
 
 ## Age, quiet difficulty changes, and rewards
 
-Choose a character, activity, approximate age, and play style, then press Play. Children do not select numbered levels or face a pass/fail gate. The home screen shows a passive collection of earned stickers; Play again continues the same activity.
+Choose a character, activity, approximate age group (3–4, 4–5 or 5–6), and play style, then press Play. New players start with 4–5 selected; returning players keep their group. Children do not select numbered levels or face a pass/fail gate. The home screen shows a passive collection of earned stickers; Play again continues the same activity.
 
 Pick doors is the default and waits for a deliberate answer. Run & choose keeps the approaching gates. Each mode has its own untimed, skippable tutorial; practice and Endless do not change adaptive learning history.
 
@@ -26,9 +26,9 @@ Answer taps must start and end on the same visible door or sign after its entran
 
 After an answered door clears, ordinary correct answers now leave a 0.6-second beat and mistakes 1.2 seconds, with additional time for a spoken correction when necessary. The character keeps running throughout.
 
-`src/learning.js` orders the existing question templates into a shared path for each subject. Age chooses a starting point and minimum practice: 24 correct answers at age 3, 12 at age 4, 9 at age 5, and 6 at age 6+. Advancement also requires two correct next-step trial questions and at least five successes in the last six attempts, so actual practice can take longer. Trials appear among familiar tasks; one miss brings easier review, repeated misses step back. Age is not a permanent ceiling. These thresholds are playtesting choices, not a developmental assessment.
+`src/learning.js` orders the existing question templates into a shared path for each subject. The age group chooses a starting point and minimum practice: 24 correct answers for 3–4, 12 for 4–5, and 9 for 5–6. Advancement also requires two correct next-step trial questions and at least five successes in the last six attempts, so actual practice can take longer. Trials appear among familiar tasks; one miss brings easier review, repeated misses step back. Age is not a permanent ceiling. These thresholds are playtesting choices, not a developmental assessment.
 
-Learning is saved after each regular answer, separately by age and activity, and shared by both play styles. Existing points and stickers are preserved. Saves without learning history start with the age's warm-up. Two children of the same age still share progress on this device; this is not a named-profile system. Erasing an age's progress also erases its learning history.
+Learning is saved after each regular answer, separately by age group and activity, and shared by both play styles. Existing points and stickers are preserved. The previous ages 3, 4 and 5 map to 3–4, 4–5 and 5–6. Old 6+ saves join 5–6: each activity keeps the larger sticker collection and the history with more answered questions, without combining mastery credits. This migration runs once; erasing the group also clears its retained old history. Saves without learning history start with the group's warm-up. Two children in the same age group still share progress on this device; this is not a named-profile system.
 
 Each round is six questions. Completing a round earns the next sticker in that activity's ten-sticker collection. Stickers do not control difficulty. Scenery cycles with practice, even after the collection is complete.
 

@@ -89,8 +89,8 @@ const es = {
   },
 
   // The age buttons on the start screen.
-  ages: { 3: '3 años', 4: '4 años', 5: '5 años', 6: '6+ años' },
-  labelAge: 'Edad aproximada',
+  ages: { 3: '3–4 años', 4: '4–5 años', 5: '5–6 años' },
+  labelAge: 'Grupo de edad aproximada',
 
   // The ten levels of the chosen game.
   labelLevels: 'Niveles',
@@ -138,9 +138,9 @@ const es = {
   eraseText: '¿Qué quieres borrar? Lo que borres no se puede recuperar.',
   eraseLevelsAge: (age) => `Progreso de ${age}`,
   eraseLevelsAgeAsk: (age) =>
-    `¿Borrar el aprendizaje y los premios de todos los juegos para ${age}? Las otras edades no cambian.`,
-  eraseLevelsAll: 'Progreso de todas las edades',
-  eraseLevelsAllAsk: '¿Borrar el aprendizaje y los premios de todos los juegos, para todas las edades?',
+    `¿Borrar el aprendizaje y los premios de todos los juegos para ${age}? Los otros grupos de edad no cambian.`,
+  eraseLevelsAll: 'Progreso de todos los grupos de edad',
+  eraseLevelsAllAsk: '¿Borrar el aprendizaje y los premios de todos los juegos, para todos los grupos de edad?',
   eraseScores: 'Récords de Sin fin',
   eraseScoresAsk: '¿Borrar todos los récords de Sin fin? El aprendizaje no cambia.',
   eraseAll: 'Todo, para empezar de cero',
@@ -344,8 +344,8 @@ const en = {
     patterns: 'Patterns',
   },
 
-  ages: { 3: 'Age 3', 4: 'Age 4', 5: 'Age 5', 6: 'Age 6+' },
-  labelAge: 'Approximate age',
+  ages: { 3: 'Ages 3–4', 4: 'Ages 4–5', 5: 'Ages 5–6' },
+  labelAge: 'Approximate age group',
 
   labelLevels: 'Levels',
   levelLabel: (n) => `Level ${n}`,
@@ -389,9 +389,9 @@ const en = {
   eraseText: 'What do you want to erase? Erased things cannot be brought back.',
   eraseLevelsAge: (age) => `Progress for ${age.toLowerCase()}`,
   eraseLevelsAgeAsk: (age) =>
-    `Erase the learning progress and stickers of every game for ${age.toLowerCase()}? The other ages do not change.`,
-  eraseLevelsAll: 'Progress for every age',
-  eraseLevelsAllAsk: 'Erase the learning progress and stickers of every game, for every age?',
+    `Erase the learning progress and stickers of every game for ${age.toLowerCase()}? The other age groups do not change.`,
+  eraseLevelsAll: 'Progress for every age group',
+  eraseLevelsAllAsk: 'Erase the learning progress and stickers of every game, for every age group?',
   eraseScores: 'Endless high scores',
   eraseScoresAsk: 'Erase all the endless high scores? Learning progress does not change.',
   eraseAll: 'Everything, to start over',

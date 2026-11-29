@@ -3,7 +3,7 @@
 // The rounded letters, bundled with the game so they also work with no internet.
 import '@fontsource-variable/fredoka';
 import './style.css';
-import { COLORS, CONFIG, roundRules } from './config.js';
+import { AGE_GROUPS, COLORS, CONFIG, roundRules } from './config.js';
 import { CHARACTERS } from './characters.js';
 import { Game } from './game.js';
 import { GamePointerInput } from './pointer-input.js';
@@ -13,7 +13,7 @@ import { SCENERY } from './scenery.js';
 import { previewCharacter, stopCharacterPreview, selectCharacterPreview } from './character-preview.js';
 import { faceParts, faceSpot } from './faces.js';
 import { emojiPicture, preloadEmoji, withPictures, write } from './emoji.js';
-import { AGES, FINGERS, GAMES, ITEMS, LEVELS, SHAPES, THINGS, gamesFor, stickerFor } from './questions.js';
+import { FINGERS, GAMES, ITEMS, LEVELS, SHAPES, THINGS, gamesFor, stickerFor } from './questions.js';
 import { store } from './storage.js';
 import { hasNativeTips, nativeApp, makeTipSession } from './tips.js';
 import { setMuted, setSoundVolumes, voiceLevel, sfx, unlockAudio } from './audio.js';
@@ -221,12 +221,11 @@ function renderGames() {
   );
 }
 
-// The age picker. Each age has its own steps in every game (see src/questions.js) and
-// its own saved progress, so picking the age is all it takes to hand the game to another child.
+// Each age group sets a starting point and keeps its own adaptive progress.
 function renderAges() {
   const current = store.age();
   el.ages.replaceChildren(
-    ...AGES.map((age) => {
+    ...AGE_GROUPS.map((age) => {
       const button = tag('button', 'age-btn', t.ages[age] ?? String(age));
       button.type = 'button';
       button.classList.toggle('selected', age === current);

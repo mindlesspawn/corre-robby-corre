@@ -41,7 +41,8 @@ export function shuffle(list) {
   return out;
 }
 
-// The age groups on the start screen. 6 means six and older.
+// Source question banks, including the older bank used later in the adaptive path.
+// The three selectable age groups are defined separately in config.js.
 export const AGES = [3, 4, 5, 6];
 
 // How many levels each game has for each age.

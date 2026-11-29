@@ -3,8 +3,8 @@
 // readRaw() and writeRaw() are the only two functions that touch the device. On the
 // website they use the browser's storage; inside the iOS app they use the phone's own.
 
-import { CONFIG, playModeOrDefault } from './config.js';
-import { AGES, GAME_IDS, LEVELS, ageOrDefault, gameOrDefault } from './questions.js';
+import { AGE_GROUPS, CONFIG, ageGroupOrDefault, playModeOrDefault } from './config.js';
+import { AGES, GAME_IDS, LEVELS, gameOrDefault } from './questions.js';
 import { t } from './text.js';
 import { AUDIO_DEFAULTS, restoreVolumes } from './audio-settings.js';
 import { cleanLearning, restoreLearning } from './learning.js';
@@ -30,7 +30,8 @@ const DEFAULTS = {
   language: '', // empty means: use the starting language from config.js
   pace: '', // belt speed: 'slow', 'normal' or 'fast'; empty means the starting speed from config.js
   game: '', // empty means: use the starting game from config.js
-  age: 0, // the age picked on the start screen: 3, 4, 5 or 6 (six and older); 0 means the one in config.js
+  age: 0, // group: 3 = 3–4, 4 = 4–5, 5 = 5–6; 0 uses the default in config.js
+  ageGroupsVersion: 1,
   cleared: {}, // how many levels are cleared in each game, kept apart for each age: { 3: { numbers: 4 } }
   tutorialAges: {}, // completed movement practice, separately for each age sharing this device
   playMode: CONFIG.playMode,
@@ -104,6 +105,27 @@ function cleanCleared(saved) {
   return cleared;
 }
 
+function migrateAgeGroups(saved) {
+  if (saved.ageGroupsVersion === 1) return saved;
+  const cleared = cleanCleared(saved.cleared);
+  const learning = { ...saved.learning, 5: { ...saved.learning?.[5] } };
+  for (const id of GAME_IDS) {
+    cleared[5][id] = Math.max(cleared[5][id], cleared[6][id]);
+    // Keep the most-practised history intact rather than adding mastery credits
+    // from two profiles. The original age-six data remains in the save as well.
+    const older = saved.learning?.[6]?.[id];
+    const current = saved.learning?.[5]?.[id];
+    if (wholeNumber(older?.answered) > wholeNumber(current?.answered)) learning[5][id] = older;
+  }
+  const mergeTutorial = (completed) => ({ ...completed, 5: completed?.[5] === true || completed?.[6] === true });
+  return {
+    // Zero meant the previous default (age three), even for a child already playing.
+    ...saved, ageGroupsVersion: 1, age: saved.age === 6 ? 5 : saved.age === 0 ? 3 : saved.age, cleared, learning,
+    tutorialAges: mergeTutorial(saved.tutorialAges),
+    tutorials: Object.fromEntries(['pick', 'run'].map(mode => [mode, mergeTutorial(saved.tutorials?.[mode])])),
+  };
+}
+
 let state = { ...DEFAULTS, cleared: cleanCleared({}) };
 
 export const store = {
@@ -111,7 +133,7 @@ export const store = {
     const raw = await readRaw();
     if (!raw) return state;
     try {
-      const saved = JSON.parse(raw);
+      const saved = migrateAgeGroups(JSON.parse(raw));
       const sameRules = saved.rules === RULES;
       state = {
         rules: RULES,
@@ -127,7 +149,8 @@ export const store = {
         pace: typeof saved.pace === 'string' ? saved.pace : '',
         language: typeof saved.language === 'string' ? saved.language : '',
         game: typeof saved.game === 'string' ? saved.game : '',
-        age: AGES.includes(saved.age) ? saved.age : 0,
+        age: AGE_GROUPS.includes(saved.age) ? saved.age : 0,
+        ageGroupsVersion: 1,
         cleared: cleanCleared(saved.cleared),
         learning: cleanLearning(saved.learning),
         tutorialAges: Object.fromEntries(AGES.filter((age) => saved.tutorialAges?.[age] === true).map((age) => [age, true])),
@@ -157,10 +180,9 @@ export const store = {
     return gameOrDefault(state.game, this.age());
   },
 
-  // The age picked on the start screen. Each age has its own levels and its own progress,
-  // so two children of different ages can share a device.
+  // Each selected age group keeps its own learning history and stickers.
   age() {
-    return ageOrDefault(state.age);
+    return ageGroupOrDefault(state.age);
   },
 
   playMode() { return playModeOrDefault(state.playMode); },
@@ -168,6 +190,7 @@ export const store = {
   learning(gameId = this.game()) { return restoreLearning(this.age(), gameId, state.learning?.[this.age()]?.[gameId]); },
 
   saveLearning(gameId, age, learning) {
+    age = ageGroupOrDefault(age);
     this.update({ learning: { ...state.learning, [age]: { ...state.learning?.[age], [gameId]: restoreLearning(age, gameId, learning) } } });
   },
 
@@ -212,6 +235,8 @@ export const store = {
   // Forgets the cleared levels, and so the stickers, of every game for the ages given.
   // Points and unlocked characters are kept.
   eraseLevels(ages = AGES) {
+    // Erasing the 5–6 group also removes the retained age-six history.
+    if (ages.includes(5)) ages = [...new Set([...ages, 6])];
     const empty = cleanCleared({});
     const cleared = { ...state.cleared };
     for (const age of ages) if (AGES.includes(age)) cleared[age] = empty[age];

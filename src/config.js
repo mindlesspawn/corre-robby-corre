@@ -12,7 +12,7 @@ export const CONFIG = {
 
   // The game picked the first time someone plays. The games are listed in src/questions.js.
   game: 'numbers',
-  age: 3, // the age picked the first time someone plays: 3, 4, 5 or 6 (six and older)
+  age: 4, // starting group: 3 = ages 3–4, 4 = ages 4–5, 5 = ages 5–6
   playMode: 'pick', // 'pick' waits for a choice; 'run' brings the gates toward the runner
 
   // --- Treadmill -----------------------------------------------------------
@@ -87,6 +87,8 @@ export const CONFIG = {
 };
 
 // Round lengths and thresholds are playtesting choices, not developmental norms.
+export const AGE_GROUPS = [3, 4, 5];
+export const ageGroupOrDefault = (age) => age === 6 ? 5 : AGE_GROUPS.includes(age) ? age : CONFIG.age;
 export const roundRules = (age) => CONFIG.rounds[age] ?? CONFIG.rounds[CONFIG.age];
 export const playModeOrDefault = (mode) => mode === 'run' ? 'run' : CONFIG.playMode;
 
