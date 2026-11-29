@@ -62,7 +62,9 @@ final class ReviewCaptureTests: XCTestCase {
             app.swipeUp()
         }
         XCTAssertTrue(target.isHittable, "Button is offscreen: \(label)")
-        target.tap()
+        // Tap the visible centre. WebKit's accessibility activation point can
+        // lag the first layout on a freshly booted Simulator.
+        target.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     private func waitText(_ text: String, timeout: TimeInterval = 20) {
@@ -107,8 +109,16 @@ final class ReviewCaptureTests: XCTestCase {
     }
 
     func testReviewWalkthrough() throws {
-        if button("English").waitForExistence(timeout: 25) { tap("English") }
-        XCTAssertTrue(button("Dinosaur").waitForExistence(timeout: 30))
+        if button("English").waitForExistence(timeout: 60) {
+            // The first visible frame can precede Simulator input readiness.
+            for attempt in 1...3 {
+                tap("English")
+                if button("Dinosaur").waitForExistence(timeout: 10) { break }
+                try capture("language-attempt-\(attempt)")
+                if !button("English").exists { break }
+            }
+        }
+        XCTAssertTrue(button("Dinosaur").waitForExistence(timeout: 30), "The language choice did not open the home screen")
         tap("Dinosaur")
         tap("Age 3")
         Thread.sleep(forTimeInterval: 5)

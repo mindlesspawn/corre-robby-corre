@@ -46,9 +46,12 @@ xcodebuild "${ARGS[@]}" build-for-testing > "$OUT/build.log" 2>&1 || {
 }
 
 python3 -c 'import time; print(time.time())' > "$OUT/recording-start.txt"
+xcrun simctl spawn "$DEVICE" log stream --level debug --style compact --predicate 'process == "App"' > "$OUT/app-console.log" 2>&1 &
+CONSOLE_PID=$!
 xcrun simctl io "$DEVICE" recordVideo --codec=h264 --force "$OUT/raw.mp4" > "$OUT/recording.log" 2>&1 &
 RECORDER=$!
 finish() {
+  kill "$CONSOLE_PID" 2>/dev/null || true
   kill -INT "$RECORDER" 2>/dev/null || true
   wait "$RECORDER" || true
   CONTAINER=$(xcrun simctl get_app_container "$DEVICE" com.mindlesspawn.correrobbycorre.reviewtests.xctrunner data 2>/dev/null || true)
@@ -56,10 +59,13 @@ finish() {
     cp -R "$CONTAINER/Documents/review-capture/." "$OUT/"
   fi
   xcrun simctl io "$DEVICE" screenshot "$OUT/final-simulator.png" || true
+  if [ -d "$OUT/ReviewCapture.xcresult" ]; then
+    xcrun xcresulttool export diagnostics --path "$OUT/ReviewCapture.xcresult" --output-path "$OUT/diagnostics" || true
+  fi
 }
 trap finish EXIT
 sleep 2
-xcodebuild "${ARGS[@]}" -resultBundlePath "$OUT/ReviewCapture.xcresult" test-without-building > "$OUT/test.log" 2>&1 || {
+xcodebuild "${ARGS[@]}" -resultBundlePath "$OUT/ReviewCapture.xcresult" test-without-building 2>&1 | tee "$OUT/test.log" || {
   tail -n 110 "$OUT/test.log"
   exit 1
 }
