@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { buildModel } from './model-looks.js';
-import { MOVE_SECONDS, moveDeck, ninjaLocomotion, poseWeight, roarOpening } from './character-motion.js';
+import { MOVE_SECONDS, moveDeck, ninjaLocomotion, partyMotion, poseWeight, roarOpening } from './character-motion.js';
 
 const DEG = Math.PI / 180;
 const X_AXIS = new THREE.Vector3(1, 0, 0);
@@ -158,7 +158,6 @@ export function buildCharacter(def) {
   let phase = 0;
   let acting = null; // { kind, time }
   let pose = null;
-  let partyMoves = [];
   let blinkIn = 1.5 + Math.random() * 2;
   let blinkFor = 0;
 
@@ -191,20 +190,12 @@ export function buildCharacter(def) {
     let kind = greeting ? 'wave' : acting.kind;
     let s = acting.time;
     if (party) {
-      const introDuration = MOVE_SECONDS[def.partyIntro] ?? 0;
+      const introDuration = def.partyIntro ? 3 : 0;
       if (s < introDuration) kind = def.partyIntro;
-      else {
-        s -= introDuration;
-        const slotLength = move => Math.max(1.5, MOVE_SECONDS[move] ?? 1.5);
-        s %= partyMoves.reduce((sum, move) => sum + slotLength(move), 0);
-        for (const move of partyMoves) {
-          if (s < slotLength(move)) { kind = move; break; }
-          s -= slotLength(move);
-        }
-      }
+      else { kind = 'partyDance'; s -= introDuration; }
     }
-    const duration = greeting ? Infinity : MOVE_SECONDS[kind] ?? 1.2;
-    pose = { kind, time: s, duration };
+    const duration = greeting || kind === 'partyDance' ? Infinity : MOVE_SECONDS[kind] ?? 1.2;
+    pose = { kind, time: s, duration, party, clock: acting.time };
     const weight = poseWeight(s, duration);
 
     switch (kind) {
@@ -297,6 +288,14 @@ export function buildCharacter(def) {
       case 'kata':
         reaction.rotation.y = Math.sin(s * (ninja ? 6 : 8)) * (ninja ? 0.06 : 0.18) * weight;
         break;
+      case 'partyDance': {
+        const { step, bounce, shuffle } = partyMotion(acting.time);
+        reaction.position.x = step * (ninja ? 0.055 : 0.1) * weight;
+        reaction.position.y = bounce * (ninja ? 0.035 : 0.075) * weight;
+        reaction.rotation.z = step * (ninja ? 0.025 : 0.055) * weight;
+        reaction.rotation.y = step * (0.025 + shuffle * (ninja ? 0.025 : 0.06)) * weight;
+        break;
+      }
       case 'groove':
       case 'disco':
       case 'shuffle': {
@@ -328,10 +327,6 @@ export function buildCharacter(def) {
       }
       if (kind === 'cheer' && drawCheer) chosen = drawCheer();
       if (kind === 'oops' && drawMistake) chosen = drawMistake();
-      if (kind === 'party') {
-        const draw = moveDeck(def.party ?? DEFAULT_TRICKS);
-        partyMoves = Array.from({ length: (def.party ?? DEFAULT_TRICKS).length }, draw);
-      }
       acting = { kind: chosen, time: 0 };
       setMood(kind === 'oops' ? 'oops' : 'yay');
       return chosen;
@@ -344,6 +339,14 @@ export function buildCharacter(def) {
       phase += dt * stepsPerSecond * Math.PI * 2;
       playReaction(dt);
       updateModel?.(dt, speed, pose);
+      // The reaction owns the dance. Don't add a second, unrelated jogging or
+      // apple-bounce cycle underneath it.
+      if (pose?.party) {
+        body.position.y = 0;
+        body.scale.set(1, 1, 1);
+        lean.rotation.z = 0;
+        return;
+      }
 
       if (tagged.eyes) {
         blinkIn -= dt;

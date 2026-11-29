@@ -38,10 +38,16 @@ Connect catalog. Confirm that the actual prices match before attaching them;
 recapture if the prices change. Test the signed build with the real sandbox
 products before submission.
 
-For the first submission, include all three tips with the app version under
-**In-App Purchases and Subscriptions**. Creating or saving a tip alone does not
+For the first version that offers tips, submit the three tips together with that
+app version. A free release can launch without tips first: hide the Support entry
+in that build and leave the products out of its submission. The saved products
+can remain drafts until a later update. Creating or saving a tip alone does not
 submit it to Apple. The optional promotional image is separate from the required
 review screenshot.
+
+The captured screenshots and access walkthrough are in [review/](review/README.md).
+The screenshots each show the same real menu containing all three tip prices;
+the walkthrough shows how to reach it. Neither proves a completed purchase.
 
 If App Store Connect says **Unable to Add for Review**:
 

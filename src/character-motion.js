@@ -40,6 +40,21 @@ export function roarOpening(time, duration) {
   return smooth((progress - 0.14) / 0.18) * (1 - smooth((progress - 0.72) / 0.25));
 }
 
+// One shared 120 BPM clock, including the dinosaur's opening three seconds.
+// Arm changes ease in and out; the feet never restart between dance phrases.
+export function partyMotion(time) {
+  const beat = Math.max(0, time) * Math.PI * 4;
+  const phrase = Math.max(0, time - 3) % 6;
+  const accent = start => {
+    const t = phrase - start;
+    if (t <= 0 || t >= 2) return 0;
+    const ramp = Math.min(1, t / 0.4, (2 - t) / 0.4);
+    return ramp * ramp * (3 - 2 * ramp);
+  };
+  return { step: Math.sin(beat / 2), bounce: (1 - Math.cos(beat)) / 2,
+    shuffle: accent(2), disco: accent(4) };
+}
+
 export const MOVE_SECONDS = {
   cheer: 1, flip: 1.15, bigspin: 1.15, dance: 1.2, oops: 1.5,
   wave: 1.25, nod: 0.85, curious: 1.2, stomp: 1.25,

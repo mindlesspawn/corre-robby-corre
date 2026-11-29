@@ -40,7 +40,7 @@ test('the actual ninja rig plants its legs when idle or waving and keeps a small
   assert(stride > 0.2 && stride < 0.27, 'Running remains animated without excessive thigh movement');
 });
 
-test('the waving arm and fingers stay outside the hood throughout entry, loops and exit', async () => {
+test('waving and dancing arms stay outside the hood throughout entry, loops and exit', async () => {
   const { model, animate } = await ninjaRig();
   let mesh; model.traverse(node => { if (node.isSkinnedMesh) mesh = node; });
   const indices = mesh.geometry.attributes.skinIndex, weights = mesh.geometry.attributes.skinWeight;
@@ -54,15 +54,15 @@ test('the waving arm and fingers stay outside the hood throughout entry, loops a
     for (let j = 0; j < 4; j++) {
       const bone = mesh.skeleton.bones[indices.getComponent(i, j)], weight = weights.getComponent(i, j);
       if (descendsFrom(bone, 'Head')) headWeight += weight;
-      if (descendsFrom(bone, 'L_Upperarm')) armWeight += weight;
+      if (descendsFrom(bone, 'L_Upperarm') || descendsFrom(bone, 'R_Upperarm')) armWeight += weight;
     }
     if (headWeight > 0.65) head.push(i);
     if (armWeight > 0.65) arm.push(i);
   }
   assert(head.length > 3000 && arm.length > 350);
   const point = new THREE.Vector3();
-  for (const duration of [1.25, Infinity]) for (let frame = 1; frame <= (duration === Infinity ? 360 : 75); frame++) {
-    animate(1 / 60, 0, { kind: 'wave', time: frame / 60, duration });
+  for (const [kind, duration, frames] of [['wave', 1.25, 75], ['wave', Infinity, 360], ['partyDance', Infinity, 600]]) for (let frame = 1; frame <= frames; frame++) {
+    animate(1 / 60, 0, { kind, time: frame / 60, duration, clock: frame / 60, party: kind === 'partyDance' });
     if (frame % 3 !== 0) continue;
     model.updateMatrixWorld(true); mesh.skeleton.update();
     const hull = new ConvexHull().setFromPoints(head.map(i => mesh.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(mesh.matrixWorld)));

@@ -515,8 +515,8 @@ const FINGER_SHARE = 0.35;
 const anyItem = () => (Math.random() < FINGER_SHARE ? FINGERS : ITEM_IDS[rand(0, ITEM_IDS.length - 1)]);
 
 // A small number, and two other small numbers to put on the wrong doors.
-function amount(max) {
-  const answer = rand(1, max);
+function amount(max, min = 1) {
+  const answer = rand(min, max);
   const wrong =
     max <= 5
       ? shuffle(range(1, max).filter((n) => n !== answer)).slice(0, 2)
@@ -525,8 +525,8 @@ function amount(max) {
 }
 
 // Each level chooses its representation explicitly. Only review levels mix formats.
-function makeSame({ max, doors = 'dots', items, crossItems, arrangement = 'row' }) {
-  const { answer, wrong } = amount(max);
+function makeSame({ max, min, doors = 'dots', items, crossItems, arrangement = 'row' }) {
+  const { answer, wrong } = amount(max, min);
   const item = items ? items[rand(0, items.length - 1)] : anyItem();
   const alternatives = crossItems?.filter(other => other !== item);
   const doorItem = alternatives?.length ? alternatives[rand(0, alternatives.length - 1)] : item;
@@ -536,8 +536,8 @@ function makeSame({ max, doors = 'dots', items, crossItems, arrangement = 'row' 
 }
 
 // Things in the banner, numbers on the doors (doors: 'both' adds the dots under each number).
-function makeCount({ max, doors, items }) {
-  const { answer, wrong } = amount(max);
+function makeCount({ max, min, doors, items }) {
+  const { answer, wrong } = amount(max, min);
   return { kind: 'count', text: `count ${answer}`, item: items ? items[rand(0, items.length - 1)] : anyItem(), doors, answer, wrong };
 }
 
@@ -566,8 +566,8 @@ function makeCompare({ kind: asked, max, gap = 1 }) {
 }
 
 // A number in the banner, dots on the doors.
-function makeFind({ max }) {
-  const { answer, wrong } = amount(max);
+function makeFind({ max, min }) {
+  const { answer, wrong } = amount(max, min);
   return { kind: 'find', text: `find ${answer}`, doors: 'dots', answer, wrong };
 }
 
@@ -678,10 +678,29 @@ function makeFrom(spec) {
 
 // Builds the next question for a level (0 is the first), with the three door choices
 // already shuffled. previousText avoids asking the same thing twice in a row.
-export function makeQuestion(gameId, age, levelIndex, previousText = '') {
+export function makeQuestion(gameId, age, levelIndex, previousText = '', results = []) {
   const who = ageOrDefault(age);
   const plan = GAMES[gameOrDefault(gameId, who)].plans[who];
-  const spec = plan[Math.min(plan.length - 1, Math.max(0, levelIndex))];
+  const index = Math.min(plan.length - 1, Math.max(0, levelIndex));
+  let spec = plan[index];
+  // Age four: a short familiar opening, then a modest stretch earned by three
+  // consecutive successes. Keep the same task and representation; a miss resets
+  // the support immediately. This is playtest tuning, not an assessment of ability.
+  if (who === 4 && results.length >= 3 && results.slice(-3).every(result => result === true)) {
+    const next = plan[index + 1];
+    if (['same', 'count', 'find'].includes(spec.kind)) {
+      const compatible = next?.kind === spec.kind && next.doors === spec.doors
+        && Boolean(next.crossItems) === Boolean(spec.crossItems);
+      const max = compatible ? Math.min(spec.max + 1, next.max) : spec.max;
+      spec = { ...spec, max, min: Math.ceil(max * 0.6) };
+    } else if (['more', 'fewer'].includes(spec.kind)) {
+      spec = { ...spec, gap: Math.max(1, (spec.gap ?? 1) - 1) };
+    } else if (['color', 'thing', 'shape'].includes(spec.kind) && next?.kind === spec.kind && next.show === spec.show) {
+      const key = spec.kind === 'color' ? 'colors' : 'pool';
+      const extra = next[key].find(item => !spec[key].includes(item));
+      if (extra) spec = { ...spec, [key]: [...spec[key], extra] };
+    }
+  }
   let q = makeFrom(spec);
   for (let tries = 0; tries < 8 && q.text === previousText; tries++) q = makeFrom(spec);
 

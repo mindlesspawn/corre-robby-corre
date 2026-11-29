@@ -30,6 +30,7 @@ const DOOR_HEIGHT = 2.8;
 const SIGN_HEIGHT = 1.5;
 const SIGN_TOP_Y = DOOR_HEIGHT + 0.3 + SIGN_HEIGHT + 0.05; // the very top of a door's sign
 const SPARKS_PER_POP = 14;
+const DANCE_SPOTS = [[-1.15, 1.1], [1.15, 1.1], [-1.5, -2.8], [1.5, -2.8]];
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -495,7 +496,7 @@ export class Game {
     this.danceStage = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.7, 0.14, 48), lambert('#ffe8aa'));
     this.danceStage.position.set(0, -0.025, -0.9);
     this.scene.add(this.danceStage);
-    for (const [x, z] of [[-1.25, 1], [1.25, 1], [-1.25, -2.5], [1.25, -2.5]]) {
+    for (const [x, z] of DANCE_SPOTS) {
       const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.62, 20), new THREE.MeshBasicMaterial({ color: '#a98961', transparent: true, opacity: 0.23, depthWrite: false }));
       shadow.rotation.x = -Math.PI / 2;
       // The stage's local Y axis points up; shadows sit above its top surface.
@@ -529,7 +530,7 @@ export class Game {
     this.level = Math.min(LEVELS - 1, Math.max(0, level));
     this.setScene(game, this.level);
     this.reached = Math.min(LEVELS - 1, Math.max(0, reached));
-    this.gapTimer = 0.6;
+    this.gapTimer = 0.25;
     this.mode = 'running';
     if (this.character?.def?.greeting) this.character.react(this.character.def.greeting);
   }
@@ -654,7 +655,7 @@ export class Game {
     // Endless runs pull questions at random from every level open to the child.
     const widest = Math.min(LEVELS - 1, Math.max(this.reached, CONFIG.endless.minSteps - 1));
     const level = this.endless ? Math.floor(Math.random() * (widest + 1)) : this.level;
-    const question = makeQuestion(this.gameId, this.age, level, this.lastText);
+    const question = makeQuestion(this.gameId, this.age, level, this.lastText, this.endless ? [] : this.results);
     this.lastText = question.text;
 
     const row = this.row;
@@ -824,12 +825,12 @@ export class Game {
 
     if (this.character) {
       this.character.root.position.set(this.runnerX, 0, this.runnerZ);
-      this.character.update(dt, this.speed, clamp(targetX - this.runnerX, -1, 1), dx);
+      this.character.update(dt, this.dancers.length ? 0 : this.speed,
+        this.dancers.length ? 0 : clamp(targetX - this.runnerX, -1, 1), this.dancers.length ? 0 : dx);
     }
     if (this.dancers.length) {
-      const positions = [[-1.25, 1.0], [1.25, 1.0], [-1.25, -2.5], [1.25, -2.5]];
       this.dancers.forEach((dancer, i) => {
-        const [x, z] = positions[i];
+        const [x, z] = DANCE_SPOTS[i];
         dancer.root.position.set(x, 0.06, z);
         if (dancer !== this.character) dancer.update(dt, 0, 0, 0);
       });
@@ -853,8 +854,8 @@ export class Game {
     if (this.dancers.length) {
       const blend = Math.min(1, this.finishTimer / 1.2);
       const eased = blend * blend * (3 - 2 * blend);
-      const distance = Math.max(11.5, 3.5 / (Math.tan(this.camera.fov * Math.PI / 360) * this.camera.aspect));
-      this.camera.position.lerp(new THREE.Vector3(0, 1.1 + distance * 0.55, -0.6 + distance * 0.835), eased);
+      const distance = Math.max(10.5, 3.0 / (Math.tan(this.camera.fov * Math.PI / 360) * this.camera.aspect));
+      this.camera.position.lerp(new THREE.Vector3(0, 1.1 + distance * 0.45, -0.6 + distance * 0.893), eased);
       const target = new THREE.Vector3(0, 1.1, -0.6);
       const runRotation = this.cameraRunRotation;
       this.camera.lookAt(target);

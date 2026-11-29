@@ -84,6 +84,50 @@ test('object answers retain the same extra counting time as dot answers', () => 
   assert.equal(g.thinkingTime({ ...q, doors: 'objects' }), g.thinkingTime({ ...q, doors: 'dots' }));
 });
 
+test('age four earns a small same-format challenge and a miss restores the starting level', () => {
+  for (const results of [[], [true], [true, true], [true, true, false], [true, true, true, false]]) {
+    for (let i = 0; i < 40; i++) {
+      const q = makeQuestion('numbers', 4, 0, '', results);
+      assert(Math.max(...q.choices) <= 3);
+      assert.equal(q.doors, 'objects');
+    }
+  }
+  const stretch = Array.from({length: 80}, () => makeQuestion('numbers', 4, 0, '', [true, true, true]));
+  assert(stretch.some(q => q.answer === 4));
+  for (const q of stretch) {
+    assert(q.answer >= 3 && q.answer <= 4);
+    assert.equal(q.doors, 'objects');
+    assert.equal(q.item, q.doorItem);
+    assert.equal(q.choices.length, new Set(q.choices).size);
+  }
+  for (let i = 0; i < 40; i++) {
+    const younger = makeQuestion('numbers', 3, 0, '', [true, true, true]);
+    assert(Math.max(...younger.choices) <= 3);
+    assert.equal(younger.item, 'strawberry');
+    const dots = makeQuestion('numbers', 4, 3, '', [true, true, true]);
+    assert.equal(dots.kind, 'same');
+    assert.equal(dots.doors, 'dots', 'Success does not suddenly introduce comparison rules');
+  }
+});
+
+test('age-four challenge prompts remain available offline in both languages', async () => {
+  try {
+    for (const language of ['en', 'es']) {
+      setLanguage(language);
+      const clips = JSON.parse(await readFile(new URL(`../src/voice/${language}.json`, import.meta.url)));
+      for (const gameId of Object.keys(GAMES)) for (let level = 0; level < 10; level++) {
+        for (let i = 0; i < 40; i++) {
+          const q = makeQuestion(gameId, 4, level, '', [true, true, true]);
+          for (const text of [askText(q), spokenAnswer(q)]) assert(clips[text], `${language}: ${text}`);
+          assert.equal(q.choices.length, 3);
+          assert.equal(new Set(q.choices).size, 3);
+          assert.equal(q.choices[q.correctIndex], q.answer);
+        }
+      }
+    }
+  } finally { setLanguage('en'); }
+});
+
 test('every younger-level prompt and correction has bundled English and Spanish speech', async () => {
   try {
     for (const language of ['en', 'es']) {

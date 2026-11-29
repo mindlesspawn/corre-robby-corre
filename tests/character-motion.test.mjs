@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { moveDeck, MOVE_SECONDS, roarOpening } from '../src/character-motion.js';
+import { moveDeck, MOVE_SECONDS, roarOpening, partyMotion } from '../src/character-motion.js';
 import { CHARACTERS } from '../src/characters.js';
 import { buildCharacter, disposeObject } from '../src/looks.js';
 
@@ -89,6 +89,32 @@ test('the other characters keep their configured trick order', () => {
     assert.deepEqual(sequence, [...def.tricks, ...def.tricks]);
     disposeObject(character.root);
   }
+});
+
+test('party phrases remain continuous and the cast shares one beat after the roar', () => {
+  const cast = CHARACTERS.map(buildCharacter);
+  cast.forEach(character => character.react('party'));
+  const previous = cast.map(() => null);
+  for (let frame = 0; frame < 1200; frame++) {
+    const time = (frame + 1) / 60;
+    cast.forEach((character, i) => {
+      character.update(1 / 60, 0, 0, 0);
+      const reaction = character.root.children[0];
+      if (time > 3.25 && previous[i]) {
+        assert(reaction.position.distanceTo(previous[i]) < 0.025, `${character.def.id}: no abrupt dance reset`);
+      }
+      previous[i] = reaction.position.clone();
+    });
+    if (time > 3.25) {
+      const bob = cast.map(character => character.root.children[0].position.y / (character.def.id === 'ninja' ? 0.035 : 0.075));
+      assert(Math.max(...bob) - Math.min(...bob) < 1e-8, 'Every character lands on the same beat');
+    }
+  }
+  for (const boundary of [3, 5, 7, 9, 11, 13]) {
+    const before = partyMotion(boundary - 0.00001), after = partyMotion(boundary + 0.00001);
+    for (const key of Object.keys(before)) assert(Math.abs(before[key] - after[key]) < 0.001, key);
+  }
+  cast.forEach(character => disposeObject(character.root));
 });
 
 test('the picker greeting stays active until interrupted, then can return to rest', () => {

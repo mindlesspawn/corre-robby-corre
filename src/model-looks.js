@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
-import { moveDeck, ninjaLocomotion, poseWeight, roarOpening } from './character-motion.js';
+import { moveDeck, ninjaLocomotion, partyMotion, poseWeight, roarOpening } from './character-motion.js';
 import { finishModelMaterials } from './model-materials.js';
 import { modelAssetURL, loadModelAsset } from './model-loader.js';
 
@@ -53,10 +53,10 @@ export function tripoMotion(model, rotationY, personality) {
     const weight = pose ? poseWeight(pose.time, pose.duration) : 0;
     // Keep the lowered head while greeting; let expressive moves use their full pose.
     headBias = restHeadPitch * (pose && pose.kind !== 'wave' ? 1 - weight : 1);
-    const movement = ninja ? ninjaLocomotion(speed, pose) : 1;
+    const movement = pose?.party ? 0 : ninja ? ninjaLocomotion(speed, pose) : 1;
     const stride = ninja ? 0.26 * movement
-      : (princess ? 0.2 : 0.4 + Math.sin(elapsed * 0.7) * 0.035) * (1 - weight * 0.85);
-    const armSwing = princess ? 0.1 : ninja ? 0.24 * movement : 0.18;
+      : (princess ? 0.2 : 0.4 + Math.sin(elapsed * 0.7) * 0.035) * movement * (1 - weight * 0.85);
+    const armSwing = (princess ? 0.1 : ninja ? 0.24 : 0.18) * movement;
     for (const { bone, rest } of joints.values()) bone.quaternion.copy(rest);
     turn('L_Thigh', swing * stride);
     turn('R_Thigh', -swing * stride);
@@ -97,6 +97,30 @@ export function tripoMotion(model, rotationY, personality) {
     const t = pose.time;
     const w = weight;
     switch (pose.kind) {
+      case 'partyDance': {
+        const { step, bounce, shuffle, disco } = partyMotion(pose.clock);
+        const lift = ninja ? 0.13 : 0.2;
+        turn('L_Thigh', Math.max(0, step) * lift * w);
+        turn('R_Thigh', Math.max(0, -step) * lift * w);
+        turn('L_Calf', -Math.max(0, step) * lift * w);
+        turn('R_Calf', -Math.max(0, -step) * lift * w);
+        turn('Spine02', 0, step * (ninja ? 0.025 : 0.05) * w);
+        turn('Head', bounce * 0.025 * w, 0, step * 0.035 * w);
+        if (ninja) {
+          // Bent elbows stay outside the hood; no large hip twist.
+          turn('L_Upperarm', (0.1 + shuffle * 0.15) * w, 0, (0.3 - step * 0.12) * w);
+          turn('R_Upperarm', (0.1 + shuffle * 0.15) * w, 0, (-0.3 - step * 0.12) * w);
+          turn('L_Forearm', 0, (-0.75 + step * 0.12) * w);
+          turn('R_Forearm', 0, (0.75 + step * 0.12) * w);
+        } else {
+          const reach = 0.32 + disco * (princess ? 0.35 : 0.25);
+          turn('L_Upperarm', (0.18 + shuffle * 0.15) * w, 0, -(reach + step * 0.12) * w);
+          turn('R_Upperarm', (0.18 + shuffle * 0.15) * w, 0, (reach - step * 0.12) * w);
+          turn('L_Forearm', (0.3 + step * 0.12) * w);
+          turn('R_Forearm', (0.3 - step * 0.12) * w);
+        }
+        break;
+      }
       case 'roar': {
         const open = roarOpening(t, pose.duration);
         turn('Head', -0.10 * w + 0.24 * open, Math.sin(t * 7) * 0.025 * open);
