@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { SCENERY, sceneFor } from '../src/scenery.js';
 import { Game } from '../src/game.js';
 import { CONFIG } from '../src/config.js';
-import { celebrationStage, partyJump, partyFraming } from '../src/celebration.js';
+import { celebrationStage, partyJump, partyFraming, PARTY_BOUNDS, PARTY_SPOTS, partyHeight, partyScale } from '../src/celebration.js';
+import { CHARACTERS } from '../src/characters.js';
 import * as THREE from 'three';
 import { disposeObject } from '../src/looks.js';
 
@@ -53,11 +54,39 @@ test('the entire jumping cast stays between the title and controls on phones and
     camera.lookAt(frame.target);
     camera.setViewOffset(width, height, 0, frame.offset, width, height);
     camera.updateMatrixWorld();
-    for (const x of [-2.65, 2.65]) for (const y of [0, 4.6]) for (const z of [-2.4, 1.4]) {
+    for (const x of PARTY_BOUNDS.x) for (const y of PARTY_BOUNDS.y) for (const z of PARTY_BOUNDS.z) {
       const p = new THREE.Vector3(x, y, z).project(camera);
       const px = (p.x + 1) * width / 2, py = (1 - p.y) * height / 2;
       assert(px >= 8 && px <= width - 8, `${width}x${height}: horizontal clipping`);
       assert(py >= Math.max(126, height * .2) - .01 && py <= height - 164 + .01, `${width}x${height}: title or controls overlap`);
+    }
+  }
+});
+
+test('the rear characters’ faces clear the front heads for every selected character, including Apple behind Ninja', () => {
+  for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768]]) {
+    const frame = partyFraming(width, height);
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 200);
+    camera.position.copy(frame.position);
+    camera.lookAt(frame.target);
+    camera.setViewOffset(width, height, 0, frame.offset, width, height);
+    camera.updateMatrixWorld();
+    const screenY = (x, y, z) => (1 - new THREE.Vector3(x, y, z).project(camera).y) * height / 2;
+    for (const selected of CHARACTERS) {
+      const guests = CHARACTERS.filter(c => c !== selected);
+      guests.sort((a, b) => Number(b.id === 'dino') - Number(a.id === 'dino'));
+      const cast = [selected, ...guests];
+      for (const jump of [0, 0.85]) for (let rear = 2; rear < 4; rear++) {
+        const [rx, rz] = PARTY_SPOTS[rear];
+        // The lower third of each face must stay above the front row's head,
+        // with room for the small dance bounce and sway (shared jumps stay in sync).
+        const faceBottom = screenY(rx, partyHeight(rear) + cast[rear].look.height * partyScale(rear) * 0.35 + jump, rz);
+        for (let front = 0; front < 2; front++) {
+          const [fx, fz] = PARTY_SPOTS[front];
+          const headTop = screenY(fx, partyHeight(front) + cast[front].look.height * partyScale(front) + 0.2 + jump, fz);
+          assert(faceBottom + 5 < headTop, `${selected.id}: ${cast[rear].id} hidden behind ${cast[front].id} at ${width}x${height}`);
+        }
+      }
     }
   }
 });

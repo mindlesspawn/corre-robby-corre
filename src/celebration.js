@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 
-export const PARTY_SPOTS = [[-1.05, 1.05], [1.05, 1.05], [-1.3, -1.45], [1.3, -1.45]];
-export const partyHeight = i => i < 2 ? 0.06 : 1.12;
+export const PARTY_SPOTS = [[-1.1, 1.05], [1.1, 1.05], [-1.45, -1.65], [1.45, -1.65]];
+// The rear row must clear the front row's heads, including the short Apple.
+export const partyHeight = i => i < 2 ? 0.06 : 2.15;
+export const partyScale = i => i === 0 ? 1.35 : 1.2;
+export const PARTY_BOUNDS = { x: [-2.85, 2.85], y: [0, 5.6], z: [-2.8, 2.3] };
 const colors = ['#ff79bb', '#ffd451', '#6ee7df', '#b3a0ff', '#ff9f69', '#8de595'];
 const material = color => new THREE.MeshLambertMaterial({ color });
 
@@ -18,8 +21,9 @@ export function celebrationStage() {
   }
   for (const [i, [x, z]] of PARTY_SPOTS.entries()) {
     if (i >= 2) {
-      const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.77, 0.86, 1.05, 24), material(i === 2 ? '#b3a0ff' : '#6ee7df'));
-      riser.position.set(x, 0.56, z);
+      const height = partyHeight(i) - 0.06;
+      const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.94, height, 24), material(i === 2 ? '#b3a0ff' : '#6ee7df'));
+      riser.position.set(x, 0.06 + height / 2, z);
       group.add(riser);
     }
     const pad = new THREE.Mesh(new THREE.CircleGeometry(0.73, 24), material('#fff1c2'));
@@ -35,7 +39,7 @@ export function celebrationStage() {
   }
   shape.closePath();
   const star = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.14, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.04, bevelThickness: 0.04 }), new THREE.MeshBasicMaterial({ color: '#ffd451' }));
-  star.position.set(0, 3.4, -2.3);
+  star.position.set(0, 4.6, -2.8);
   group.add(star);
   for (let i = 0; i < 4; i++) {
     const rainbow = new THREE.Mesh(new THREE.TorusGeometry(3.55 - i * 0.22, 0.1, 8, 48, Math.PI), new THREE.MeshBasicMaterial({ color: colors[i] }));
@@ -53,7 +57,7 @@ export function celebrationStage() {
   }
   group.userData.animate = time => {
     star.rotation.y = Math.sin(time * 1.3) * 0.24;
-    star.position.y = 3.4 + Math.sin(time * 2) * 0.12;
+    star.position.y = 4.6 + Math.sin(time * 2) * 0.12;
     const reveal = Math.min(1, Math.max(0.01, (time - 0.25) / 0.6));
     star.scale.setScalar(reveal * (time > 8 ? 1.2 : 1));
     balloons.forEach((balloon, i) => { balloon.position.y = balloon.userData.height + Math.sin(time * 1.8 + i) * 0.16; });
@@ -71,9 +75,9 @@ export function partyJump(elapsed) {
 // Solve once per viewport instead of inheriting the question camera's variable FOV.
 export function partyFraming(width, height) {
   const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 200);
-  const target = new THREE.Vector3(0, 2.1, -0.4);
+  const target = new THREE.Vector3(0, 2.65, -0.4);
   const points = [];
-  for (const x of [-2.65, 2.65]) for (const y of [0, 4.6]) for (const z of [-2.4, 1.4]) points.push(new THREE.Vector3(x, y, z));
+  for (const x of PARTY_BOUNDS.x) for (const y of PARTY_BOUNDS.y) for (const z of PARTY_BOUNDS.z) points.push(new THREE.Vector3(x, y, z));
   const top = Math.max(126, height * 0.2), bottom = height - 164;
   let bounds;
   for (let distance = 8; distance <= 45; distance += 0.25) {

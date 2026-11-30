@@ -86,10 +86,10 @@ export const CONFIG = {
   nameMaxLength: 10,
 
   // --- Pauses between questions (seconds) ----------------------------------
-  // Wrong answers also wait for the spoken correction; correct ones move on promptly.
-  gapAfterCorrect: 1.0, // total reward time, overlapping the doors leaving; praise may extend it
-  gapAfterTrick: 1.65, // total time for the special third-answer move, also overlapping
-  gapAfterWrong: 1.2, // measured after the door clears; speech can hold this longer
+  gapAfterCorrect: 1.9, // total celebration time, overlapping the doors leaving
+  gapAfterTrick: 2.4, // a longer beat for the special third-answer move
+  correctionHold: 2.4, // keep the marked doors visible; a longer spoken correction can extend this
+  gapAfterWrong: 0.65, // a brief settling beat after the explanation and doors clear
 };
 
 // Round lengths and thresholds are playtesting choices, not developmental norms.

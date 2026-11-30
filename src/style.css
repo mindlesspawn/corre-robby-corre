@@ -2409,10 +2409,9 @@ h2 {
 /* Every right answer earns a quick, large star and rainbow praise. The next choice stays touchable. */
 .wow.reward { top: 49%; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: clamp(32px, 10vw, 64px); }
 .reward-star { font-size: clamp(86px, 26vw, 150px); filter: drop-shadow(0 6px 0 #e8a517) drop-shadow(0 0 20px #fff5a9); }
-.wow.reward.go .reward-star { animation: reward-pop 0.85s ease-out both; }
-.wow.reward.go .wow-word { animation-duration: 0.85s; }
+.wow.reward.go .reward-star { animation: reward-pop var(--reward-duration, 1.7s) ease-out both; }
+.wow.reward.go .wow-word { animation-duration: var(--reward-duration, 1.7s); }
 .wow.reward.go .wow-star { animation-duration: 0.8s; }
-.wow.reward.big.go .wow-word, .wow.reward.big.go .reward-star { animation-duration: 1.25s; }
 @keyframes reward-pop {
   0% { transform: scale(0.15) rotate(-20deg); opacity: 0; }
   22% { transform: scale(1.18) rotate(8deg); opacity: 1; }

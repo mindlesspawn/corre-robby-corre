@@ -578,12 +578,16 @@ function wow(text, big = false, reward = false) {
   el.wow.replaceChildren(...stars, ...(reward ? [tag('span', 'reward-star', '⭐')] : []), word);
   el.wow.classList.toggle('big', big);
   el.wow.classList.toggle('reward', reward);
+  const duration = reward
+    ? runEndless ? (big ? 1.25 : 0.85) : (big ? CONFIG.gapAfterTrick : CONFIG.gapAfterCorrect) - 0.2
+    : big ? 1.9 : 1.3;
+  el.wow.style.setProperty('--reward-duration', `${duration}s`);
   el.wow.hidden = false;
   replay(el.wow, 'go');
   clearTimeout(wowTimer);
   wowTimer = setTimeout(() => {
     el.wow.hidden = true;
-  }, reward ? (big ? 1250 : 850) : big ? 1900 : 1300);
+  }, duration * 1000);
 }
 
 // Shows a question in the banner. "solved" adds the answer.
@@ -879,12 +883,11 @@ const gameEvents = {
       if (info.trick) sfx.trick();
       else sfx.correct();
       replay(el.scorePill, 'pop');
-      // Every correct answer gets a star burst and praise. Short clips fit inside the
-      // gate animation; they never hold the next question behind a speech queue.
+      // Give the star burst, praise and character move time to land together.
       const praise = answerPraise(t.say.praise);
       if (!info.endless) speak(praise);
       wow(praise, info.trick, true);
-      return info.endless ? 0 : speechSeconds(praise) + 0.06;
+      return info.endless ? 0 : speechSeconds(praise) + 0.25;
     } else {
       sfx.wrong();
       if (!info.endless) speak(spokenAnswer(info.question));

@@ -11,7 +11,7 @@ import { ITEMS, LEVELS, SHAPES, THINGS, makeQuestion, shuffle } from './question
 import { emojiImage } from './emoji.js';
 import { objectLayout } from './quantity-layout.js';
 import { learningQuestion, learnFromAnswer, restoreLearning } from './learning.js';
-import { celebrationStage, PARTY_SPOTS as DANCE_SPOTS, partyJump, partyHeight, partyFraming } from './celebration.js';
+import { celebrationStage, PARTY_SPOTS as DANCE_SPOTS, partyJump, partyHeight, partyScale, partyFraming } from './celebration.js';
 import { PartyBubbles, PARTY_POP_END } from './party-rewards.js';
 
 const LANE_X = [-CONFIG.laneWidth, 0, CONFIG.laneWidth];
@@ -512,7 +512,7 @@ export class Game {
       return dancer;
     })];
     this.dancers.forEach((dancer, i) => {
-      dancer.root.scale.setScalar(i === 0 ? 1.45 : 1.25);
+      dancer.root.scale.setScalar(partyScale(i));
       dancer.react(i === 0 ? 'victory' : 'party');
     });
   }
@@ -855,7 +855,7 @@ export class Game {
       this.gapTimer = trick ? CONFIG.gapAfterTrick : CONFIG.gapAfterCorrect;
     }
     const speechTime = this.report(true, trick, move);
-    if (!this.endless && Number.isFinite(speechTime)) this.gapTimer = Math.max(this.gapTimer, Math.min(1.65, speechTime));
+    if (!this.endless && Number.isFinite(speechTime)) this.gapTimer = Math.max(this.gapTimer, Math.min(3, speechTime));
   }
 
   // Run & choose gets three chances; Pick doors completes its short round.
@@ -885,6 +885,7 @@ export class Game {
     }
     this.pushedBack = true;
     this.waitForFeedback = true;
+    row.correctionAge = 0;
     row.feedbackDelay = CONFIG.gapAfterWrong;
     row.state = 'pushing';
     this.gapTimer = CONFIG.gapAfterWrong;
@@ -1022,6 +1023,17 @@ export class Game {
       row.replayHold = false;
       row.replaySpeed = Math.max(0, this.runnerZ - this.character.front - row.z) / this.thinkingTime(row.question);
     }
+    if (row.state === 'pushing' && this.waitForFeedback) {
+      row.correctionAge = (row.correctionAge ?? 0) + dt;
+      // Keep the marked answer in view while the explanation plays. The runner
+      // and scenery still move; only the question's doors wait here.
+      if (row.correctionAge < CONFIG.correctionHold
+        || (row.correctionAge < CONFIG.maxWaitForVoice && this.events.isSpeaking?.())) {
+        this.placeRow(dt);
+        return;
+      }
+      this.waitForFeedback = false; // already listened here; do not wait a second time after fading
+    }
     const rowSpeed = !this.endless && row.locked ? Math.max(this.speed, CONFIG.spawnDistance / CONFIG.paces.normal.travel)
       : !this.endless && !this.waitsForChoice ? row.replaySpeed ?? row.distance / row.travelTime : this.speed;
     row.z += rowSpeed * dt;
@@ -1050,8 +1062,8 @@ export class Game {
       if (row.z > fadeFrom) {
         this.setRowFade(Math.max(0, row.fade - dt / fadeTime));
         if (row.fade <= 0) {
-          // Correct-answer praise and movement share one interval. Corrections still
-          // keep their quiet beat after the door clears, plus bounded speaking time.
+          // Correct-answer praise and movement share one interval. After a visible
+          // correction, keep only a brief settling beat as the doors clear.
           if (!this.endless && !row.correct) this.gapTimer = row.feedbackDelay ?? 0;
           row.state = 'none';
           row.group.visible = false;

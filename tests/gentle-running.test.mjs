@@ -33,16 +33,17 @@ function runningGame() {
   return { game, answer, answers, endings, reactions };
 }
 
-test('correct praise overlaps passing doors and never adds a second pause after they clear', () => {
-  for (const speech of [1.08, 1.58]) {
+test('correct answers get a full celebration beat, including longer praise, without a second pause', () => {
+  for (const speech of [1.08, 1.58, 2.3]) {
     const { game, answer } = runningGame();
     game.events.onAnswer = () => speech;
     answer();
     const question = game.row.question;
     let elapsed = 0;
     while (game.row.question === question && elapsed < 4) { game.updateRow(0.02); elapsed += 0.02; }
-    assert(elapsed >= speech - 0.03, 'the next question does not cut off the selected praise');
-    assert(elapsed <= speech + 0.05, `no extra pause after the ${speech}s praise: ${elapsed}`);
+    const expected = Math.max(CONFIG.gapAfterCorrect, speech);
+    assert(elapsed >= expected - 0.03, 'the next question waits for both praise and the celebration');
+    assert(elapsed <= expected + 0.05, `no extra pause after the ${expected}s celebration: ${elapsed}`);
     assert.equal(game.waitForFeedback, false, 'correct answers never wait on an unrelated speech queue');
   }
 });

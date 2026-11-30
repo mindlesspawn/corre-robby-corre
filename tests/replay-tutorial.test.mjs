@@ -168,7 +168,7 @@ test('practice advances only after a real lane-changing tap and swipe; arrows al
   }
 });
 
-test('correct feedback never waits for speech, but a mistake keeps time for its correction', () => {
+test('success gets a celebration beat; mistakes keep the highlighted doors until the explanation finishes', () => {
   for (const correct of [true, false]) {
     const { game, voice, advance } = practiceGame();
     game.answeredRight = Game.prototype.answeredRight;
@@ -182,15 +182,42 @@ test('correct feedback never waits for speech, but a mistake keeps time for its 
     advance(1.2);
     assert.equal(game.doorsDone, 1);
     if (correct) {
+      assert.equal(next, 0, 'the celebration is not rushed into another question');
+      advance(1);
       assert.equal(next, 1, 'correct answers still progress even if speech is stuck');
     }
     if (!correct) {
-      advance(1);
+      const correctionZ = game.row.z;
+      advance(2);
       assert.equal(next, 0, 'still listening to the correction');
+      assert.equal(game.row.group.visible, true);
+      assert.equal(game.row.fade, 1, 'the marked answer stays fully visible');
+      assert.equal(game.row.z, correctionZ, 'doors stay in view while the character keeps moving');
       voice.busy = false;
-      advance(1.3);
+      advance(2.5);
       assert.equal(next, 1);
     }
+  }
+});
+
+test('muted corrections still teach visually, and a stuck voice cannot freeze the round', () => {
+  for (const speaking of [false, true]) {
+    const { game, voice, advance, motion } = practiceGame();
+    game.answeredWrong = Game.prototype.answeredWrong;
+    voice.busy = speaking;
+    let next = 0;
+    game.events.onQuestion = () => next++;
+    game.setLane(0);
+    for (let elapsed = 0; game.doorsDone === 0 && elapsed < 5; elapsed += 0.02) advance(0.02);
+    assert.equal(game.doorsDone, 1);
+    const z = game.row.z;
+    advance(1.7);
+    assert.equal(game.row.z, z);
+    assert.equal(game.row.fade, 1);
+    assert.equal(next, 0);
+    assert(motion.some(speed => speed > 0), 'running animation continues during the lesson');
+    advance(CONFIG.maxWaitForVoice + 3);
+    assert.equal(next, 1, 'the single bounded correction ends even if voice stays busy');
   }
 });
 
