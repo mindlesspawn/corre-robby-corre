@@ -1,5 +1,15 @@
 # App Store launch — 27 November 2026
 
+## Current handoff — 30 November 2026
+
+This section supersedes the historical setup status below. Robby has confirmed Xcode setup, a signed app installed on his iPhone, active Free/Paid Apps agreements, the App Store record, and saved tip products. The sign-in and cancellation path worked; successful sandbox purchase completion remains unverified. Do not repeat enrollment, cloning or product-creation setup.
+
+The current game uses untimed six-question Pick doors sessions, gradual age-based difficulty, count-along Help, a skippable bubble party, and persistent character islands. Run & choose ends after three mistakes. The reward screen previews the same two decorations offered on the island; placing a gift saves it immediately. Finished islands offer a visit instead of promising another gift.
+
+The English/Spanish listing and reviewer notes in `app-store-listing.md` reflect this flow. Settings has its own parent gate, then an expandable Language, sound & more section; Support the game adds a second gate. The privacy page describes local adaptive-practice and island saves. These repository edits do not update App Store Connect fields automatically.
+
+Before submission: pull the current build onto the Mac, validate a signed archive, run a short physical-device check and a successful sandbox tip purchase, paste the current listing/reviewer copy, and capture the final English/Spanish iPhone/iPad marketing screenshots. Review screenshots/video use a local test catalog and are not evidence of App Store Connect purchase success. Keep the asset-entitlement items below visible until the owner resolves them.
+
 ## Confirmed preferences
 
 Robby already has an **individual Apple Developer membership**. This was reconfirmed in this chat on 27 November 2026; do not ask him to enroll again. Use the account holder's existing legal name as seller. Mexico distribution is required, and the app should remain free with optional tips for adults. ElevenLabs rights are excluded from this review at Robby's request, not verified by it.

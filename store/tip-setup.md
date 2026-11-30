@@ -29,7 +29,9 @@ After creating each product:
 Review note:
 
 > Optional one-time tip; no subscription and no content or feature unlock.
-> Open Settings → Support the game and answer the typed grown-up question.
+> On Home, open Settings and answer the typed grown-up question. Expand
+> Language, sound & more, choose Support the game, and answer the second
+> parent question to see the three tips.
 > The attached screenshot was captured from the iOS app using the iPhone
 > Simulator and Xcode's local StoreKit testing, with the proposed US price.
 

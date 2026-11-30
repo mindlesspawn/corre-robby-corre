@@ -1,5 +1,7 @@
 # Tip review materials
 
+The November 30 capture script follows the current two-gate path: Home → Settings → typed parent question → Language, sound & more → Support the game → second parent question → tip menu. New captures are being prepared from this revision. Until replaced below, the files in this directory are the historical captures described here; the older walkthrough should not be attached as current navigation guidance.
+
 Captured from the actual iOS app, source commit 2b90ed3ed57a257154df33a32750ca228612b95c, on an iPhone 16 Pro Max simulator running iOS 18.6 with Xcode 26.3.
 
 - Upload tip-small.png, tip-medium.png, and tip-large.png to the corresponding product's Review Information screenshot field. They are identical copies of the original menu screenshot: that screen clearly shows all three optional tips and their prices. No screenshots were generated or retouched. Each PNG is 1320 × 2868, RGB.
@@ -13,5 +15,5 @@ The displayed catalog comes from Xcode's LOCAL StoreKit test configuration. The 
 
 Suggested review attachment note:
 
-> Open Settings, scroll down to Support the game, and answer the typed grown-up question. The three consumable tips are optional, are not subscriptions, and unlock no content. The attached access walkthrough and screenshots use the iOS Simulator with Xcode local StoreKit testing.
+> On Home, open Settings and answer the typed parent question. Expand Language, sound & more, choose Support the game, and answer the second parent question. The three consumable tips are optional, are not subscriptions, and unlock no content. Menu captures use the iOS Simulator with Xcode local StoreKit testing and do not verify successful purchases.
 

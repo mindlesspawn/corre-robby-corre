@@ -10,7 +10,7 @@ times = {m['name']: m['time'] for m in markers}
 recording_start = float((out / 'recording-start.txt').read_text())
 start = max(0, times['start'] - recording_start)
 duration = times['end'] - times['start']
-assert 30 < duration < 1500, f'Unexpected review duration: {duration}'
+assert 10 < duration < 1500, f'Unexpected review duration: {duration}'
 video = out / 'review-walkthrough-local-storekit.mp4'
 subprocess.run([
     'ffmpeg', '-hide_banner', '-y', '-ss', str(start), '-i', str(out / 'raw.mp4'),
@@ -47,21 +47,22 @@ not been fabricated. The app's actual sound/voice is not included in this record
 Upload the MP4 under the app version's App Review Information attachments.
 Use tip-small.png, tip-medium.png and tip-large.png as the corresponding IAP's
 Review Information screenshot. These original, full-resolution screenshots show
-Apple's local purchase confirmation and the underlying support screen.
+the actual in-app menu with all three optional tips and their local test prices.
+No purchase confirmation or completed transaction is claimed.
 tip-menu.png is an additional screenshot showing all three options in the app.
 These are reviewer-only materials, not public App Store marketing screenshots.
 
 Suggested attachment note:
 This walkthrough uses the iOS Simulator and Xcode's local StoreKit testing.
 The three consumable tips are optional and unlock no content. Reach them via
-Settings > Support the game, then answer the typed grown-up question. The video
-shows cancellation of the small/medium tips and completion of a large local test
-purchase. Please test the submitted build with the App Store Connect products.
+Settings > first parent question > Language, sound & more > Support the game >
+second parent question. The video shows access to the tip menu, not checkout.
+Please test the submitted build with the App Store Connect products.
 
 Chapters (approximate):
 {chr(10).join(chapters)}
 
-Still required before submission: create the real products, verify US/Mexico
+Still required before submission: verify the saved products and US/Mexico
 pricing, test a signed build on device/TestFlight and confirm Sandbox purchases.
 ''', encoding='utf-8')
 

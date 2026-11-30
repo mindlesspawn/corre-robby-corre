@@ -1,8 +1,8 @@
 # App Store listing (draft)
 
-Everything to paste into App Store Connect when the app is created. Nothing here is final until it is submitted, so change anything.
+Current copy for the existing App Store Connect record, updated 30 November 2026. Copy changes here have not been applied to App Store Connect automatically.
 
-Robby's individual Apple Developer membership is confirmed. Mexico is required. Native optional tips are implemented, but the products must be registered and sandbox-tested before this listing is submitted. See [launch-checklist.md](launch-checklist.md) and [tip-products.json](tip-products.json).
+Robby has confirmed the developer membership, active agreements and saved tip products. Successful sandbox purchase completion is still unverified; the signed-app sign-in and cancellation path was checked. Mexico, the United States and selected European countries remain the intended distribution. See [launch-checklist.md](launch-checklist.md) and [tip-products.json](tip-products.json).
 
 ## The basics
 
@@ -37,20 +37,23 @@ Cuenta frutas, encuentra la figura correcta y baila con un dinosaurio. Para niñ
 
 **Description**
 
-corre, robby, corre convierte los números, colores y figuras en pequeñas aventuras para niñas y niños de 3 a 6 años. Elige un dinosaurio, una princesa, un ninja o una manzana sonriente, escucha la pregunta y toca la pantalla o desliza el dedo hacia la respuesta correcta.
+corre, robby, corre convierte los números, colores y figuras en pequeñas aventuras para niñas y niños de 3 a 6 años. Elige un dinosaurio, una princesa, un ninja o una manzana sonriente, escucha la pregunta y toca la puerta que elijas. En el modo inicial no hay límite de tiempo: el personaje sigue corriendo mientras decides.
 
-Juega partidas cortas de seis preguntas, con saltos, giros y movimientos especiales de los personajes. Al terminar, los cuatro amigos se reúnen para bailar.
+Juega partidas cortas de seis preguntas y disfruta los movimientos especiales de los personajes al acertar. Al terminar, los cuatro amigos se reúnen para bailar y puedes reventar burbujas. La fiesta se puede saltar para seguir jugando.
 
-Explora números, colores, figuras, patrones, animales, frutas y un tema de princesas. Las actividades y preguntas cambian según la edad elegida, con diez niveles en cada actividad disponible. Los más pequeños comienzan con imágenes conocidas y grupos pequeños de objetos; los mayores pueden practicar conteo, comparaciones y sumas.
+Explora números, colores, figuras, patrones, animales, frutas y un tema de princesas. Un adulto elige la edad aproximada: 3–4, 4–5 o 5–6 años. La dificultad se ajusta poco a poco según las respuestas, con un avance más suave para los pequeños. No hace falta elegir niveles. Las actividades incluyen cantidades pequeñas, conteo, comparaciones y sumas.
 
 El diseño de las actividades toma como referencia el Marco de Head Start sobre los resultados del aprendizaje temprano y la guía Teaching Math to Young Children del Institute of Education Sciences. Estas orientaciones ayudaron a elegir actividades para reconocer cantidades pequeñas, relacionarlas con números escritos y practicar figuras y patrones. Las imágenes de frutas, los puntos y las figuras ofrecen distintas maneras de practicar estas ideas.
 
-Las imágenes y las preguntas en voz alta ayudan a jugar antes de saber leer. Toca una pregunta para volver a escucharla. Si hay un error, el juego muestra la respuesta correcta antes de continuar.
+Las imágenes y las preguntas en voz alta ayudan a jugar antes de saber leer. El botón Ayuda repite la pregunta o cuenta los objetos uno por uno, señalando cada imagen y dejando su número. Si hay un error, la respuesta correcta permanece visible durante la explicación. El conteo también se muestra con el sonido apagado.
+
+Al completar partidas, el personaje recibe regalos para su isla. Elige entre dos decoraciones, colócala y muévela después si quieres. Los regalos pendientes se guardan para abrirlos más tarde; no se necesita acertar todo para ganarlos. Las burbujas son solo para divertirse: no se gastan ni se acumulan como monedas.
 
 • Juega en español de México o en inglés, con preguntas en voz alta en ambos idiomas.
-• Aprende a tocar y deslizar el dedo en una práctica sin límite de tiempo.
-• Elige entre tres velocidades y ajusta la música, la voz y los efectos de sonido.
-• Gana estampas al completar niveles, con el avance guardado por separado para cada edad.
+• Practica los controles del modo elegido antes de empezar.
+• El modo Corre y elige continúa hasta tres errores y aumenta la velocidad muy poco a poco.
+• Los adultos pueden ajustar la edad, el modo, la música, la voz y los efectos detrás de una pregunta para adultos.
+• Decora una isla para cada personaje, con el avance guardado por grupo de edad.
 • Juega sin internet y sin crear una cuenta. El avance se queda en el dispositivo.
 
 Todos los personajes y actividades son gratis, y no hay anuncios. Los adultos pueden dejar una propina opcional de una sola vez mediante Apple, después de responder una pregunta para adultos. Las propinas no desbloquean contenido ni dan premios a los niños.
@@ -77,20 +80,23 @@ Count fruits, match shapes and dance with a dinosaur. Made for ages 3–6, in En
 
 **Description**
 
-corre, robby, corre turns counting, colors and shapes into little running adventures for children ages 3–6. Choose a dinosaur, princess, ninja or smiling apple, listen to the question, and tap or swipe toward the right answer.
+corre, robby, corre turns counting, colors and shapes into little running adventures for children ages 3–6. Choose a dinosaur, princess, ninja or smiling apple, listen to the question, and tap the door you choose. The default mode has no time limit: your character keeps running while you decide.
 
-Play short rounds of six questions, with jumps, spins and special character moves along the way. At the finish, all four friends get together for a dance party.
+Play short rounds of six questions and enjoy special character moves as you answer correctly. At the finish, all four friends get together for a dance party with bubbles to pop. Skip the party whenever you're ready to move on.
 
-Explore numbers, colors, shapes, patterns, animals, fruit and a princess theme. Activities and questions vary with the age you choose, with ten levels in each available activity. Younger children begin with familiar pictures and small groups of objects, while older children can work on counting, comparisons and addition.
+Explore numbers, colors, shapes, patterns, animals, fruit and a princess theme. A grown-up chooses an approximate age group: 3–4, 4–5 or 5–6. Difficulty adjusts gradually with the child's answers, with a gentler progression for younger children. There are no levels to choose. Activities include small quantities, counting, comparisons and addition.
 
 The learning design draws on Head Start's Early Learning Outcomes Framework and the Institute of Education Sciences' Teaching Math to Young Children. This guidance helped shape activities for recognizing small quantities, connecting them to written numbers, and practicing shapes and patterns. Fruit pictures, dots and shapes give children different ways to practice these ideas.
 
-Picture prompts and spoken questions help children play before they can read. Tap a question to hear it again. If they miss an answer, the game shows the correct one before moving on.
+Picture prompts and spoken questions help children play before they can read. The Help button repeats the question or counts pictured objects one by one, highlighting each picture and leaving its number behind. After a mistake, the correct answer stays visible during the explanation. Visual counting also works with the sound off.
+
+Completed sessions earn gifts for your character's island. Choose between two decorations, place one, and move it later if you like. Unopened gifts are saved for another visit, and perfect answers aren't required to earn them. Bubbles are just for fun: they aren't saved up or spent as coins.
 
 • Play in English or Mexican Spanish, with spoken questions in both languages.
-• Learn the tap and swipe controls in an untimed practice round.
-• Choose from three speeds and adjust the music, voice and sound effects.
-• Earn stickers for completed levels, with progress saved separately for each age setting.
+• Practice the controls for your chosen mode before playing.
+• Run & choose continues until three mistakes, with speed increasing very gradually.
+• Grown-ups can adjust age, play mode, music, voice and sound effects behind a parent check.
+• Decorate an island for each character, with progress saved by age group.
 • Play offline, without an account. Progress stays on the device.
 
 Every character and activity is free, and there are no ads. Adults can leave an optional one-time tip through Apple after a parent check. Tips do not unlock content or give children rewards.
@@ -114,7 +120,7 @@ Use the two dedicated assets in [artwork/README.md](artwork/README.md):
 
 Both feature the four approved characters and work for English (U.S.) and Spanish (Mexico). These are creative assets, not gameplay screenshots. Real native screenshots are still required. Preview both placements and device orientations in App Store Connect before submitting.
 
-The English promotional text is Robby's selected wording. The November 28 English and Spanish descriptions were drafted here using Writing Agent 001's read-only foundation and current writing guidance. WA001 did not run a separate writer model or approve this copy. The copy describes verified game behavior using ordinary wording; fictional viewpoint rules were not applied to marketing copy. The descriptions remain drafts for review.
+The English promotional text is Robby's selected wording and remains unchanged. The descriptions were updated on November 30 to reflect untimed play, age groups, gradual adaptation, count-along Help, island gifts and bubbles. Writing Agent 001's read-only guidance was consulted; it did not run a separate writer model or approve the copy. Fictional viewpoint rules were not applied to factual marketing copy.
 
 English promotional text: **123 characters**. Spanish promotional text: **140 characters**. Both fit Apple's 170-character field. English keywords: **88 UTF-8 bytes**; Spanish keywords: **88 UTF-8 bytes**. Keywords avoid repeating the name, subtitle and category. These are relevance-based starting choices, not measured search-volume or ranking claims. Promotional text does not affect App Store search rankings. Sources: [Apple product-page guidance](https://developer.apple.com/app-store/product-page/), [Apple search guidance](https://developer.apple.com/app-store/search/), [platform version fields](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information/).
 
@@ -141,7 +147,9 @@ Paste this into "App Review Information":
 
 > This is a free learning game for children aged 3 to 6, with no ads, game accounts or developer data collection. Gameplay works offline. Optional consumable tips require an App Store connection and unlock no content.
 >
-> The settings screen is reached with the gear button on the start screen. Choose Support the game / Apoyar el juego and type the answer to the multiplication question. The three tip amounts come from StoreKit and open Apple's purchase confirmation. Each attempt requires a fresh parent check. Cancellation and pending approval do not change game progress. No external payment links appear in the iOS app. Privacy and credits is also behind a parental gate.
+> On Home, tap the Settings gear and type the answer to the displayed multiplication question. In Settings, expand Language, sound & more / Idioma, sonido y más. Select Support the game / Apoyar el juego and answer the second parent question. The three tip amounts come from StoreKit and open Apple's purchase confirmation. Each purchase attempt requires a fresh parent check. Cancellation and pending approval do not change game progress. No external payment links appear in the iOS app. Privacy and credits is reached from the same expanded Settings section and has a parent gate.
+>
+> Pick doors is the default untimed mode with six-question sessions. Help counts pictured objects or repeats the question. Finishing brings a skippable dance-and-bubble party and, while island projects remain, a decoration choice. Gifts are earned through play, never through tips. Run & choose, selected in the parent Settings area, ends after three mistakes.
 >
 > The spoken voice is AI-generated (ElevenLabs text-to-speech, a voice designed for this game), recorded in advance and stored inside the app.
 

@@ -1778,6 +1778,27 @@ h2 {
 .build-btn { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: clamp(20px, 5.5vw, 27px); color: var(--ink); text-shadow: none; background: linear-gradient(#ffe9a1, #ffd273); box-shadow: 0 5px 0 #e2ae4e; padding: 5px 12px; min-height: 62px; }
 .build-btn[hidden] { display: none; }
 .build-btn img { width: 54px; height: 54px; object-fit: contain; }
+.reward-gift { background: #fff6d9; border: 3px solid #efc66e; border-radius: 22px; padding: 8px 12px; }
+.reward-gift > p { font-size: clamp(18px, 5vw, 25px); line-height: 1.1; font-weight: 700; }
+.reward-gift-pictures { display: flex; align-items: center; justify-content: center; gap: 12px; }
+#over-gift-character { width: 76px; height: 82px; object-fit: contain; }
+#over-gift-options { display: flex; align-items: center; gap: 8px; }
+.reward-item { display: flex; flex-direction: column; align-items: center; max-width: 112px; font-size: 15px; font-weight: 600; line-height: 1.1; }
+.reward-item > img { width: 76px; height: 66px; object-fit: contain; }
+.reward-gift:not([hidden]) { animation: world-cheer .35s ease-out; }
+.has-island-reward .score-line, .has-island-reward .over-stars { display: none; }
+.has-island-reward #over-buttons { gap: 10px; }
+.world-place-label { background: #fff0b7; border-radius: 999px; font-size: 14px; padding: 2px 12px; margin-top: 3px; }
+@media (max-height: 650px) {
+  .has-island-reward .panel { gap: 10px; padding: 16px; }
+  .has-island-reward #over-title { font-size: 32px; }
+  .has-island-reward .big-btn { min-height: 48px; font-size: 23px; padding: 6px 12px; }
+  .has-island-reward .build-btn img { width: 36px; height: 36px; }
+  .reward-gift { padding: 6px; }
+  #over-gift-character { width: 60px; height: 68px; }
+  .reward-item > img { width: 62px; height: 54px; }
+}
+@media (prefers-reduced-motion: reduce) { .reward-gift:not([hidden]) { animation: none; } }
 #screen-world { background: radial-gradient(ellipse at 50% 34%, #fff9e7, var(--world-sky, #dff2e2) 75%); padding: calc(var(--safe-top) + 10px) calc(var(--safe-right) + 12px) calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 12px); }
 .world-layout { width: min(100%, 800px); height: 100%; min-height: 470px; margin: auto; display: flex; flex-direction: column; gap: 8px; }
 .world-header { display: flex; align-items: center; gap: 12px; }

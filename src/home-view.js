@@ -12,6 +12,25 @@ function light(scene) {
   sun.position.set(3, 8, 6); scene.add(sun);
 }
 
+// Reuse the existing renderer and cache; reward cards do not need another WebGL context.
+export function homeThumbnail(renderer, id) {
+  if (thumbnails.has(id)) return thumbnails.get(id);
+  const scene = new THREE.Scene(); light(scene);
+  const piece = buildHomePiece(id); scene.add(piece);
+  const bounds = new THREE.Box3().setFromObject(piece), center = bounds.getCenter(new THREE.Vector3());
+  const extent = bounds.getSize(new THREE.Vector3()), radius = Math.max(extent.x, extent.y, extent.z) * 0.76;
+  const camera = new THREE.OrthographicCamera(-radius, radius, radius, -radius, 0.1, 100);
+  camera.position.set(center.x + 3, center.y + 2.3, center.z + 5); camera.lookAt(center);
+  const size = renderer.getSize(new THREE.Vector2()), color = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
+  try {
+    renderer.setClearColor(0x000000, 0); renderer.setSize(180, 180, false); renderer.render(scene, camera);
+    const image = renderer.domElement.toDataURL('image/png');
+    thumbnails.set(id, image); return image;
+  } finally {
+    disposeObject(piece); renderer.setClearColor(color, alpha); renderer.setSize(size.x, size.y, false);
+  }
+}
+
 export class HomeView {
   constructor(container, def, onTap, onMove) {
     this.container = container; this.def = def; this.onTap = onTap; this.onMove = onMove;
@@ -219,17 +238,7 @@ export class HomeView {
   }
 
   thumbnail(id) {
-    if (thumbnails.has(id)) return thumbnails.get(id);
-    const scene = new THREE.Scene(); light(scene);
-    const piece = buildHomePiece(id); scene.add(piece);
-    const bounds = new THREE.Box3().setFromObject(piece), center = bounds.getCenter(new THREE.Vector3());
-    const extent = bounds.getSize(new THREE.Vector3()), radius = Math.max(extent.x, extent.y, extent.z) * 0.76;
-    const camera = new THREE.OrthographicCamera(-radius, radius, radius, -radius, 0.1, 100);
-    camera.position.set(center.x + 3, center.y + 2.3, center.z + 5); camera.lookAt(center);
-    this.renderer.setSize(180, 180, false); this.renderer.render(scene, camera);
-    const image = this.renderer.domElement.toDataURL('image/png');
-    thumbnails.set(id, image); disposeObject(piece); this.resize();
-    return image;
+    return homeThumbnail(this.renderer, id);
   }
 
   close() {

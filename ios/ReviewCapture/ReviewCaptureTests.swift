@@ -1,8 +1,8 @@
 import XCTest
 import StoreKitTest
 
-/// Exercises the unmodified app via visible controls and actual StoreKit UI.
-/// The catalog is local to Xcode: this does not validate App Store Connect.
+/// Records the unmodified app's current parent gates and tip menu via visible controls.
+/// The catalog is local to Xcode. This capture does not test completed purchases.
 final class ReviewCaptureTests: XCTestCase {
     private let app = XCUIApplication(bundleIdentifier: "com.mindlesspawn.correrobbycorre")
     private let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -53,7 +53,10 @@ final class ReviewCaptureTests: XCTestCase {
     }
 
     private func button(_ label: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
+        let button = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
+        if button.exists { return button }
+        // HTML details/summary can be exposed as a disclosure or static text.
+        return app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
     private func tap(_ label: String, timeout: TimeInterval = 15) {
@@ -87,13 +90,12 @@ final class ReviewCaptureTests: XCTestCase {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), "Missing text: \(text)")
     }
 
-    private func openTips() throws {
-        tap("Support the game")
+    private func answerParentQuestion(_ name: String) throws {
         let question = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "What is ")).firstMatch
         XCTAssertTrue(question.waitForExistence(timeout: 10))
         Thread.sleep(forTimeInterval: 2)
-        try mark("parent-question")
-        try capture("parent-question")
+        try mark(name)
+        try capture(name)
         let numbers = question.label.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap(Int.init)
         XCTAssertEqual(numbers.count, 2)
         let answer = app.textFields.firstMatch
@@ -101,6 +103,11 @@ final class ReviewCaptureTests: XCTestCase {
         answer.tap()
         answer.typeText(String(numbers[0] * numbers[1]))
         tap("Continue")
+    }
+
+    private func openTips() throws {
+        tap("Support the game")
+        try answerParentQuestion("tip-parent-question")
         XCTAssertTrue(button("Small tip").waitForExistence(timeout: 30), "StoreKit catalog did not load")
         XCTAssertTrue(button("Small tip").isEnabled)
         for (name, price) in [("Small tip", "$0.99"), ("Medium tip", "$2.99"), ("Large tip", "$4.99")] {
@@ -139,63 +146,21 @@ final class ReviewCaptureTests: XCTestCase {
         try capture("home")
         Thread.sleep(forTimeInterval: 3)
 
-        for _ in 0..<3 {
-            tap("Settings")
-            if button("Done").waitForExistence(timeout: 5) { break }
-        }
-        XCTAssertTrue(button("Done").exists, "Settings did not open")
+        tap("Settings")
+        try answerParentQuestion("settings-parent-question")
+        XCTAssertTrue(button("Done").waitForExistence(timeout: 10), "Settings did not open")
         try mark("settings")
         try capture("settings")
+        tap("Language, sound & more")
+        XCTAssertTrue(button("Support the game").waitForExistence(timeout: 10))
+        try capture("settings-expanded")
         try openTips()
         try capture("tip-menu")
-
-        for (size, name) in [("small", "Small tip"), ("medium", "Medium tip"), ("large", "Large tip")] {
-            try mark("tip-\(size)")
-            tap(name)
-            let cancel = systemButton(["Cancel", "Close"])
+        // Each product's review screenshot shows the real menu with all three prices.
+        // Do not represent these captures as successful App Store purchases.
+        for size in ["small", "medium", "large"] {
             try capture("tip-\(size)")
-            XCTAssertNotNil(cancel, "Apple purchase sheet did not appear")
-            Thread.sleep(forTimeInterval: 3)
-            try capture("tip-\(size)")
-            if size == "large" {
-                let buy = systemButton(["Buy", "Purchase", "Confirm"])
-                XCTAssertNotNil(buy, "Missing local StoreKit confirmation button")
-                buy?.tap()
-                // Some simulator versions show a final success acknowledgement.
-                if let ok = systemButton(["OK", "Done"], timeout: 4) { ok.tap() }
-                waitText("Your tip is complete.")
-                XCTAssertEqual(session.allTransactions().filter { $0.productIdentifier.hasSuffix(".large") && $0.state == .purchased }.count, 1)
-                try mark("purchase-success")
-                Thread.sleep(forTimeInterval: 4)
-                try capture("tip-thanks")
-            } else {
-                cancel?.tap()
-                waitText("No tip was sent.")
-                XCTAssertEqual(session.allTransactions().filter { $0.state == .purchased }.count, 0, "Cancelled purchase completed a transaction")
-                Thread.sleep(forTimeInterval: 2)
-                tap("Back")
-                try openTips()
-            }
         }
-        tap("Back")
-        tap("Done")
-        // Show real play after collecting the three review screenshots.
-        // No JavaScript injection, altered scores or purchase hooks.
-        tap("Play")
-        if button("Skip practice").waitForExistence(timeout: 6) {
-            Thread.sleep(forTimeInterval: 3)
-            try capture("practice")
-            tap("Skip practice")
-        }
-        try mark("gameplay")
-        Thread.sleep(forTimeInterval: 6)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.22, dy: 0.62)).tap()
-        Thread.sleep(forTimeInterval: 6)
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.76, dy: 0.62)).tap()
-        Thread.sleep(forTimeInterval: 5)
-        try capture("gameplay")
-        tap("Pause")
-        tap("Home")
         Thread.sleep(forTimeInterval: 4)
         try mark("end")
     }

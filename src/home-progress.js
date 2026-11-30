@@ -89,6 +89,16 @@ export function nextHomeGift(home) {
   return home.pieces.findIndex((piece, slot) => slot < home.earned && piece === null);
 }
 
+// A saved, unopened gift always leads to the same two choices on the reward and island screens.
+export function homeReward(character, home) {
+  const theme = HOME_THEMES[character];
+  if (!theme) return null;
+  const slot = nextHomeGift(home);
+  if (slot >= 0) return { kind: 'gift', slot, items: [...theme.projects[slot]] };
+  const items = home.pieces.flatMap((choice, i) => choice === null ? [] : [theme.projects[i][choice]]);
+  return items.length ? { kind: 'visit', slot: null, items: items.slice(-2) } : null;
+}
+
 export function chooseHomePiece(home, slot, choice) {
   const next = restoreHome(home);
   if (!Number.isInteger(slot) || slot < 0 || slot >= next.earned || ![0, 1].includes(choice)) return null;

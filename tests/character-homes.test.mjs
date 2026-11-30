@@ -2,11 +2,36 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import * as THREE from 'three';
-import { HOME_IDS, HOME_ITEMS, HOME_SLOTS, HOME_THEMES, HOME_RADIUS, HOME_SPOTS, restoreHome, chooseHomePiece, nextHomeGift, moveHomePiece, homePosition } from '../src/home-progress.js';
+import { HOME_IDS, HOME_ITEMS, HOME_SLOTS, HOME_THEMES, HOME_RADIUS, HOME_SPOTS, restoreHome, chooseHomePiece, nextHomeGift, moveHomePiece, homePosition, homeReward } from '../src/home-progress.js';
 import { buildHomePiece, homeBase, homeCamera } from '../src/home-scene.js';
 import { disposeObject } from '../src/looks.js';
 import { emojiFile } from '../src/emoji.js';
 import { store } from '../src/storage.js';
+
+test('reward previews keep skipped gifts and match the next island choices for each character', () => {
+  for (const character of HOME_IDS) {
+    const home = restoreHome({ earned: 3, pieces: [null, 1, null] });
+    const before = structuredClone(home);
+    const reward = homeReward(character, home);
+    assert.equal(reward.kind, 'gift'); assert.equal(reward.slot, 0);
+    assert.deepEqual(reward.items, HOME_THEMES[character].projects[0]);
+    assert.deepEqual(home, before, 'previewing or skipping never spends a gift');
+    const placed = chooseHomePiece(home, 0, 1);
+    assert.equal(homeReward(character, placed).slot, 2, 'returning from placement shows the next unplaced gift');
+  }
+});
+
+test('placed and complete islands offer a visit instead of promising another gift', () => {
+  for (const character of HOME_IDS) {
+    assert.equal(homeReward(character, restoreHome()), null);
+    for (const earned of [1, 6]) {
+      const home = restoreHome({earned, pieces: Array(earned).fill(1)});
+      const reward = homeReward(character, home);
+      assert.equal(reward.kind, 'visit'); assert.equal(reward.slot, null);
+      assert.deepEqual(reward.items, HOME_THEMES[character].projects.slice(0, earned).map(options => options[1]).slice(-2));
+    }
+  }
+});
 
 test('home choices can only fill earned projects, can be changed, and never spend another gift', () => {
   const home = restoreHome({ earned: 2 });
