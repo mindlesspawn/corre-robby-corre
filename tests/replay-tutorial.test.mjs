@@ -259,3 +259,47 @@ test('Pick doors practice teaches a deliberate choice and passage without asking
   assert.equal(game.score, 0);
   assert.equal(game.doorsDone, 0);
 });
+
+test('a ten-object lesson holds the marked doors past the ordinary voice limit but remains bounded', () => {
+  const { game, voice, advance } = practiceGame();
+  game.answeredWrong = Game.prototype.answeredWrong;
+  game.events.teachingSeconds = () => 22;
+  voice.busy = true;
+  let next = 0; game.events.onQuestion = () => next++;
+  game.setLane(0);
+  for (let elapsed = 0; !game.doorsDone && elapsed < 5; elapsed += 0.02) advance(0.02);
+  const z = game.row.z;
+  advance(9);
+  assert.equal(game.row.z, z); assert.equal(game.row.fade, 1); assert.equal(next, 0);
+  advance(16);
+  assert.equal(next, 1, 'a failed lesson cannot freeze progression forever');
+});
+
+test('Run & choose help holds the gates throughout a long count and then renews thinking time', () => {
+  const { game, voice, advance } = practiceGame();
+  game.playMode = 'run'; game.nextQuestion();
+  game.events.teachingSeconds = () => 22; voice.busy = true;
+  assert.equal(game.replayQuestion(), true);
+  const z = game.row.z; advance(9); assert.equal(game.row.z, z);
+  voice.busy = false; advance(0.02);
+  assert.equal(game.row.replayHold, false); assert.equal(game.doorsDone, 0);
+});
+
+test('consecutive misses each keep their answer visible, even with the runner already at the back', () => {
+  const { game, voice, advance } = practiceGame();
+  game.answeredWrong = Game.prototype.answeredWrong;
+  game.nextQuestion();
+  game.setLane((game.row.question.correctIndex + 1) % 3);
+  advance(8);
+  assert.equal(game.doorsDone, 1);
+  assert.equal(game.row.state, 'approach');
+  assert(game.runnerZ > 2.8, 'the previous miss has pushed the runner back');
+  voice.busy = true; game.events.teachingSeconds = () => 22;
+  game.setLane((game.row.question.correctIndex + 1) % 3);
+  for (let elapsed = 0; game.doorsDone < 2 && elapsed < 5; elapsed += 0.02) advance(0.02);
+  const z = game.row.z;
+  advance(8);
+  assert.equal(game.doorsDone, 2);
+  assert.equal(game.row.state, 'pushing');
+  assert.equal(game.row.z, z); assert.equal(game.row.fade, 1);
+});

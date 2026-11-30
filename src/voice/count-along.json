@@ -1,0 +1,92 @@
+{
+  "en": {
+    "file": "count-along.mp3",
+    "numbers": [
+      {
+        "offset": 0.445,
+        "duration": 0.96
+      },
+      {
+        "offset": 1.805,
+        "duration": 0.96
+      },
+      {
+        "offset": 3.165,
+        "duration": 1.04
+      },
+      {
+        "offset": 4.525,
+        "duration": 1
+      },
+      {
+        "offset": 6.225,
+        "duration": 0.58
+      },
+      {
+        "offset": 7.085,
+        "duration": 1
+      },
+      {
+        "offset": 8.365,
+        "duration": 1
+      },
+      {
+        "offset": 9.645,
+        "duration": 0.92
+      },
+      {
+        "offset": 10.845,
+        "duration": 0.96
+      },
+      {
+        "offset": 12.045,
+        "duration": 0.84
+      }
+    ]
+  },
+  "es": {
+    "file": "count-along.mp3",
+    "numbers": [
+      {
+        "offset": 0.125,
+        "duration": 0.92
+      },
+      {
+        "offset": 1.325,
+        "duration": 1
+      },
+      {
+        "offset": 2.589,
+        "duration": 0.936
+      },
+      {
+        "offset": 3.853,
+        "duration": 0.872
+      },
+      {
+        "offset": 5.005,
+        "duration": 0.92
+      },
+      {
+        "offset": 6.205,
+        "duration": 0.96
+      },
+      {
+        "offset": 7.405,
+        "duration": 0.88
+      },
+      {
+        "offset": 8.525,
+        "duration": 0.8
+      },
+      {
+        "offset": 9.549,
+        "duration": 0.816
+      },
+      {
+        "offset": 10.605,
+        "duration": 0.84
+      }
+    ]
+  }
+}

@@ -86,6 +86,8 @@ const es = {
   labelMusicVolume: 'Volumen de la música',
   labelPause: 'Pausa',
   labelRepeat: 'Repetir la pregunta',
+  help: 'Ayuda',
+  labelHelp: 'Escucha la pregunta o cuenta conmigo',
   paces: { slow: '🐢 Lento', normal: 'Normal', fast: '🐇 Rápido' },
   points: (n) => (n === 1 ? '1 punto' : `${n} puntos`),
   bestRun: (n) => `Récord sin fin: ${n}`,
@@ -365,6 +367,8 @@ const en = {
   labelMusicVolume: 'Music volume',
   labelPause: 'Pause',
   labelRepeat: 'Say the question again',
+  help: 'Help',
+  labelHelp: 'Hear the question or count with me',
   paces: { slow: '🐢 Slow', normal: 'Normal', fast: '🐇 Fast' },
   points: (n) => (n === 1 ? '1 point' : `${n} points`),
   bestRun: (n) => `Endless best: ${n}`,
@@ -615,6 +619,11 @@ export function answerText(question) {
   if (question.kind === 'color') return say.isColor(t.colorNames[question.answer]);
   if (question.kind === 'thing' || question.kind === 'shape') return say.hereIs(t.nouns[question.answer]);
   return say.isAdd(question.a, question.b, question.answer);
+}
+
+// Count the pictures in the banner, which may be different fruit from the matching doors.
+export function countingAnswerText(question) {
+  return answerText({ ...question, doors: undefined });
 }
 
 // What the voice says after a wrong answer. For small amounts it counts them out first

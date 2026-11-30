@@ -167,7 +167,8 @@ function loadClip(url) {
   return clips.get(url);
 }
 
-function startClip(url, mine, onFail) {
+function startClip(url, mine, options) {
+  const { onFail, onStart, onEnd, offset = 0, duration } = options;
   starting += 1;
   loadClip(url)
     .finally(() => {
@@ -181,14 +182,16 @@ function startClip(url, mine, onFail) {
       source.onended = () => {
         if (playing !== source) return;
         playing = null;
+        onEnd?.();
         if (waiting) {
           const next = waiting;
           waiting = null;
-          startClip(next.url, request, next.onFail);
+          startClip(next.url, request, next.options);
         }
       };
       playing = source;
-      source.start();
+      source.start(0, offset, duration ?? buffer.duration - offset);
+      onStart?.();
     })
     .catch(() => {
       // The clip could not be fetched or understood (no internet, perhaps).
@@ -199,15 +202,15 @@ function startClip(url, mine, onFail) {
 // Plays a clip. Normally it cuts off whatever is being said; with { queue: true } it waits
 // for that to finish. Returns false if sound is not available yet (before the first touch).
 // onFail is called if the clip turns out not to be playable.
-export function playVoiceClip(url, { queue = false, onFail } = {}) {
+export function playVoiceClip(url, { queue = false, ...options } = {}) {
   if (muted || !ctx) return false;
   if (queue && playing) {
-    waiting = { url, onFail };
+    waiting = { url, options };
     loadClip(url).catch(() => {});
     return true;
   }
   stopVoiceClip();
-  startClip(url, request, onFail);
+  startClip(url, request, options);
   return true;
 }
 

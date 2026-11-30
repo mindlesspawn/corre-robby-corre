@@ -702,7 +702,8 @@ export class Game {
     if (!this.waitsForChoice) {
       row.replayHold = true;
       row.replayWait = 0;
-      row.replayWaitLimit = (this.events.questionSeconds?.(row.question) ?? 0) + CONFIG.maxWaitForVoice;
+      row.replayWaitLimit = Math.max(this.events.questionSeconds?.(row.question) ?? 0,
+        Math.min(24, this.events.teachingSeconds?.(row.question) ?? 0)) + CONFIG.maxWaitForVoice;
     }
     return true;
   }
@@ -886,6 +887,8 @@ export class Game {
     this.pushedBack = true;
     this.waitForFeedback = true;
     row.correctionAge = 0;
+    row.correctionLimit = Math.max(CONFIG.maxWaitForVoice,
+      Math.min(24, this.events.teachingSeconds?.(q) ?? 0));
     row.feedbackDelay = CONFIG.gapAfterWrong;
     row.state = 'pushing';
     this.gapTimer = CONFIG.gapAfterWrong;
@@ -1028,7 +1031,7 @@ export class Game {
       // Keep the marked answer in view while the explanation plays. The runner
       // and scenery still move; only the question's doors wait here.
       if (row.correctionAge < CONFIG.correctionHold
-        || (row.correctionAge < CONFIG.maxWaitForVoice && this.events.isSpeaking?.())) {
+        || (row.correctionAge < (row.correctionLimit ?? CONFIG.maxWaitForVoice) && this.events.isSpeaking?.())) {
         this.placeRow(dt);
         return;
       }
@@ -1044,7 +1047,13 @@ export class Game {
       if (!row.locked && row.z >= contactZ - rowSpeed * LOCK_TIME) this.lockIn();
       if (row.locked && row.z >= contactZ) {
         if (row.correct) row.state = 'passing';
-        else this.answeredWrong();
+        else {
+          this.answeredWrong();
+          // A previous miss may already have pushed the runner to the back. Do not
+          // fall through into fading before the new correction gets its hold.
+          this.placeRow(dt);
+          return;
+        }
       }
     }
 

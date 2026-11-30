@@ -42,7 +42,13 @@
       <!-- Tapping the question says it out loud again. -->
       <button id="question" class="question" type="button" data-t-label="labelRepeat"></button>
       <!-- The same question in words, for a grown-up to read aloud if the device has no voice. -->
-      <div id="ask" class="ask"></div>
+      <div class="question-tools">
+        <div id="ask" class="ask"></div>
+        <button id="btn-question-help" class="question-help" type="button" data-t-label="labelHelp">
+          <img src="./art/ui/speaker.svg" alt="" aria-hidden="true" />
+          <span data-t="help">Help</span>
+        </button>
+      </div>
       <!-- One dot for each door in the run: gold for right, grey for missed. -->
       <div id="progress" class="progress" aria-hidden="true"></div>
       <div id="hint" class="hint" data-t="hint" hidden></div>

@@ -9,9 +9,30 @@
 import { playVoiceClip, preloadVoiceClip, stopVoiceClip, voiceBusy } from './audio.js';
 import englishClips from './voice/en.json';
 import spanishClips from './voice/es.json';
+import countClips from './voice/count-along.json';
+import { createCountAlong } from './count-along.js';
 
 // Which recorded clip says each line, and how long it lasts: { language: { 'the line': ['file.mp3', seconds] } }
 const CLIPS = { es: spanishClips, en: englishClips };
+const counter = createCountAlong({
+  play(number, callbacks) {
+    const clip = countClips[language];
+    if (muted || volume === 0 || !clip || !playVoiceClip(`./voice/${language}/${clip.file}`, {
+      ...clip.numbers[number - 1], ...callbacks,
+    })) callbacks.onFail();
+    return stopVoiceClip;
+  },
+});
+
+export function countObjects(count, callbacks) {
+  stopSpeaking();
+  return counter.start(count, callbacks);
+}
+
+export function preloadCounting() {
+  const clip = countClips[language];
+  if (clip) preloadVoiceClip(`./voice/${language}/${clip.file}`);
+}
 
 const PREFERRED = {
   es: ['es-MX', 'es-US', 'es-419', 'es-ES'],
@@ -43,6 +64,7 @@ export function speechSeconds(text) {
 
 // True while the game is talking.
 export function isSpeaking() {
+  if (counter.active) return true;
   if (voiceBusy()) return true;
   const engine = synth();
   return Boolean(engine && (engine.speaking || engine.pending));
@@ -78,6 +100,7 @@ export function onVoicesChanged(callback) {
 }
 
 export function setSpeechLanguage(code) {
+  stopSpeaking();
   language = code;
   pickVoice();
 }
@@ -94,6 +117,8 @@ export function setSpeechVolume(value) {
 }
 
 export function stopSpeaking() {
+  counter.cancel();
+  current = null;
   stopVoiceClip();
   synth()?.cancel();
 }
@@ -115,7 +140,7 @@ export function voiceState() {
 // True when the game can actually say things out loud right now.
 export function canSpeak() {
   const state = voiceState();
-  return !muted && (state === 'ok' || state === 'loading');
+  return !muted && volume > 0 && (state === 'ok' || state === 'loading');
 }
 
 // Fetches clips ahead of time, so they start without a pause when they are needed.
@@ -167,6 +192,7 @@ function speakWithDevice(text, queue) {
 // Says something. Normally it interrupts whatever is being said.
 // With { queue: true } it waits for the line being said to finish.
 export function speak(text, { queue = false } = {}) {
+  if (!queue) counter.cancel();
   if (!text || muted) return;
 
   const clip = clipFor(text);

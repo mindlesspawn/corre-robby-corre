@@ -11,6 +11,7 @@ import { PARTY_POP_START, PARTY_POP_END } from './party-rewards.js';
 import { HOME_ITEMS, HOME_THEMES, nextHomeGift } from './home-progress.js';
 import { HomeView } from './home-view.js';
 import { createVariety } from './variety.js';
+import { countableQuestion } from './count-along.js';
 import { renderThumbnails } from './looks.js';
 import { preloadModels } from './model-looks.js';
 import { SCENERY } from './scenery.js';
@@ -25,6 +26,8 @@ import { AUDIO_DEFAULTS } from './audio-settings.js';
 import { setMusic, setMusicSpeed, setMusicVolume, wakeMusic } from './music.js';
 import {
   canSpeak,
+  countObjects,
+  preloadCounting,
   isSpeaking,
   onVoicesChanged,
   preloadSpeech,
@@ -36,7 +39,7 @@ import {
   stopSpeaking,
   voiceState,
 } from './speech.js';
-import { LANGUAGES, answerText, askText, getLanguage, nameOf, setLanguage, spokenAnswer, t } from './text.js';
+import { LANGUAGES, answerText, countingAnswerText, askText, getLanguage, nameOf, setLanguage, spokenAnswer, t } from './text.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -124,6 +127,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 // --- Screens -----------------------------------------------------------------
 
 function show(name) {
+  if (screen === 'play' && name !== 'play') stopTeaching();
   if (screen === 'world' && name !== 'world') {
     clearTimeout(worldDemoTimer); $('world-demo').hidden = true;
     clearTimeout(worldMessageTimer); $('world-celebration').hidden = true;
@@ -539,7 +543,9 @@ function things(count, item = 'apple') {
   const group = tag('span', count > 5 ? 'apples many' : 'apples');
   for (let i = 0; i < count; i++) {
     if (i > 0 && i % 5 === 0) group.append(tag('br'));
-    group.append(emojiPicture(ITEMS[item] ?? ITEMS.apple));
+    const object = tag('span', 'count-object');
+    object.append(emojiPicture(ITEMS[item] ?? ITEMS.apple));
+    group.append(object);
   }
   return group;
 }
@@ -675,6 +681,43 @@ function showQuestion(question, solved = false) {
   el.ask.textContent = solved ? answerText(question) : askText(question);
 }
 
+function stopTeaching() {
+  stopSpeaking();
+  el.question.classList.remove('count-along');
+  for (const object of el.question.querySelectorAll('.count-object')) {
+    object.classList.remove('count-active', 'counted');
+    object.removeAttribute('data-count');
+  }
+  $('btn-question-help').classList.remove('help-active');
+}
+
+function teachQuestion(question) {
+  if (!countableQuestion(question)) return false;
+  const objects = [...el.question.querySelectorAll('.count-object')];
+  if (objects.length !== question.answer) return false;
+  const finish = () => {
+    el.question.classList.remove('count-along');
+    objects.forEach(object => object.classList.remove('count-active'));
+    $('btn-question-help').classList.remove('help-active');
+  };
+  stopTeaching();
+  el.question.classList.add('count-along');
+  el.ask.textContent = countingAnswerText(question);
+  $('btn-question-help').classList.add('help-active');
+  countObjects(objects.length, {
+    onCount(number) {
+      objects.forEach((object, i) => {
+        object.classList.toggle('count-active', i === number - 1);
+        object.classList.toggle('counted', i < number);
+        if (i < number) object.dataset.count = String(i + 1);
+      });
+    },
+    onCancel: finish,
+    onDone() { finish(); speak(countingAnswerText(question)); },
+  });
+  return true;
+}
+
 // Tells the game how much of the top of the screen the question area can take up,
 // so the view is framed with the doors below it. Measured with the tallest question there is.
 function measureQuestionArea() {
@@ -685,7 +728,7 @@ function measureQuestionArea() {
     return;
   }
   if (currentQuestion && !el.hud.hidden) {
-    const bottom = Math.max(...[el.question, el.ask, el.progress].map(node => node.getBoundingClientRect().bottom));
+    const bottom = Math.max(...[el.question, el.ask.parentElement, el.progress].map(node => node.getBoundingClientRect().bottom));
     game.setTopClear(bottom / window.innerHeight);
     return;
   }
@@ -705,7 +748,7 @@ function measureQuestionArea() {
     showQuestion(sample);
     el.question.className = 'question';
     el.ask.textContent = t.say.isCount(10, t.items.butterfly);
-    for (const node of [el.question, el.ask, el.progress]) {
+    for (const node of [el.question, el.ask.parentElement, el.progress]) {
       const box = node.getBoundingClientRect();
       if (box.width > 0 && box.right > middle) bottom = Math.max(bottom, box.bottom);
     }
@@ -870,6 +913,8 @@ const gameEvents = {
   },
 
   onQuestion(question) {
+    stopTeaching();
+    $('btn-question-help').disabled = runEndless;
     currentQuestion = question;
     showQuestion(question);
     el.question.className = 'question';
@@ -882,11 +927,14 @@ const gameEvents = {
       return;
     }
     speak(askText(question));
+    if (countableQuestion(question)) preloadCounting();
     // Fetch what might be said next, so it comes without a pause.
-    preloadSpeech([spokenAnswer(question), answerText(question), ...t.say.praise]);
+    preloadSpeech([spokenAnswer(question), answerText(question), countingAnswerText(question), ...t.say.praise]);
   },
 
   onAnswer(info) {
+    stopTeaching();
+    $('btn-question-help').disabled = true;
     if (info.learning && !info.endless) store.saveLearning(runGame, game.age, info.learning, info.playMode);
     el.hint.hidden = true;
     el.score.textContent = String(info.score);
@@ -909,13 +957,14 @@ const gameEvents = {
       return info.endless ? 0 : speechSeconds(praise) + 0.25;
     } else {
       sfx.wrong();
-      if (!info.endless) speak(spokenAnswer(info.question));
+      if (!info.endless && !teachQuestion(info.question)) speak(spokenAnswer(info.question));
     }
   },
 
   // Leave room for a correction before showing the next question.
   isSpeaking,
   questionSeconds: (question) => speechSeconds(askText(question)),
+  teachingSeconds: (question) => countableQuestion(question) ? question.answer * 1.8 + 4 : 0,
 
   onMove() {
     el.hint.hidden = true;
@@ -924,6 +973,7 @@ const gameEvents = {
   },
 
   onFinishing({ score, endless }) {
+    stopTeaching();
     currentQuestion = null;
     setMusicSpeed(1);
     if (endless) {
@@ -1445,9 +1495,14 @@ function wireButtons() {
   }
 
   // Pick doors waits indefinitely; Run & choose renews the time after the repeated voice.
-  el.question.addEventListener('click', () => {
-    if (screen === 'play' && currentQuestion && game.replayQuestion()) speak(askText(currentQuestion));
-  });
+  const helpWithQuestion = () => {
+    if ($('btn-question-help').classList.contains('help-active')) return;
+    if (screen === 'play' && currentQuestion && game.replayQuestion()) {
+      if (!teachQuestion(currentQuestion)) speak(askText(currentQuestion));
+    }
+  };
+  el.question.addEventListener('click', helpWithQuestion);
+  $('btn-question-help').addEventListener('click', helpWithQuestion);
 
   el.nameForm.addEventListener('submit', (event) => {
     event.preventDefault();

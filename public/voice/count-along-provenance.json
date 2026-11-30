@@ -1,0 +1,11 @@
+{
+  "provider": "ElevenLabs",
+  "voice_id": "NqP4oJdHHxqnWdXZZQVC",
+  "voice_name": "corre robby",
+  "model": "eleven_v4",
+  "flow_id": "gacoav151GVGpyDsZRRU",
+  "en_generation": "xJsB7OUzDXGi3guOT9YT",
+  "es_generation": "eQWjMbgkRxiXL51paDvk",
+  "timing_method": "eleven_scribe_v1 word timings; individual number segments with 35ms lead-in and 85ms tail",
+  "purpose": "Offline count-along from one to ten, synchronized with pictured objects"
+}
