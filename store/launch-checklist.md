@@ -8,6 +8,8 @@ The current game uses untimed six-question Pick doors sessions, gradual age-base
 
 The English/Spanish listing and reviewer notes in `app-store-listing.md` reflect this flow. Settings has its own parent gate, then an expandable Language, sound & more section; Support the game adds a second gate. The privacy page describes local adaptive-practice and island saves. These repository edits do not update App Store Connect fields automatically.
 
+The three tip review screenshots and the access walkthrough in `review/` were recaptured and visually verified from the November 30 native build. The walkthrough now shows both parent gates and the expanded Settings section. See `review/README.md` for upload instructions, source provenance and chapter times.
+
 Before submission: pull the current build onto the Mac, validate a signed archive, run a short physical-device check and a successful sandbox tip purchase, paste the current listing/reviewer copy, and capture the final English/Spanish iPhone/iPad marketing screenshots. Review screenshots/video use a local test catalog and are not evidence of App Store Connect purchase success. Keep the asset-entitlement items below visible until the owner resolves them.
 
 ## Confirmed preferences
