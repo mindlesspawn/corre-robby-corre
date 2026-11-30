@@ -85,7 +85,7 @@ const el = {
   scoreEmpty: $('score-empty'),
 };
 
-const SCREENS = ['language', 'start', 'settings', 'support', 'over', 'scores', 'pause', 'tutorial', 'world'];
+const SCREENS = ['language', 'start', 'activities', 'settings', 'support', 'over', 'scores', 'pause', 'tutorial', 'world'];
 
 let game = null;
 let thumbs = {};
@@ -109,6 +109,15 @@ let tutorialStartsRun = false;
 const partyReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const tips = makeTipSession(renderTips);
 let supportDestination = 'support';
+let worldDemoTimer, worldDemoSeen = false;
+function showWorldDemo() {
+  const point = homeView?.screenPoint(worldSlot);
+  if (!point || partyReducedMotion.matches) return;
+  const demo = $('world-demo');
+  demo.style.left = `${point.x}px`; demo.style.top = `${point.y}px`;
+  demo.hidden = false; replay(demo, 'demonstrating');
+  clearTimeout(worldDemoTimer); worldDemoTimer = setTimeout(() => { demo.hidden = true; }, 2400);
+}
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -116,6 +125,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 function show(name) {
   if (screen === 'world' && name !== 'world') {
+    clearTimeout(worldDemoTimer); $('world-demo').hidden = true;
     clearTimeout(worldMessageTimer); $('world-celebration').hidden = true;
     homeView?.close(); homeView = null; $('world-stage').replaceChildren();
   }
@@ -235,6 +245,7 @@ function renderGames() {
       button.addEventListener('click', () => {
         store.update({ game: id });
         renderStart();
+        show('start');
       });
       return button;
     }),
@@ -270,7 +281,7 @@ function renderLevels() {
   const def = currentCharacter(), ready = nextHomeGift(store.characterHome(def.id)) >= 0;
   const button = tag('button', `world-entry${ready ? ' has-gift' : ''}`);
   button.type = 'button'; button.id = 'btn-world';
-  const picture = tag('img'); picture.src = thumbs[def.id] || './art/ui/home.svg'; picture.alt = '';
+  const picture = tag('img'); picture.src = ready ? './art/ui/gift.svg' : './art/ui/home.svg'; picture.alt = '';
   button.append(picture, tag('span', '', ready ? t.openGift : t.myWorld));
   button.setAttribute('aria-label', `${ready ? t.openGift : t.myWorld}: ${nameOf(def)}`);
   button.addEventListener('click', () => openWorld(def.id));
@@ -311,6 +322,9 @@ function openWorld(character = currentCharacter().id, age = store.age()) {
     $('world-stage').replaceChildren(portrait);
   }
   renderWorldChoices();
+  if (!worldDemoSeen && home.pieces.some(piece => piece !== null)) {
+    worldDemoSeen = true; requestAnimationFrame(showWorldDemo);
+  }
   preloadSpeech(t.worldPraise);
 }
 
@@ -345,6 +359,10 @@ function renderWorldChoices() {
   $('world-status').textContent = home.earned === 0 ? t.worldStart : worldMoving ? t.worldPlace : !built ? t.worldChoose : t.worldTouch;
   $('world-tools').hidden = !built;
   $('btn-world-change').setAttribute('aria-expanded', String(worldChoicesOpen));
+  const changePictures = HOME_THEMES[worldCharacter].projects[worldSlot].map(id => {
+    const img = tag('img'); img.alt = ''; img.src = homeView?.thumbnail(id) || './art/ui/change.svg'; return img;
+  });
+  $('btn-world-change').replaceChildren(...changePictures, tag('span', '', t.worldChange));
   $('btn-world-move').hidden = !homeView;
   $('btn-world-move').setAttribute('aria-pressed', String(worldMoving));
   $('world-choices').hidden = home.earned === 0 || !worldChoicesOpen;
@@ -444,6 +462,7 @@ function renderStart() {
   el.stats.hidden = CHARACTERS.every((def) => isUnlocked(def, totalPoints));
   renderCharacters();
   renderGames();
+  $('btn-activity').replaceChildren(emojiPicture(GAMES[store.game()].icon), tag('span', '', t.games[store.game()]), tag('span', 'activity-change', t.chooseActivity));
   renderAges();
   renderLevels();
   renderPaces();
@@ -970,7 +989,7 @@ function finishRun({ score, total, endless, continuous = false, bubblesPopped = 
   const homeGift = !endless && nextHomeGift(store.characterHome(runCharacter, game.age)) >= 0;
   $('btn-over-build').hidden = !homeGift;
   const giftPortrait = $('btn-over-build').querySelector('img');
-  giftPortrait.src = thumbs[runCharacter] || './art/ui/home.svg';
+  giftPortrait.src = './art/ui/gift.svg';
   $('over-build-label').textContent = t.buildFor(nameOf(CHARACTERS.find(c => c.id === runCharacter)));
   el.wow.hidden = true;
   el.overLevel.hidden = !earnedSticker;
@@ -1063,7 +1082,7 @@ async function openSupport(destination = 'support') {
   const native = destination === 'support' && hasNativeTips();
   // Tips and erasing ask for the answer to be typed, which a child tapping at random
   // cannot get past. The other pages offer four answers to tap.
-  const typed = native || destination === 'erase';
+  const typed = native || destination === 'erase' || destination === 'settings';
   $('tip-gate-form').hidden = !typed;
   $('gate-answers').hidden = typed;
   $('erase-page').hidden = true;
@@ -1098,7 +1117,7 @@ async function openSupport(destination = 'support') {
   }
   const [a, b] = [6 + Math.floor(Math.random() * 4), 6 + Math.floor(Math.random() * 4)];
   const right = a * b;
-  if (destination === 'erase') {
+  if (destination === 'erase' || destination === 'settings') {
     const input = $('tip-gate-answer');
     input.value = '';
     // The tips page may have left these two switched off.
@@ -1108,12 +1127,13 @@ async function openSupport(destination = 'support') {
     $('tip-gate-form').onsubmit = (event) => {
       event.preventDefault();
       input.blur();
-      if (screen !== 'support' || supportDestination !== 'erase') return;
+      if (screen !== 'support' || supportDestination !== destination) return;
       if (input.value.trim() !== String(right)) {
-        show('settings');
+        show(destination === 'settings' ? 'start' : 'settings');
         return;
       }
       $('support-gate').hidden = true;
+      if (destination === 'settings') { renderSupportButton(); show('settings'); return; }
       $('erase-page').hidden = false;
       renderErase();
     };
@@ -1351,7 +1371,8 @@ function wireButtons() {
     if (el.soundDialog.open) el.soundDialog.close();
     else if (screen === 'world') closeWorld();
     else if (screen === 'play' || screen === 'tutorial') pauseRun();
-    else if (screen === 'support') show('settings');
+    else if (screen === 'support') show(supportDestination === 'settings' ? 'start' : 'settings');
+    else if (screen === 'activities') show('start');
     else if (['settings', 'scores', 'over', 'pause'].includes(screen)) goHome();
     else return; // At Home, let Android put the app in the background.
     event.preventDefault();
@@ -1376,6 +1397,7 @@ function wireButtons() {
   $('btn-world-move').addEventListener('click', () => {
     worldMoving = !worldMoving; worldChoicesOpen = false;
     homeView?.setMoveMode(worldMoving ? worldSlot : null); renderWorldChoices();
+    if (worldMoving) showWorldDemo();
   });
   $('btn-world-gift').addEventListener('click', () => {
     const slot = nextHomeGift(store.characterHome(worldCharacter, worldAge));
@@ -1383,17 +1405,17 @@ function wireButtons() {
   });
   $('btn-scores-play').addEventListener('click', () => startRun(true));
   $('btn-scores').addEventListener('click', () => showScores());
-  $('btn-settings').addEventListener('click', () => {
-    renderSupportButton();
-    show('settings');
-  });
+  $('btn-settings').addEventListener('click', () => openSupport('settings'));
+  $('btn-activity').addEventListener('click', () => { renderGames(); show('activities'); });
+  $('btn-activities-back').addEventListener('click', () => show('start'));
+  $('world-stage').addEventListener('pointerdown', () => { clearTimeout(worldDemoTimer); $('world-demo').hidden = true; });
   $('btn-support').addEventListener('click', () => openSupport());
   $('btn-tips-retry').addEventListener('click', () => openSupport());
   $('btn-privacy').addEventListener('click', () => openSupport('privacy'));
   $('btn-erase').addEventListener('click', () => openSupport('erase'));
   $('btn-erase-no').addEventListener('click', () => renderErase());
   $('btn-erase-back').addEventListener('click', () => show('settings'));
-  $('btn-gate-back').addEventListener('click', () => show('settings'));
+  $('btn-gate-back').addEventListener('click', () => show(supportDestination === 'settings' ? 'start' : 'settings'));
   $('btn-support-back').addEventListener('click', () => show('settings'));
   $('btn-settings-done').addEventListener('click', () => {
     renderStart();
@@ -1506,7 +1528,7 @@ function wireTouch() {
       // Leaving the app closes the adult area. A StoreKit result can finish safely
       // in native code, but never reopens payment UI over the child's game.
       // The erase page closes too, so a child handed the device does not find it open.
-      if (screen === 'support' && (hasNativeTips() || supportDestination === 'erase')) show('settings');
+      if (screen === 'settings' || screen === 'support') { renderStart(); show('start'); }
     }
   });
 

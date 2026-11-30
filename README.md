@@ -315,3 +315,5 @@ The game only works this way while `npm run dev` is running on this computer.
 | The background recording, playback, and musical brief | `src/music.js`, `public/music/` |
 | The look of the menus and buttons | `src/style.css` |
 | The letters (Fredoka, a free rounded font bundled with the game) | the first line of `src/main.js` |
+
+The child home now uses four stable, equally sized character cards, one picture button for the activity picker, Play, and an illustrated My World entry. Age and mode move into Settings behind a typed grown-up question. Cancelling, an incorrect answer, or leaving the app returns to Home. Language, audio and advanced controls expand separately from age/mode setup. The island's Change button previews both actual alternatives; a brief hand gesture demonstrates moving an existing piece on first visit and when Move is selected. Touching the island dismisses the gesture, and reduced-motion preferences suppress it. Direct dragging still previews the landing position with the selected ring; saved decoration positions and building rewards are unchanged.

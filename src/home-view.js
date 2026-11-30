@@ -177,6 +177,13 @@ export class HomeView {
 
   select(slot) { this.selected = Number.isInteger(slot) ? slot : null; }
 
+  screenPoint(slot) {
+    const piece = this.pieces[slot]; if (!piece) return null;
+    this.camera.updateMatrixWorld();
+    const point = piece.position.clone().add(new THREE.Vector3(0, 0.5, 0)).project(this.camera);
+    return { x: (point.x + 1) * this.container.clientWidth / 2, y: (1 - point.y) * this.container.clientHeight / 2 };
+  }
+
   setMoveMode(slot) {
     this.moveSlot = this.pieces[slot] ? slot : null;
     this.renderer.domElement.classList.toggle('placing', this.moveSlot !== null);
