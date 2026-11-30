@@ -163,5 +163,19 @@ Attach the three consumable products in `tip-products.json` to the first submiss
 
 ## Still to make
 
-- **Screenshots**, after this weekend's changes are in, so they show the finished game: iPhone 6.9-inch (1320 × 2868) and iPad 13-inch (2064 × 2752), in Spanish and in English.
+- **Public listing screenshots** from the current native build: iPhone 6.9-inch (1320 × 2868) and iPad 13-inch (2064 × 2752), in Spanish and in English. The tip review captures are not substitutes for these.
 - **A contact email** for the App Store listing, if you would like one that is not your own.
+
+### Current screenshot brief
+
+Use actual app captures with matching language settings. Keep the pictured question and answers readable; captions should describe what is visible without promising learning outcomes. This is a capture brief, not a completed screenshot set.
+
+| Order | Actual screen to capture | English caption | Spanish caption |
+| --- | --- | --- | --- |
+| 1 | Pick doors with a clear pictured quantity and both choices | Count, choose and play | Cuenta, elige y juega |
+| 2 | Help during a count-along, with numbered pictured objects | Count together, one by one | Contemos juntos, uno por uno |
+| 3 | Home with all four character choices and the large Play button | Choose your little adventurer | Elige a tu pequeño aventurero |
+| 4 | Party with the four characters and tappable bubbles | Celebrate and pop bubbles | Celebra y revienta burbujas |
+| 5 | Island with two decoration choices and Place it labels | Choose a gift for your island | Elige un regalo para tu isla |
+
+The first capture should show the default untimed mode. Do not add a countdown, coins, paid rewards or a child-facing level picker in artwork: those would misrepresent the current experience.

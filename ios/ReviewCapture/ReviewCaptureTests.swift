@@ -53,10 +53,13 @@ final class ReviewCaptureTests: XCTestCase {
     }
 
     private func button(_ label: String) -> XCUIElement {
-        let button = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
-        if button.exists { return button }
         // HTML details/summary can be exposed as a disclosure or static text.
-        return app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+        if label == "Language, sound & more" {
+            return app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+        }
+        // Keep the query lazy: a catalog button may appear after this lookup,
+        // and its eventual label includes the localized price.
+        return app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
     }
 
     private func tap(_ label: String, timeout: TimeInterval = 15) {
