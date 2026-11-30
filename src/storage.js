@@ -8,7 +8,7 @@ import { AGES, GAME_IDS, LEVELS, gameOrDefault } from './questions.js';
 import { t } from './text.js';
 import { AUDIO_DEFAULTS, restoreVolumes } from './audio-settings.js';
 import { cleanLearning, restoreLearning } from './learning.js';
-import { HOME_IDS, HOME_SLOTS, cleanHomes, restoreHome, chooseHomePiece } from './home-progress.js';
+import { HOME_IDS, HOME_SLOTS, cleanHomes, restoreHome, chooseHomePiece, moveHomePiece } from './home-progress.js';
 
 const KEY = 'number-run-save-v1';
 
@@ -219,6 +219,15 @@ export const store = {
     if (!HOME_IDS.includes(character)) return false;
     age = ageGroupOrDefault(age);
     const home = chooseHomePiece(this.characterHome(character, age), slot, choice);
+    if (!home) return false;
+    this.update({ homes: { ...state.homes, [age]: { ...state.homes?.[age], [character]: home } } });
+    return true;
+  },
+
+  moveHomePiece(character, slot, point, age = this.age()) {
+    if (!HOME_IDS.includes(character)) return false;
+    age = ageGroupOrDefault(age);
+    const home = moveHomePiece(this.characterHome(character, age), slot, point);
     if (!home) return false;
     this.update({ homes: { ...state.homes, [age]: { ...state.homes?.[age], [character]: home } } });
     return true;

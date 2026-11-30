@@ -3,7 +3,6 @@ import { HOME_ITEMS, HOME_THEMES } from './home-progress.js';
 import { SCENERY } from './scenery.js';
 import { buildModel } from './model-looks.js';
 
-export const HOME_SPOTS = [[-3, 0, 1.3], [-3, 0, -1.4], [2.8, 0, 1.4], [3, 0, -1.4], [-1.7, 0, 3.6], [1.2, 0, 3.6]];
 function mesh(parent, geometry, color, x = 0, y = 0, z = 0) {
   const part = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.75 }));
   part.position.set(x, y, z); parent.add(part); return part;
@@ -167,8 +166,8 @@ export function homeBase(character) {
 
 export function homeCamera(width, height) {
   const aspect = Math.max(1, width) / Math.max(1, height);
-  const half = Math.max(5.5, 6.3 / aspect);
+  const half = Math.max(4.8, 5.45 / aspect);
   const camera = new THREE.OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.1, 100);
-  camera.position.set(6, 9, 13); camera.lookAt(0, 0.7, 0);
+  camera.position.set(5, 12, 12); camera.lookAt(0, 0.7, 0);
   camera.updateMatrixWorld(); return camera;
 }

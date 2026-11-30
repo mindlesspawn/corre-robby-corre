@@ -807,7 +807,7 @@ export class Game {
     if (this.learning && !this.endless && Number.isInteger(this.row.question.learningStep)) {
       this.learning = learnFromAnswer(this.age, this.gameId, this.learning, correct, this.row.question.learningStep, this.playMode);
     }
-    this.events.onAnswer?.({
+    return this.events.onAnswer?.({
       learning: this.endless ? null : this.learning,
       correct,
       trick, // true when the runner did one of its special tricks
@@ -854,7 +854,8 @@ export class Game {
       this.pushedBack = false; // a right answer brings the runner back to the front
       this.gapTimer = trick ? CONFIG.gapAfterTrick : CONFIG.gapAfterCorrect;
     }
-    this.report(true, trick, move);
+    const speechTime = this.report(true, trick, move);
+    if (!this.endless && Number.isFinite(speechTime)) this.gapTimer = Math.max(this.gapTimer, Math.min(1.65, speechTime));
   }
 
   // Run & choose gets three chances; Pick doors completes its short round.
@@ -1049,9 +1050,9 @@ export class Game {
       if (row.z > fadeFrom) {
         this.setRowFade(Math.max(0, row.fade - dt / fadeTime));
         if (row.fade <= 0) {
-          // The quiet beat begins after the answer leaves, not while it is still
-          // passing the character. Every child gets time to absorb the feedback.
-          if (!this.endless) this.gapTimer = row.feedbackDelay ?? 0;
+          // Correct-answer praise and movement share one interval. Corrections still
+          // keep their quiet beat after the door clears, plus bounded speaking time.
+          if (!this.endless && !row.correct) this.gapTimer = row.feedbackDelay ?? 0;
           row.state = 'none';
           row.group.visible = false;
           this.inputLocked = false;

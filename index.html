@@ -85,14 +85,14 @@
         <!-- How hard: the child's age. Each age has its own steps in every game. -->
         <div id="ages" class="ages" role="group" data-t-label="labelAge"></div>
         <!-- The selected character's saved world, separate from difficulty. -->
-        <div id="levels" class="sticker-shelf" data-t-label="myWorld" hidden></div>
         <div id="play-modes" class="play-modes" role="group" data-t-label="labelPlayMode"></div>
-        <div class="play-row">
-          <button id="btn-play" class="big-btn" type="button" data-t="play"></button>
+        <div class="start-utilities">
+          <div id="levels" class="sticker-shelf" data-t-label="myWorld" hidden></div>
           <button id="btn-sound-start" class="small-btn toggle-btn" type="button" data-t-label="soundControls" data-emoji="🔊" aria-haspopup="dialog"></button>
           <!-- Speed, sound, music, language and endless mode are on the settings screen. -->
           <button id="btn-settings" class="small-btn toggle-btn" type="button" data-t-label="labelSettings" data-emoji="⚙️"></button>
         </div>
+        <div class="play-row"><button id="btn-play" class="big-btn" type="button" data-t="play"></button></div>
         <!-- Shown only when this device has no voice for the chosen language. -->
         <p id="voice-note" class="voice-note" hidden></p>
         </div>
@@ -255,9 +255,13 @@
     <section id="screen-world" class="screen" hidden>
       <div class="world-layout">
         <div class="world-header"><button id="btn-world-back" class="small-btn" type="button" data-t="worldBack"></button><h2 id="world-title"></h2></div>
-        <div id="world-stage" class="world-stage"></div>
+        <div class="world-stage-wrap"><div id="world-stage" class="world-stage"></div><p id="world-celebration" class="world-celebration" aria-live="polite" hidden></p></div>
         <div id="world-built" class="world-built" role="group" data-t-label="worldCreations" hidden></div>
         <p id="world-status" class="world-status" role="status"></p>
+        <div id="world-tools" class="world-tools" hidden>
+          <button id="btn-world-change" class="small-btn" type="button" data-t="worldChange"></button>
+          <button id="btn-world-move" class="small-btn" type="button" data-t="worldMove" aria-pressed="false"></button>
+        </div>
         <div id="world-choices" class="world-choices" role="group" data-t-label="worldChoose"></div>
         <div class="world-actions">
           <button id="btn-world-gift" class="small-btn" type="button" data-t="openGift" hidden></button>

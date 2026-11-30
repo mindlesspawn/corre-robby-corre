@@ -87,8 +87,8 @@ export const CONFIG = {
 
   // --- Pauses between questions (seconds) ----------------------------------
   // Wrong answers also wait for the spoken correction; correct ones move on promptly.
-  gapAfterCorrect: 0.6,
-  gapAfterTrick: 1.25, // room for the special third-answer move
+  gapAfterCorrect: 1.0, // total reward time, overlapping the doors leaving; praise may extend it
+  gapAfterTrick: 1.65, // total time for the special third-answer move, also overlapping
   gapAfterWrong: 1.2, // measured after the door clears; speech can hold this longer
 };
 

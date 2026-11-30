@@ -177,11 +177,11 @@ test('correct feedback never waits for speech, but a mistake keeps time for its 
     let next = 0;
     game.events.onQuestion = () => next++;
     game.setLane(correct ? 1 : 0);
-    advance(1.8);
+    advance(0.6);
     assert.equal(next, 0, 'feedback has time to land before the next question');
+    advance(1.2);
     assert.equal(game.doorsDone, 1);
     if (correct) {
-      advance(1.2);
       assert.equal(next, 1, 'correct answers still progress even if speech is stuck');
     }
     if (!correct) {

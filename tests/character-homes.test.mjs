@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import * as THREE from 'three';
-import { HOME_IDS, HOME_ITEMS, HOME_SLOTS, HOME_THEMES, restoreHome, chooseHomePiece, nextHomeGift } from '../src/home-progress.js';
+import { HOME_IDS, HOME_ITEMS, HOME_SLOTS, HOME_THEMES, HOME_RADIUS, HOME_SPOTS, restoreHome, chooseHomePiece, nextHomeGift, moveHomePiece, homePosition } from '../src/home-progress.js';
 import { buildHomePiece, homeBase, homeCamera } from '../src/home-scene.js';
 import { disposeObject } from '../src/looks.js';
 import { emojiFile } from '../src/emoji.js';
@@ -33,9 +33,11 @@ test('gifts and choices survive reload and stay separate by age and character wi
   assert.equal(store.earnHomeGift('unknown'), false);
   assert.equal(store.earnHomeGift('dino'), true);
   assert.equal(store.placeHomePiece('dino', 0, 1), true);
+  assert.equal(store.moveHomePiece('dino', 0, [-3.6, 0.2]), true);
   assert.equal(store.placeHomePiece('dino', 1, 0), false);
   await store.init();
   assert.equal(store.characterHome('dino').pieces[0], 1);
+  assert.deepEqual(store.characterHome('dino').positions[0], [-3.6, 0.2]);
   assert.equal(store.characterHome('ninja').earned, 0);
   assert.equal(store.characterHome('dino', 3).earned, 0);
   assert.deepEqual(store.learning(), learning);
@@ -53,6 +55,35 @@ test('gifts and choices survive reload and stay separate by age and character wi
   store.eraseEverything();
   await store.init();
   assert.equal(store.characterHome('ninja', 3).earned, 0);
+});
+
+test('old homes retain default positions and moving cannot lose pieces or cover the house and character', () => {
+  const home = restoreHome({ earned: 6, pieces: [0, 0, 0, 0, 0, 0] });
+  assert.deepEqual(homePosition(home, 0), HOME_SPOTS[0]);
+  for (const point of [[NaN, 2], [Infinity, 0], ['1', 2], [1], null]) assert.equal(moveHomePiece(home, 0, point), null);
+  assert.equal(moveHomePiece(restoreHome({ earned: 1 }), 0, [1, 2]), null, 'unbuilt pieces cannot move');
+  assert.equal(moveHomePiece(home, 9, [1, 2]), null);
+  for (const point of [[100, 100], [0, -2.4], [0, 1.05], HOME_SPOTS[1], [-3.4, 0]]) {
+    const moved = moveHomePiece(home, 0, point), [x, z] = moved.positions[0];
+    assert(Math.hypot(x, z) <= HOME_RADIUS + 0.001);
+    assert(Math.hypot(x, z + 2.4) >= 1.85);
+    assert(Math.hypot(x, z - 1.05) >= 1.35);
+    for (let i = 1; i < 6; i++) assert(Math.hypot(x - HOME_SPOTS[i][0], z - HOME_SPOTS[i][1]) >= 1.55);
+    assert.deepEqual(moved.pieces, home.pieces); assert.equal(moved.earned, 6);
+    assert.deepEqual(chooseHomePiece(moved, 0, 1).positions, moved.positions, 'changing the model keeps its place');
+    assert.deepEqual(restoreHome(moved), moved);
+  }
+  assert.equal(home.positions[0], null, 'a cancelled preview cannot mutate the saved home');
+  const damaged = restoreHome({ earned: 1, pieces: [1], positions: [[999, 999]] });
+  assert.deepEqual(homePosition(damaged, 0), HOME_SPOTS[0]);
+});
+
+test('new gifts find nearby room when an existing decoration was moved to their default spot', () => {
+  let home = chooseHomePiece(restoreHome({ earned: 2 }), 0, 0);
+  home = moveHomePiece(home, 0, HOME_SPOTS[1]);
+  home = chooseHomePiece(home, 1, 0);
+  const a = homePosition(home, 0), b = homePosition(home, 1);
+  assert(Math.hypot(a[0] - b[0], a[1] - b[1]) >= 1.55);
 });
 
 test('each character has six projects with two illustrated choices and bounded mobile geometry', () => {

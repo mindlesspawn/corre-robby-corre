@@ -1,6 +1,8 @@
 // Small, persistent character worlds. Practice earns a choice, never a currency.
 export const HOME_SLOTS = 6;
 export const HOME_IDS = ['apple', 'princess', 'dino', 'ninja'];
+export const HOME_SPOTS = [[-3, 1.3], [-3, -1.4], [2.8, 1.4], [3, -1.4], [-1.7, 3.6], [1.2, 3.6]];
+export const HOME_RADIUS = 4.1; // leaves room for each decoration inside the island edge
 export const HOME_ITEMS = {
   flowers: { kind: 'flowers', color: '#f279b3', en: 'Flowers', es: 'Flores', icon: '🌸' },
   mushrooms: { kind: 'mushrooms', color: '#ec7971', en: 'Mushrooms', es: 'Hongos', icon: '🍄' },
@@ -33,8 +35,48 @@ export const HOME_THEMES = {
 
 export function restoreHome(saved) {
   const earned = Number.isFinite(saved?.earned) ? Math.min(HOME_SLOTS, Math.max(0, Math.floor(saved.earned))) : 0;
-  return { earned, pieces: Array.from({ length: HOME_SLOTS }, (_, slot) =>
-    slot < earned && [0, 1].includes(saved?.pieces?.[slot]) ? saved.pieces[slot] : null) };
+  const pieces = Array.from({ length: HOME_SLOTS }, (_, slot) =>
+    slot < earned && [0, 1].includes(saved?.pieces?.[slot]) ? saved.pieces[slot] : null);
+  return { earned, pieces, positions: pieces.map((piece, slot) => {
+    const point = saved?.positions?.[slot];
+    return piece !== null && validPoint(point) && Math.hypot(...point) <= HOME_RADIUS + 0.01 ? [...point] : null;
+  }) };
+}
+
+const validPoint = point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite);
+export const homePosition = (home, slot) => [...(home.positions?.[slot] ?? HOME_SPOTS[slot])];
+
+// Keep decorations on land and clear of the house, the character and one another.
+// Nearby open space is forgiving: a child never has to hit a precise drop target.
+export function fitHomePosition(home, slot, point) {
+  if (!validPoint(point)) return null;
+  const radius = Math.hypot(...point), scale = radius > HOME_RADIUS ? HOME_RADIUS / radius : 1;
+  const desired = point.map(n => n * scale);
+  const open = ([x, z]) => Math.hypot(x, z) <= HOME_RADIUS + 0.001
+    && Math.hypot(x, z + 2.4) >= 1.85 && Math.hypot(x, z - 1.05) >= 1.35
+    && home.pieces.every((piece, other) => {
+      if (piece === null || other === slot) return true;
+      const [px, pz] = homePosition(home, other);
+      return Math.hypot(x - px, z - pz) >= 1.55;
+    });
+  if (open(desired)) return desired;
+  for (let distance = 0.15; distance < 9; distance += 0.15) {
+    for (let i = 0; i < 32; i++) {
+      const angle = i * Math.PI / 16;
+      const candidate = [desired[0] + Math.cos(angle) * distance, desired[1] + Math.sin(angle) * distance];
+      if (open(candidate)) return candidate;
+    }
+  }
+  return homePosition(home, slot);
+}
+
+export function moveHomePiece(home, slot, point) {
+  const next = restoreHome(home);
+  if (!Number.isInteger(slot) || slot < 0 || slot >= next.earned || next.pieces[slot] === null) return null;
+  const fitted = fitHomePosition(next, slot, point);
+  if (!fitted) return null;
+  next.positions[slot] = fitted;
+  return next;
 }
 
 export function cleanHomes(saved) {
@@ -51,5 +93,6 @@ export function chooseHomePiece(home, slot, choice) {
   const next = restoreHome(home);
   if (!Number.isInteger(slot) || slot < 0 || slot >= next.earned || ![0, 1].includes(choice)) return null;
   next.pieces[slot] = choice;
+  if (home.pieces[slot] === null) next.positions[slot] = fitHomePosition(next, slot, HOME_SPOTS[slot]);
   return next;
 }
