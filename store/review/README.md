@@ -1,6 +1,8 @@
 # Tip review materials
 
-The November 30 capture script follows the current two-gate path: Home → Settings → typed parent question → Language, sound & more → Support the game → second parent question → tip menu. New captures are being prepared from this revision. Until replaced below, the files in this directory are the historical captures described here; the older walkthrough should not be attached as current navigation guidance.
+The November 30 capture script follows the current two-gate path: Home → Settings → typed parent question → Language, sound & more → Support the game → second parent question → tip menu. The first attempt failed at the language-screen lookup; the corrected helper is in commit `2e5a11f`. Its [replacement capture run](https://github.com/mindlesspawn/corre-robby-corre/actions/runs/46420381906) was queued waiting for a hosted Mac at handoff. No new captures have been verified or copied here yet. The files below remain historical; do not attach the older walkthrough as current navigation guidance.
+
+To finish the refresh, download the replacement run's `ios-review-materials` artifact after it succeeds, inspect the PNGs and video, replace the four deliverables below, and update this provenance. A successful access recording still does not verify completed App Store Connect purchases.
 
 Captured from the actual iOS app, source commit 2b90ed3ed57a257154df33a32750ca228612b95c, on an iPhone 16 Pro Max simulator running iOS 18.6 with Xcode 26.3.
 
