@@ -1097,6 +1097,7 @@ export class Game {
     this.inputVersion = (this.inputVersion ?? 0) + 1;
     this.events.onRunEnd?.({
       endless: this.endless,
+      bubblesPopped: this.endless ? null : this.partyBubbles?.popped ?? 0,
       score: this.score,
       total: this.answerTotal,
       continuous: this.continuousRun,

@@ -350,6 +350,13 @@ h2 {
   color: var(--green-dark);
 }
 
+.over-bubbles {
+  color: #6432ad;
+  font-size: clamp(19px, 5vw, 24px);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
 .big-btn {
   width: 100%;
   background: linear-gradient(180deg, #5cc463, #3d9b42);

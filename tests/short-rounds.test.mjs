@@ -25,7 +25,7 @@ test('ordinary rounds stop after six gates at every age; endless rounds continue
     assert.equal(finished, endless ? 0 : 1);
     assert.equal(questions, endless ? 2 : 1);
   }
-  assert.equal(CONFIG.celebrateTime, 15);
+  assert.equal(CONFIG.celebrateTime, 10);
 });
 
 test('the third correct answer gets a trick and the sixth gate leads into the party', () => {

@@ -415,7 +415,8 @@ function renderPartyBubbles(time) {
   const party = game.partyBubbles;
   if (!party) return;
   $('party-pop-hint').style.visibility = time < PARTY_POP_START ? 'hidden' : '';
-  $('party-pop-hint').textContent = time < PARTY_POP_END ? t.partyPop : t.partyFinale;
+  const hint = party.popped > 0 || time >= PARTY_POP_END ? t.partyPopped(party.popped) : t.partyPop;
+  if ($('party-pop-hint').textContent !== hint) $('party-pop-hint').textContent = hint;
   const field = $('party-bubbles');
   const rise = Math.max(0, field.clientHeight - (field.firstElementChild?.offsetHeight ?? 0));
   [...field.children].forEach((button, slot) => {
@@ -953,7 +954,7 @@ function friendlyTitle(score, total, endless) {
   return t.roundFinished;
 }
 
-function finishRun({ score, total, endless, continuous = false }) {
+function finishRun({ score, total, endless, continuous = false, bubblesPopped = 0 }) {
   lastScore = score;
   const { newest, lastName } = bankRun(score);
 
@@ -987,6 +988,8 @@ function finishRun({ score, total, endless, continuous = false }) {
   el.overTitle.textContent = friendlyTitle(score, total, endless);
   el.overScore.textContent = String(score);
   el.overScore.parentElement.hidden = !endless && score === 0;
+  $('over-bubbles').hidden = endless;
+  $('over-bubbles').textContent = endless ? '' : t.partyPopped(bubblesPopped);
   el.overStars.hidden = endless || continuous || score === 0;
   el.overStars.style.gridTemplateColumns = `repeat(${Math.min(total, 6)}, auto)`;
   el.overStars.replaceChildren(
