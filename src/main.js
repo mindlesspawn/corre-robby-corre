@@ -1083,8 +1083,8 @@ function finishRun({ score, total, endless, continuous = false, bubblesPopped = 
   el.overTitle.textContent = friendlyTitle(score, total, endless);
   el.overScore.textContent = String(score);
   el.overScore.parentElement.hidden = !endless && score === 0;
-  $('over-bubbles').hidden = endless;
-  $('over-bubbles').textContent = endless ? '' : t.partyPopped(bubblesPopped);
+  $('over-bubbles').hidden = endless || bubblesPopped === 0;
+  $('over-bubbles').textContent = endless || bubblesPopped === 0 ? '' : t.partyPopped(bubblesPopped);
   el.overStars.hidden = endless || continuous || score === 0;
   el.overStars.style.gridTemplateColumns = `repeat(${Math.min(total, 6)}, auto)`;
   el.overStars.replaceChildren(
@@ -1155,7 +1155,7 @@ async function openSupport(destination = 'support') {
   const native = destination === 'support' && hasNativeTips();
   // Tips and erasing ask for the answer to be typed, which a child tapping at random
   // cannot get past. The other pages offer four answers to tap.
-  const typed = native || destination === 'erase' || destination === 'settings';
+  const typed = destination === 'support' || destination === 'erase' || destination === 'settings';
   $('tip-gate-form').hidden = !typed;
   $('gate-answers').hidden = typed;
   $('erase-page').hidden = true;
@@ -1190,7 +1190,7 @@ async function openSupport(destination = 'support') {
   }
   const [a, b] = [6 + Math.floor(Math.random() * 4), 6 + Math.floor(Math.random() * 4)];
   const right = a * b;
-  if (destination === 'erase' || destination === 'settings') {
+  if (typed) {
     const input = $('tip-gate-answer');
     input.value = '';
     // The tips page may have left these two switched off.
@@ -1207,6 +1207,11 @@ async function openSupport(destination = 'support') {
       }
       $('support-gate').hidden = true;
       if (destination === 'settings') { renderSupportButton(); show('settings'); return; }
+      if (destination === 'support') {
+        renderWebSupportLinks();
+        $('support-page').hidden = false;
+        return;
+      }
       $('erase-page').hidden = false;
       renderErase();
     };
@@ -1238,6 +1243,13 @@ async function openSupport(destination = 'support') {
         return button;
       }),
   );
+  renderWebSupportLinks();
+  $('support-gate').hidden = false;
+  $('support-page').hidden = true;
+  show('support');
+}
+
+function renderWebSupportLinks() {
   $('support-links').replaceChildren(
     ...supportLinks().map((link) => {
       const anchor = tag('a', 'big-btn support-link', `${link.icon ? `${link.icon} ` : ''}${link.name ?? ''}`);
@@ -1247,9 +1259,6 @@ async function openSupport(destination = 'support') {
       return anchor;
     }),
   );
-  $('support-gate').hidden = false;
-  $('support-page').hidden = true;
-  show('support');
 }
 
 // --- Erasing progress ---------------------------------------------------------------

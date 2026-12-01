@@ -267,11 +267,17 @@ To update the online game after a change, save the change to GitHub (commit and 
 The game is free and has no ads. A grown-up who wants to can leave a tip.
 
 - The way in is a small "Apoyar el juego" line at the bottom of the settings screen. It never appears while a child is playing or on the end screen.
-- It first asks a times-table question, so a small child cannot get through. A wrong answer goes back to the settings screen.
+- It asks for a typed answer to a times-table question, reducing accidental access from repeated tapping. A wrong answer goes back to the settings screen.
 - The page then says the game is free and stays free, and shows a button for each place a tip can be left. Each one opens in a new tab.
 - The button only exists when at least one place is listed under `support` in `src/config.js`. With nothing listed there is no button.
 
-For the iOS app this will need another look: Apple's rules for children's apps allow links out and anything to do with money only behind a grown-up check, and tips inside an app normally go through Apple's own in-app purchase.
+The iOS app uses the existing native StoreKit tip flow. External support links are excluded from native builds.
+
+## Sharing the project
+
+The public project page is `https://mindlesspawn.github.io/corre-robby-corre/about.html`. It introduces the game, links to Play and the public code, and includes social-preview metadata for LinkedIn. The root URL opens the game directly. Both use the four-character `public/social-cover.png` image. The project page contains no analytics or payment SDK.
+
+Results show the optional party bubble count only when at least one bubble was popped; skipping the party no longer displays a zero count.
 
 ## The iOS app
 
