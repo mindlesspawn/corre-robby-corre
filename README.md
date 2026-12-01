@@ -273,6 +273,8 @@ The game is free and has no ads. A grown-up who wants to can leave a tip.
 
 The iOS app uses the existing native StoreKit tip flow. External support links are excluded from native builds.
 
+Web tips use the live Stripe Payment Link in `src/config.js`: `https://buy.stripe.com/4gM4gBbtJdS46eo0oJaVa00`. Adults choose the amount (suggested US$2.99); it is a one-time payment with no content unlocks. Stripe hosts checkout, so the game needs no payment SDK or API keys. The adult section of the public project page also links to checkout. The bilingual privacy page explains Stripe's handling of payment information.
+
 ## Sharing the project
 
 The public project page is `https://mindlesspawn.github.io/corre-robby-corre/about.html`. It introduces the game, links to Play and the public code, and includes social-preview metadata for LinkedIn. The root URL opens the game directly. Both use the four-character `public/social-cover.png` image. The project page contains no analytics or payment SDK.

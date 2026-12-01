@@ -76,10 +76,10 @@ export const CONFIG = {
   // --- Support ---------------------------------------------------------------
   // The game is free and has no ads. This is where a grown-up can leave a tip if they
   // want to. List one or more places here and a "support" button appears at the bottom
-  // of the settings screen; with nothing listed there is no button at all. For example:
-  //   support: [{ name: 'Ko-fi', icon: '☕', url: 'https://ko-fi.com/your-page' }],
+  // of the settings screen; with nothing listed there is no button at all.
+  // Web only, behind the grown-up check. Native apps use their own purchase flow.
   // Only addresses that start with https:// are used.
-  support: [],
+  support: [{ name: 'Stripe', url: 'https://buy.stripe.com/4gM4gBbtJdS46eo0oJaVa00' }],
 
   // --- High scores ---------------------------------------------------------
   highScoreSlots: 10,
