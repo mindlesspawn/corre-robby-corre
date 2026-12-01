@@ -4,3 +4,15 @@ voice-samples/
 ios/TipRules/.build/
 build/
 /art-library/
+# Local service credentials and signing keys must never be published.
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+credentials.json
+.npmrc
