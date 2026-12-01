@@ -64,13 +64,13 @@ test('all younger number levels have three distinct valid answers and age-approp
 });
 
 test('picture groups are countable, spaced apart, and stay inside their door signs', () => {
-  const size = 512 * 0.23;
+  const size = 512 * 0.28;
   for (const layout of ['row', 'cluster']) for (let n = 1; n <= 5; n++) {
-    const points = objectLayout(n, layout).map(([x, y]) => [x * 512, y * 480]);
+    const points = objectLayout(n, layout).map(([x, y]) => [x * 512, y * 600]);
     assert.equal(points.length, n);
     for (const [i, [x, y]] of points.entries()) {
       assert(x - size / 2 > 0 && x + size / 2 < 512);
-      assert(y - size / 2 > 0 && y + size / 2 < 480);
+      assert(y - size / 2 > 0 && y + size / 2 < 600);
       for (const [xx, yy] of points.slice(i + 1)) assert(Math.abs(xx - x) >= size || Math.abs(yy - y) >= size);
     }
   }

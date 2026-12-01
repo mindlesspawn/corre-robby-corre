@@ -111,7 +111,7 @@ test('new gifts find nearby room when an existing decoration was moved to their 
   assert(Math.hypot(a[0] - b[0], a[1] - b[1]) >= 1.55);
 });
 
-test('each character has six projects with illustrated choices and bounded mobile geometry', () => {
+test('each character has eighteen projects with illustrated choices and bounded mobile geometry', () => {
   for (const id of HOME_IDS) {
     assert.equal(HOME_THEMES[id].projects.length, HOME_SLOTS);
     for (const options of HOME_THEMES[id].projects) {

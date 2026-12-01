@@ -14,6 +14,6 @@ export function objectLayout(count, arrangement = 'row') {
   return Array.from({ length: n }, (_, i) => {
     const row = Math.floor(i / 3);
     const columns = Math.min(3, n - row * 3);
-    return [0.5 + (i % 3 - (columns - 1) / 2) * 0.29, n <= 3 ? 0.5 : 0.3 + row * 0.4];
+    return [0.5 + (i % 3 - (columns - 1) / 2) * 0.32, n <= 3 ? 0.5 : 0.3 + row * 0.4];
   });
 }

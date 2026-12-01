@@ -1,8 +1,10 @@
 // Small, persistent character worlds. Practice earns a choice, never a currency.
 import { castleColor } from './castle-colors.js';
-export const HOME_SLOTS = 6;
+export const HOME_SLOTS = 18;
 export const HOME_IDS = ['apple', 'princess', 'dino', 'ninja'];
-export const HOME_SPOTS = [[-3, 1.3], [-3, -1.4], [2.8, 1.4], [3, -1.4], [-1.7, 3.6], [1.2, 3.6]];
+export const HOME_SPOTS = [[-3, 1.3], [-3, -1.4], [2.8, 1.4], [3, -1.4], [-1.7, 3.6], [1.2, 3.6],
+  ...Array.from({ length: 3 }, () => [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]]).flat()];
+export const homeYard = slot => slot < 6 ? 0 : 1 + Math.floor((slot - 6) / 4);
 export const HOME_RADIUS = 4.1; // leaves room for each decoration inside the island edge
 export const HOME_ITEMS = {
   flowers: { kind: 'flowers', color: '#f279b3', en: 'Flowers', es: 'Flores', icon: '🌸' },
@@ -22,9 +24,22 @@ export const HOME_ITEMS = {
   picnic: { kind: 'picnic', color: '#ee9478', en: 'Picnic table', es: 'Mesa de picnic', icon: '🧺' },
   drums: { kind: 'drums', color: '#d98a72', en: 'Drums', es: 'Tambores', icon: '🥁' },
   ball: { kind: 'ball', color: '#8bb3f1', en: 'Play ball', es: 'Pelota', icon: '⚽' },
+  bridge: { kind: 'bridge', color: '#e7b779', en: 'Little bridge', es: 'Puente', icon: '🌈' },
+  slide: { kind: 'slide', color: '#72b9e6', en: 'Slide', es: 'Resbaladilla', icon: '🌈' },
+  swing: { kind: 'swing', color: '#f1ac79', en: 'Swing', es: 'Columpio', icon: '🌳' },
+  tower: { kind: 'tower', color: '#84a6d6', en: 'Lookout tower', es: 'Torre mirador', icon: '⭐' },
+  rocket: { kind: 'rocket', color: '#f28f91', en: 'Toy rocket', es: 'Cohete de juguete', icon: '⭐' },
+  train: { kind: 'train', color: '#78b9a3', en: 'Toy train', es: 'Tren de juguete', icon: '⚽' },
+  well: { kind: 'well', color: '#b39bcf', en: 'Wishing well', es: 'Pozo de deseos', icon: '💧' },
+  treasure: { kind: 'treasure', color: '#d99d59', en: 'Treasure chest', es: 'Cofre del tesoro', icon: '⭐' },
+  flowerbed: { kind: 'flowerbed', color: '#f294bd', en: 'Flower garden', es: 'Jardín de flores', icon: '🌸' },
+  lawn: { kind: 'lawn', color: '#8bc46c', en: 'New grassy land', es: 'Nuevo terreno verde', icon: '🌿' },
 };
 const common = [['flowers', 'mushrooms'], ['appleTree', 'blossomTree'], ['pond', 'fountain'],
   ['lanterns', 'stars'], ['rainbow', 'windmill'], ['picnic', 'ball']];
+const future = [['bridge', 'rainbow'], ['slide', 'swing'], ['tower', 'rocket'], ['flowerbed', 'mushrooms'],
+  ['train', 'picnic'], ['well', 'fountain'], ['treasure', 'eggs'], ['windmill', 'lanterns'],
+  ['rocket', 'tower'], ['swing', 'slide'], ['pond', 'bridge'], ['stars', 'train']];
 export const HOME_THEMES = {
   apple: { en: 'Apple’s castle', es: 'Castillo de Manzana', sky: '#dff2e2', floor: '#9cce7e', landmark: 'grove', projects: common },
   princess: { en: 'Princess’s castle', es: 'Castillo de la princesa', sky: '#eee1f6', floor: '#9cd6b4', landmark: 'castle', projects: common },
@@ -33,6 +48,7 @@ export const HOME_THEMES = {
   ninja: { en: 'Ninja’s castle', es: 'Castillo del ninja', sky: '#dcebed', floor: '#9ac9ac', landmark: 'bamboo',
     projects: [['bamboo', 'flowers'], ['blossomTree', 'palm'], ['pond', 'fountain'], ['lanterns', 'stars'], ['rainbow', 'windmill'], ['drums', 'picnic']] },
 };
+for (const theme of Object.values(HOME_THEMES)) theme.projects = [...theme.projects, ...future];
 
 const validChoice = (_, choice) => choice === 0 || choice === 1;
 
@@ -41,7 +57,10 @@ export function restoreHome(saved) {
   const pieces = Array.from({ length: HOME_SLOTS }, (_, slot) =>
     slot < earned && validChoice(slot, saved?.pieces?.[slot]) ? saved.pieces[slot] : null);
   const rounds = Number.isFinite(saved?.rounds) ? Math.max(earned, Math.min(100000, Math.floor(saved.rounds))) : earned;
-  return { earned, rounds, color: castleColor(saved?.color), blocks: restoreBlocks(saved?.blocks, rounds), pieces, positions: pieces.map((piece, slot) => {
+  const expanded = courtyardCount({ rounds }) - 1;
+  // Existing saves keep their open land; only newly earned expansions need a reveal.
+  const expansionsSeen = Number.isFinite(saved?.expansionsSeen) ? Math.max(0, Math.min(expanded, Math.floor(saved.expansionsSeen))) : expanded;
+  return { earned, rounds, expansionsSeen, color: castleColor(saved?.color), blocks: restoreBlocks(saved?.blocks, rounds), pieces, positions: pieces.map((piece, slot) => {
     const point = saved?.positions?.[slot];
     return piece !== null && validPoint(point) && Math.hypot(...point) <= HOME_RADIUS + 0.01 ? [...point] : null;
   }) };
@@ -56,12 +75,13 @@ export function fitHomePosition(home, slot, point) {
   if (!validPoint(point)) return null;
   const radius = Math.hypot(...point), scale = radius > HOME_RADIUS ? HOME_RADIUS / radius : 1;
   const desired = point.map(n => n * scale);
+  const yard = homeYard(slot);
   const open = ([x, z]) => Math.hypot(x, z) <= HOME_RADIUS + 0.001
-    && Math.hypot(x, z + 2.4) >= 1.85 && Math.hypot(x, z - 1.05) >= 1.35
-    && !(Math.abs(x) < 2.65 && z > -3.95 && z < -.9)
-    && (home.blocks ?? []).every(block => block.yard !== 0 || Math.hypot(x - block.x * BLOCK_STEP, z - block.z * BLOCK_STEP) >= 1.2)
+    && (yard !== 0 || (Math.hypot(x, z + 2.4) >= 1.85 && Math.hypot(x, z - 1.05) >= 1.35
+    && !(Math.abs(x) < 2.65 && z > -3.95 && z < -.9)))
+    && (home.blocks ?? []).every(block => block.yard !== yard || Math.hypot(x - block.x * BLOCK_STEP, z - block.z * BLOCK_STEP) >= 1.2)
     && home.pieces.every((piece, other) => {
-      if (piece === null || other === slot) return true;
+      if (piece === null || other === slot || homeYard(other) !== yard) return true;
       const [px, pz] = homePosition(home, other);
       return Math.hypot(x - px, z - pz) >= 1.55;
     });
@@ -73,7 +93,7 @@ export function fitHomePosition(home, slot, point) {
       if (open(candidate)) return candidate;
     }
   }
-  return homePosition(home, slot);
+  return null;
 }
 
 export function moveHomePiece(home, slot, point) {
@@ -99,17 +119,28 @@ export function nextHomeGift(home) {
 export function homeReward(character, home) {
   const theme = HOME_THEMES[character];
   if (!theme) return null;
+  if (home.expansionsSeen < courtyardCount(home) - 1) return { kind: 'expansion', yard: home.expansionsSeen + 1, slot: null, items: ['lawn'] };
   const slot = nextHomeGift(home);
   if (slot >= 0) return { kind: 'gift', slot, items: [...theme.projects[slot]] };
   const items = home.pieces.flatMap((choice, i) => choice === null ? [] : [theme.projects[i][choice]]);
   return items.length ? { kind: 'visit', slot: null, items: items.slice(-2) } : null;
 }
 
+export function futureHomeReward(character, home) {
+  const theme = HOME_THEMES[character];
+  if (!theme) return null;
+  if (home.rounds < 9 && (home.rounds + 1) % 3 === 0) return { kind: 'expansion', items: ['lawn'] };
+  return home.earned < HOME_SLOTS ? { kind: 'gift', items: [...theme.projects[home.earned]] } : null;
+}
+
 export function chooseHomePiece(home, slot, choice) {
   const next = restoreHome(home);
   if (!Number.isInteger(slot) || slot < 0 || slot >= next.earned || !validChoice(slot, choice)) return null;
   next.pieces[slot] = choice;
-  if (home.pieces[slot] === null) next.positions[slot] = fitHomePosition(next, slot, HOME_SPOTS[slot]);
+  if (home.pieces[slot] === null) {
+    next.positions[slot] = fitHomePosition(next, slot, HOME_SPOTS[slot]);
+    if (!next.positions[slot]) return null;
+  }
   return next;
 }
 
@@ -150,7 +181,11 @@ export function homeBlockTarget(home, yard, point, kind) {
   if (yard === 0 && (Math.hypot(wx, wz - 1.05) < 1.35 || (Math.abs(wx) < .7 && wz > 3.2))) return null;
   if (yard === 0 && (Math.hypot(wx, wz + 2.4) < 2.1
     || (Math.abs(wx) < 2.65 && wz > -3.95 && wz < -.9)
-    || HOME_SPOTS.some((_, slot) => { const [px, pz] = homePosition(home, slot); return Math.hypot(wx - px, wz - pz) < 1.15; }))) return null;
+    )) return null;
+  if (HOME_SPOTS.some((_, slot) => {
+    if (homeYard(slot) !== yard || (yard !== 0 && home.pieces[slot] === null)) return false;
+    const [px, pz] = homePosition(home, slot); return Math.hypot(wx - px, wz - pz) < 1.15;
+  })) return null;
   return { x, z, stack };
 }
 

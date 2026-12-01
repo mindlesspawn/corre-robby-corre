@@ -32,7 +32,7 @@ const LOCK_TIME = 0.16; // the lane choice is fixed this many seconds before the
 const CHOICE_Z = -CONFIG.choiceDistance;
 const DOOR_OPEN_TIME = 0.13;
 const DOOR_HEIGHT = 2.8;
-const SIGN_HEIGHT = 1.8;
+const SIGN_HEIGHT = 2.25;
 const SIGN_TOP_Y = DOOR_HEIGHT + 0.3 + SIGN_HEIGHT + 0.05; // the very top of a door's sign
 const SPARKS_PER_POP = 14;
 
@@ -226,7 +226,7 @@ export class Game {
       // Games without written answers (colors) hide the sign.
       const canvas = document.createElement('canvas');
       canvas.width = 512;
-      canvas.height = 480; // matches the larger sign without stretching the answer artwork
+      canvas.height = 600; // matches the taller card without stretching the answer artwork
       const texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = anisotropy;
@@ -276,12 +276,17 @@ export class Game {
     g.fillRect(0, 0, w, h);
 
     if (this.row.question?.doors === 'objects') {
+      // Keep the fruit readable even during feedback; the frame carries the result color.
+      g.fillStyle = '#fffdf5'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = mood === 'signRight' ? '#25753b' : mood === 'signWrong' ? '#b15b23' : '#26355f';
+      g.lineWidth = 16; g.strokeRect(8, 8, w - 16, h - 16);
       const { doorItem, doorLayout } = this.row.question;
       const emoji = ITEMS[doorItem];
       const picture = emojiImage(emoji, () => {
         if (door.signTurn === turn) this.drawSign(door, value, mood);
       });
-      const size = w * 0.23; // Same size for every amount; leaves space between clustered objects.
+      const size = w * 0.28; // Larger pictures, identical across choices so size cannot give the answer away.
+      g.save(); g.shadowColor = 'rgba(25, 36, 62, .65)'; g.shadowBlur = 3; g.shadowOffsetY = 2;
       for (const [x, y] of objectLayout(value, doorLayout)) {
         if (picture?.img) g.drawImage(picture.img, x * w - size / 2, y * h - size / 2, size, size);
         else if (picture?.failed) {
@@ -292,6 +297,7 @@ export class Game {
           g.fillText(emoji, x * w, y * h);
         }
       }
+      g.restore();
       door.texture.needsUpdate = true;
       return;
     }

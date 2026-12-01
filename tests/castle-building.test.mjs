@@ -93,7 +93,7 @@ test('practice keeps opening yards after six gifts; building and Undo persist wi
   await store.init();
   for (let i = 0; i < 9; i++) store.earnHomeGift('ninja');
   const before = store.characterHome('ninja');
-  assert.equal(before.rounds, 9); assert.equal(before.earned, 6); assert.equal(courtyardCount(before), 4);
+  assert.equal(before.rounds, 9); assert.equal(before.earned, 9); assert.equal(courtyardCount(before), 4);
   assert(store.changeHomeBlock('ninja', 3, [2, -2], 'grass'));
   store.earnHomeGift('ninja');
   await store.init();
@@ -102,7 +102,7 @@ test('practice keeps opening yards after six gifts; building and Undo persist wi
   store.restoreHomeLayout('ninja', before);
   assert.equal(store.characterHome('ninja').rounds, 10);
   assert.equal(store.characterHome('ninja').blocks.length, 0);
-  assert.equal(store.characterHome('ninja').earned, 6);
+  assert.equal(store.characterHome('ninja').earned, 10);
   store.eraseLevels([4]); await store.init();
   assert.equal(store.characterHome('ninja').rounds, 0);
 });

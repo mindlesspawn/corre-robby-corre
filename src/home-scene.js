@@ -136,6 +136,82 @@ export function buildHomePiece(id) {
         cylinder(g, 0.31, 0.05, '#e6b060', x, 0.08, 0);
       }
       break;
+    case 'lawn':
+      box(g, 1.9, .22, 1.65, '#b99771', 0, .11, 0);
+      box(g, 1.98, .1, 1.73, c, 0, .27, 0);
+      for (const x of [-.65, .65]) {
+        box(g, .22, .5, .22, '#acc8dd', x, .55, -.62);
+        box(g, .3, .1, .3, '#6598c9', x, .83, -.62);
+      }
+      box(g, 1.3, .24, .15, '#acc8dd', 0, .45, -.62);
+      star(g, .3, '#ffdf78', 0, .95, .1);
+      break;
+    case 'bridge':
+      box(g, 1.85, .08, 1.1, '#81cddd', 0, .05, 0);
+      for (let i = -3; i <= 3; i++) {
+        const y = .22 + (3 - Math.abs(i)) * .075;
+        box(g, .24, .12, .85, c, i * .24, y, 0);
+        for (const z of [-.47, .47]) box(g, .07, .42, .07, '#fff0d1', i * .24, y + .22, z);
+      }
+      for (const z of [-.47, .47]) box(g, 1.7, .08, .08, '#fff0d1', 0, .7, z);
+      break;
+    case 'slide':
+      for (const x of [-.36, .36]) box(g, .1, 1.35, .1, '#e7c28d', x, .675, -.45);
+      box(g, .9, .14, .6, '#f6cd71', 0, 1.4, -.45);
+      box(g, .7, .1, 1.7, c, 0, .8, .25).rotation.x = .75;
+      for (let i = 0; i < 4; i++) box(g, .7, .07, .12, '#fff1d1', 0, .22 + i * .32, -.65);
+      break;
+    case 'swing':
+      for (const x of [-.65, .65]) for (const z of [-.38, .38]) {
+        const leg = box(g, .1, 1.65, .1, c, x, .8, z / 2); leg.rotation.x = z > 0 ? .27 : -.27;
+      }
+      box(g, 1.6, .13, .16, '#f7d583', 0, 1.64, 0);
+      for (const x of [-.24, .24]) cylinder(g, .025, 1.1, '#fff2d5', x, 1.05, 0);
+      box(g, .72, .1, .4, '#85b6dc', 0, .48, 0);
+      break;
+    case 'tower':
+      for (let i = 0; i < 3; i++) box(g, .8, .48, .8, '#d8e0cf', 0, .26 + i * .5, 0);
+      box(g, 1.1, .16, 1.1, c, 0, 1.56, 0);
+      for (const x of [-.38, .38]) for (const z of [-.38, .38]) box(g, .28, .32, .28, c, x, 1.8, z);
+      box(g, .26, .42, .06, '#f9cf72', 0, 1.05, .42);
+      break;
+    case 'rocket':
+      cylinder(g, .36, 1.15, '#f7eee1', 0, .87, 0);
+      mesh(g, new THREE.ConeGeometry(.38, .56, 8), c, 0, 1.72, 0);
+      for (const x of [-.43, .43]) box(g, .2, .55, .45, c, x, .35, 0);
+      ball(g, .19, '#7dcde4', 0, 1, .3).scale.z = .35;
+      cylinder(g, .4, .12, '#f2ce6f', 0, .25, 0);
+      break;
+    case 'train':
+      box(g, 1.7, .18, .65, '#e7c080', 0, .28, 0);
+      box(g, .6, .72, .65, c, -.48, .72, 0);
+      box(g, .8, .1, .8, '#f3cf79', -.48, 1.12, 0);
+      box(g, .65, .4, .55, c, .38, .58, 0);
+      cylinder(g, .1, .3, '#f3cf79', .55, .93, 0);
+      for (const x of [-.58, .58]) for (const z of [-.37, .37]) cylinder(g, .22, .12, '#557f9e', x, .22, z).rotation.x = Math.PI / 2;
+      box(g, .25, .3, .03, '#d4f4f4', -.48, .79, .34);
+      break;
+    case 'well':
+      cylinder(g, .58, .55, '#d5c6ac', 0, .28, 0);
+      cylinder(g, .46, .035, '#81cddd', 0, .57, 0);
+      for (const x of [-.5, .5]) box(g, .12, 1.4, .12, '#b38b65', x, .7, 0);
+      for (const x of [-.32, .32]) box(g, .8, .12, .95, c, x, 1.5, 0).rotation.z = x > 0 ? -.3 : .3;
+      break;
+    case 'treasure':
+      box(g, 1.1, .55, .75, c, 0, .28, 0);
+      box(g, 1.15, .18, .8, '#e8bc70', 0, .64, -.12).rotation.x = -.4;
+      for (const x of [-.34, .34]) box(g, .12, .58, .8, '#ffe3a0', x, .3, 0);
+      star(g, .22, '#ffe277', 0, .87, .06);
+      break;
+    case 'flowerbed':
+      box(g, 1.45, .25, .9, '#c2916a', 0, .13, 0);
+      box(g, 1.3, .05, .75, '#91ba69', 0, .28, 0);
+      for (const x of [-.45, 0, .45]) {
+        cylinder(g, .03, .4, '#5b9a6a', x, .5, 0);
+        for (let i = 0; i < 5; i++) ball(g, .12, c, x + Math.cos(i * 1.257) * .12, .72 + Math.sin(i * 1.257) * .12, .04);
+        ball(g, .08, '#ffe083', x, .72, .15);
+      }
+      break;
     case 'ball':
       ball(g, 0.48, c, 0, 0.48, 0);
       mesh(g, new THREE.TorusGeometry(0.48, 0.045, 6, 24), '#fff3cf', 0, 0.48, 0).rotation.y = Math.PI / 2;

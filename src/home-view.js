@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { buildCharacter, disposeObject } from './looks.js';
 import { buildHomePiece, buildConnectedWorld, buildConnectedBlocks, worldCamera, wholeWorldView, buildWorldBlocks, limitWorldView } from './home-scene.js';
 import { WORLD_SCALE, sectionOrigin, toWorldPoint, worldSection } from './home-world.js';
-import { HOME_ITEMS, HOME_THEMES, HOME_SPOTS, nextHomeGift, homePosition, fitHomePosition, BLOCK_KINDS, BLOCK_STEP, BLOCK_HEIGHT, courtyardCount, homeBlockTarget } from './home-progress.js';
+import { HOME_ITEMS, HOME_THEMES, HOME_SPOTS, nextHomeGift, homePosition, homeYard, fitHomePosition, BLOCK_KINDS, BLOCK_STEP, BLOCK_HEIGHT, courtyardCount, homeBlockTarget } from './home-progress.js';
 import { createVariety } from './variety.js';
 
 const thumbnails = new Map();
@@ -150,7 +150,7 @@ export class HomeView {
       if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 22) return;
       if (this.moveSlot !== null) {
         const location = worldSection(groundAt(event), this.count);
-        if (location?.yard === 0) this.drop(this.moveSlot, location.point);
+        if (location?.yard === homeYard(this.moveSlot)) this.drop(this.moveSlot, location.point);
         return;
       }
       if (press.target === undefined || press.target !== targetAt(event)) return;
@@ -271,13 +271,13 @@ export class HomeView {
     this.pieces = home.pieces.map((choice, slot) => {
       if (choice === null) return null;
       const node = buildHomePiece(HOME_THEMES[this.def.id].projects[slot][choice]);
-      const [x, z] = toWorldPoint(0, homePosition(home, slot)); node.position.set(x, 0.18, z);
+      const [x, z] = toWorldPoint(homeYard(slot), homePosition(home, slot)); node.position.set(x, 0.18, z);
       node.userData.homeTarget = slot; node.userData.placedAt = slot === animatedSlot ? this.time : this.time - 1;
       this.scene.add(node); return node;
     });
     const next = nextHomeGift(home);
     if (next >= 0) {
-      const marker = new THREE.Group(); const [x, z] = toWorldPoint(0, fitHomePosition(home, next, HOME_SPOTS[next])); marker.position.set(x, 0.2, z);
+      const marker = new THREE.Group(); const [x, z] = toWorldPoint(homeYard(next), fitHomePosition(home, next, HOME_SPOTS[next]) ?? HOME_SPOTS[next]); marker.position.set(x, 0.2, z);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.06, 8, 32), new THREE.MeshBasicMaterial({ color: '#fff3a6' }));
       ring.rotation.x = Math.PI / 2; marker.add(ring);
       for (const turn of [0, Math.PI / 2]) {
@@ -340,6 +340,7 @@ export class HomeView {
 
   setMoveMode(slot) {
     this.moveSlot = this.pieces[slot] ? slot : null;
+    if (this.moveSlot !== null) this.setYard(homeYard(slot));
     this.renderer.domElement.classList.toggle('placing', this.moveSlot !== null);
     this.updateMoveHints();
   }
@@ -350,7 +351,7 @@ export class HomeView {
     const points = [];
     for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) {
       const point = [x * BLOCK_STEP, z * BLOCK_STEP], fitted = fitHomePosition(this.home, this.moveSlot, point);
-      if (fitted && Math.hypot(fitted[0] - point[0], fitted[1] - point[1]) < .05) points.push(toWorldPoint(0, point));
+      if (fitted && Math.hypot(fitted[0] - point[0], fitted[1] - point[1]) < .05) points.push(toWorldPoint(homeYard(this.moveSlot), point));
     }
     if (!points.length) return;
     for (const [geometry, color, y] of [[new THREE.CircleGeometry(.65, 24), '#fff1a6', .22], [new THREE.RingGeometry(.62, .72, 24), '#67bdaa', .23]]) {
@@ -365,7 +366,7 @@ export class HomeView {
     const position = fitHomePosition(this.home, slot, point);
     if (!position || !this.pieces[slot]) return;
     this.home.positions[slot] = position;
-    const world = toWorldPoint(0, position);
+    const world = toWorldPoint(homeYard(slot), position);
     this.pieces[slot].position.set(world[0], 0.18, world[1]);
     this.select(slot); this.setMoveMode(null); this.react(slot, false);
     this.onMove?.(slot, position);

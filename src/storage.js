@@ -8,7 +8,7 @@ import { AGES, GAME_IDS, LEVELS, gameOrDefault } from './questions.js';
 import { t } from './text.js';
 import { AUDIO_DEFAULTS, restoreVolumes } from './audio-settings.js';
 import { cleanLearning, restoreLearning } from './learning.js';
-import { HOME_IDS, HOME_SLOTS, cleanHomes, restoreHome, chooseHomePiece, moveHomePiece, changeHomeBlock } from './home-progress.js';
+import { HOME_IDS, HOME_SLOTS, cleanHomes, restoreHome, chooseHomePiece, moveHomePiece, changeHomeBlock, courtyardCount } from './home-progress.js';
 import { CASTLE_COLORS } from './castle-colors.js';
 
 const KEY = 'number-run-save-v1';
@@ -222,6 +222,16 @@ export const store = {
     age = ageGroupOrDefault(age);
     const home = changeHomeBlock(this.characterHome(character, age), yard, point, kind);
     if (!home) return false;
+    this.update({ homes: { ...state.homes, [age]: { ...state.homes?.[age], [character]: home } } });
+    return true;
+  },
+
+  revealHomeExpansion(character, age = this.age()) {
+    if (!HOME_IDS.includes(character)) return false;
+    age = ageGroupOrDefault(age);
+    const home = this.characterHome(character, age);
+    if (home.expansionsSeen >= courtyardCount(home) - 1) return false;
+    home.expansionsSeen++;
     this.update({ homes: { ...state.homes, [age]: { ...state.homes?.[age], [character]: home } } });
     return true;
   },

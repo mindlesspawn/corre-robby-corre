@@ -1786,6 +1786,8 @@ h2 {
 .reward-item { display: flex; flex-direction: column; align-items: center; max-width: 112px; min-width: 0; flex: 1 1 0; font-size: 15px; font-weight: 600; line-height: 1.1; }
 .reward-item > img { width: 76px; max-width: 100%; height: 66px; object-fit: contain; }
 .reward-gift:not([hidden]) { animation: world-cheer .35s ease-out; }
+.reward-future { display: flex; justify-content: center; align-items: center; gap: 5px; font-size: 13px; line-height: 1.1; padding-top: 6px; }
+.reward-future img { width: 36px; height: 32px; object-fit: contain; }
 .has-island-reward .score-line, .has-island-reward .over-stars { display: none; }
 .has-island-reward #over-buttons { gap: 10px; }
 .world-place-label { background: #fff0b7; border-radius: 999px; font-size: 14px; padding: 2px 12px; margin-top: 3px; }
