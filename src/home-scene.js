@@ -3,6 +3,7 @@ import { HOME_ITEMS, HOME_THEMES, BLOCK_STEP, BLOCK_HEIGHT } from './home-progre
 import { SCENERY } from './scenery.js';
 import { buildModel } from './model-looks.js';
 import { buildAdventureTower } from './block-buildings.js';
+import { WORLD_SCALE, sectionOrigin, sectionNeighbors, worldBounds } from './home-world.js';
 
 function mesh(parent, geometry, color, x = 0, y = 0, z = 0) {
   const part = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.75 }));
@@ -146,7 +147,7 @@ export function buildHomePiece(id) {
   return g;
 }
 
-export function homeBase(character, yard = 0) {
+export function homeBase(character, yard = 0, neighbors = {}) {
   const theme = HOME_THEMES[character], g = new THREE.Group();
   g.name = 'castle-courtyard';
   const princess = character === 'princess';
@@ -157,40 +158,94 @@ export function homeBase(character, yard = 0) {
   const matrix = new THREE.Matrix4();
   for (let x = -5, i = 0; x <= 5; x++) for (let z = -5; z <= 5; z++, i++) {
     matrix.makeTranslation(x * BLOCK_STEP, .05, z * BLOCK_STEP); tiles.setMatrixAt(i, matrix);
-    tiles.setColorAt(i, new THREE.Color((x + z) % 2 ? '#e9dfc4' : '#f3ead4'));
+    const colors = [['#e9dfc4', '#f3ead4'], ['#cde0b3', '#e1edcc'], ['#ddd0e9', '#eee3f5'], ['#e9cf9d', '#f4e3be']][yard];
+    tiles.setColorAt(i, new THREE.Color(colors[(x + z) % 2 ? 0 : 1]));
   }
   g.add(tiles);
   // Low front parapets keep small creations visible; taller back walls frame the keep.
   for (const side of [-1, 1]) {
-    box(g, .35, .65, 9.6, stone, side * 5, .4, 0);
-    box(g, 3.9, .4, .35, stone, side * 3.05, .28, 5);
-    for (let z = -4; z <= 4; z += 2) box(g, .42, .24, .65, trim, side * 5, .84, z);
+    if (!neighbors[side < 0 ? 'left' : 'right']) {
+      box(g, .35, .65, 9.6, stone, side * 5, .4, 0);
+      for (let z = -4; z <= 4; z += 2) box(g, .42, .24, .65, trim, side * 5, .84, z);
+    }
+    if (!neighbors.front) box(g, 3.9, .4, .35, stone, side * 3.05, .28, 5);
   }
-  box(g, 9.5, .95, .35, stone, 0, .55, -5);
-  for (let x = -4; x <= 4; x += 2) box(g, .65, .25, .42, trim, x, 1.15, -5);
+  if (!neighbors.back) {
+    box(g, 9.5, .95, .35, stone, 0, .55, -5);
+    for (let x = -4; x <= 4; x += 2) box(g, .65, .25, .42, trim, x, 1.15, -5);
+  }
   for (const x of [-4.7, 4.7]) for (const z of [-4.7, 4.7]) {
+    if (neighbors[x < 0 ? 'left' : 'right'] || neighbors[z < 0 ? 'back' : 'front']) continue;
     const h = z < 0 ? 1.75 : 1.1;
     box(g, .9, h, .9, stone, x, h / 2 + .08, z);
     box(g, 1.05, .17, 1.05, trim, x, h + .08, z);
     for (const dx of [-.34, .34]) for (const dz of [-.34, .34]) box(g, .3, .3, .3, stone, x + dx, h + .29, z + dz);
   }
-  box(g, 1.7, .18, .7, '#d8b66d', 0, -.08, 5.4);
-  box(g, 2, .18, .7, '#c8a45c', 0, -.26, 5.8);
+  if (!neighbors.front) {
+    box(g, 1.7, .18, .7, '#d8b66d', 0, -.08, 5.4);
+    box(g, 2, .18, .7, '#c8a45c', 0, -.26, 5.8);
+  }
   if (yard === 0) {
     const look = SCENERY.find(s => s.id === 'castle').look;
-    const house = princess ? buildModel({ ...look, height: 3.8 })?.group : buildAdventureTower(3.8);
+    const height = neighbors.connected ? 4.8 / WORLD_SCALE : 3.8;
+    const house = princess ? buildModel({ ...look, height })?.group : buildAdventureTower(height);
     if (house) { house.position.set(0, .09, -2.4); g.add(house); }
     else {
       box(g, 2.3, 2.3, 2, stone, 0, 1.2, -2.4);
       box(g, 2.55, .3, 2.25, trim, 0, 2.4, -2.4);
       box(g, .6, 1.05, .06, '#49b5be', 0, .58, -1.37);
     }
-  } else {
+  } else if (!neighbors.back) {
     // Adjoining building yards stay open instead of repeating a giant keep.
     for (const x of [-1.15, 1.15]) box(g, .6, 2.2, .6, stone, x, 1.15, -4.65);
     box(g, 2.9, .4, .7, trim, 0, 2.3, -4.65);
   }
   return g;
+}
+
+export function buildConnectedWorld(character, count) {
+  const group = new THREE.Group();
+  for (let yard = 0; yard < count; yard++) {
+    const base = homeBase(character, yard, { ...sectionNeighbors(yard, count), connected: true });
+    const [x, z] = sectionOrigin(yard);
+    base.scale.setScalar(WORLD_SCALE); base.position.set(x, 0, z); group.add(base);
+  }
+  return group;
+}
+
+export function buildConnectedBlocks(saved, count) {
+  const group = new THREE.Group();
+  for (let yard = 0; yard < count; yard++) {
+    const blocks = buildWorldBlocks(saved, yard), [x, z] = sectionOrigin(yard);
+    blocks.scale.setScalar(WORLD_SCALE); blocks.position.set(x, 0, z);
+    blocks.children.forEach(block => { block.userData.worldCell = { yard, point: block.userData.blockCell }; });
+    group.add(blocks);
+  }
+  return group;
+}
+
+export function limitWorldView(view, count) {
+  const bounds = worldBounds(count), margin = 4;
+  const zoom = Number.isFinite(view?.zoom) ? Math.max(.22, Math.min(2.8, view.zoom)) : 1.6;
+  const clamp = (n, min, max) => Math.max(min, Math.min(max, Number.isFinite(n) ? n : 0));
+  return { zoom, pan: [clamp(view?.pan?.[0], bounds.minX + margin, bounds.maxX - margin),
+    clamp(view?.pan?.[1], bounds.minZ + margin, bounds.maxZ - margin)] };
+}
+
+export function worldCamera(width, height, view, count) {
+  const camera = homeCamera(width, height), { zoom, pan: [x, z] } = limitWorldView(view, count);
+  camera.zoom = zoom; camera.position.set(x + 5, 12, z + 12); camera.lookAt(x, .7, z);
+  camera.updateProjectionMatrix(); camera.updateMatrixWorld(); return camera;
+}
+
+export function wholeWorldView(width, height, count) {
+  const b = worldBounds(count), pan = [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
+  const camera = worldCamera(width, height, { zoom: 1, pan }, count);
+  let extent = 1;
+  for (const x of [b.minX - 1, b.maxX + 1]) for (const z of [b.minZ - 1, b.maxZ + 1]) for (const y of [-1.2, 5]) {
+    const p = new THREE.Vector3(x, y, z).project(camera); extent = Math.max(extent, Math.abs(p.x), Math.abs(p.y));
+  }
+  return { zoom: .87 / extent, pan };
 }
 
 export const BLOCK_COLORS = { stone: '#6cadd8', rose: '#dca1cc', grass: '#82ba72' };

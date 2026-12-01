@@ -132,23 +132,32 @@ function restoreBlocks(raw, rounds) {
   return result;
 }
 
-export function changeHomeBlock(home, yard, point, kind) {
-  const next = restoreHome(home);
-  if (!Number.isInteger(yard) || yard < 0 || yard >= courtyardCount(next) || !validPoint(point)
+export function homeBlockTarget(home, yard, point, kind) {
+  if (!Number.isInteger(yard) || yard < 0 || yard >= courtyardCount(home) || !validPoint(point)
     || (!BLOCK_KINDS.includes(kind) && kind !== 'erase')) return null;
   const x = Math.round(point[0] / BLOCK_STEP), z = Math.round(point[1] / BLOCK_STEP);
   if (Math.abs(x) > 4 || Math.abs(z) > 4) return null;
-  const stack = next.blocks.filter(b => b.yard === yard && b.x === x && b.z === z);
+  const stack = home.blocks.filter(b => b.yard === yard && b.x === x && b.z === z);
   if (kind === 'erase') {
     if (!stack.length) return null;
-    next.blocks = next.blocks.filter(b => b !== stack[stack.length - 1]); return next;
+    return { x, z, stack };
   }
-  if (stack.length >= 3 || next.blocks.filter(b => b.yard === yard).length >= BLOCK_LIMIT) return null;
+  if (stack.length >= 3 || home.blocks.filter(b => b.yard === yard).length >= BLOCK_LIMIT) return null;
   const wx = x * BLOCK_STEP, wz = z * BLOCK_STEP;
   // Leave the character, keep, entrance and gift plots visible and usable.
-  if (Math.hypot(wx, wz - 1.05) < 1.35 || (Math.abs(wx) < .7 && wz > 3.2)) return null;
+  if (yard === 0 && (Math.hypot(wx, wz - 1.05) < 1.35 || (Math.abs(wx) < .7 && wz > 3.2))) return null;
   if (yard === 0 && (Math.hypot(wx, wz + 2.4) < 2.1
-    || HOME_SPOTS.some((_, slot) => { const [px, pz] = homePosition(next, slot); return Math.hypot(wx - px, wz - pz) < 1.15; }))) return null;
+    || HOME_SPOTS.some((_, slot) => { const [px, pz] = homePosition(home, slot); return Math.hypot(wx - px, wz - pz) < 1.15; }))) return null;
+  return { x, z, stack };
+}
+
+export function changeHomeBlock(home, yard, point, kind) {
+  const next = restoreHome(home), cell = homeBlockTarget(next, yard, point, kind);
+  if (!cell) return null;
+  const { x, z, stack } = cell;
+  if (kind === 'erase') {
+    next.blocks = next.blocks.filter(b => b !== stack[stack.length - 1]); return next;
+  }
   next.blocks.push({ yard, x, z, h: stack.length, kind });
   return next;
 }

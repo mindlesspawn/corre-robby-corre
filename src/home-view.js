@@ -1,8 +1,9 @@
 // One temporary renderer for a character's place; closed views release their GPU resources.
 import * as THREE from 'three';
 import { buildCharacter, disposeObject } from './looks.js';
-import { buildHomePiece, homeBase, homeCamera, buildWorldBlocks, limitHomeView } from './home-scene.js';
-import { HOME_ITEMS, HOME_THEMES, HOME_SPOTS, nextHomeGift, homePosition, fitHomePosition, BLOCK_KINDS, BLOCK_STEP, BLOCK_HEIGHT, courtyardCount, changeHomeBlock } from './home-progress.js';
+import { buildHomePiece, buildConnectedWorld, buildConnectedBlocks, worldCamera, wholeWorldView, buildWorldBlocks, limitWorldView } from './home-scene.js';
+import { WORLD_SCALE, sectionOrigin, toWorldPoint, worldSection } from './home-world.js';
+import { HOME_ITEMS, HOME_THEMES, HOME_SPOTS, nextHomeGift, homePosition, fitHomePosition, BLOCK_KINDS, BLOCK_STEP, BLOCK_HEIGHT, courtyardCount, homeBlockTarget } from './home-progress.js';
 import { createVariety } from './variety.js';
 
 const thumbnails = new Map();
@@ -35,7 +36,7 @@ export class HomeView {
   constructor(container, def, onTap, onMove, onBuild) {
     this.container = container; this.def = def; this.onTap = onTap; this.onMove = onMove; this.onBuild = onBuild;
     this.yard = 0; this.buildKind = null; this.cursorCell = [-2, 0];
-    this.view = { zoom: 1.8, pan: [0, -1] };
+    this.count = 1; this.view = { zoom: 1.6, pan: [0, -3] };
     this.pickMove = createVariety(); this.moveSlot = null; this.selected = null;
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -44,20 +45,20 @@ export class HomeView {
     this.renderer.domElement.setAttribute('role', 'img');
     container.append(this.renderer.domElement);
     this.scene = new THREE.Scene(); light(this.scene);
-    this.base = homeBase(def.id); this.scene.add(this.base);
+    this.base = buildConnectedWorld(def.id, this.count); this.scene.add(this.base);
     this.blocks = new THREE.Group(); this.scene.add(this.blocks);
     this.buildHints = new THREE.Group(); this.scene.add(this.buildHints);
     this.character = buildCharacter(def);
     this.character.root.scale.setScalar(1.6);
-    this.character.root.position.set(0, 0.1, 1.05);
+    this.character.root.position.set(0, 0.18, 1.05 * WORLD_SCALE);
     this.character.root.rotation.y = def.facesCamera ? 0.35 : Math.PI + 0.35;
     this.character.root.userData.homeTarget = 'character';
     this.character.react('greet'); this.scene.add(this.character.root);
     this.pieces = []; this.time = 0; this.greetAt = Infinity;
     this.effects = [];
-    this.selection = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.8, 32), new THREE.MeshBasicMaterial({ color: '#fff0a3', transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
+    this.selection = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.02, 32), new THREE.MeshBasicMaterial({ color: '#fff0a3', transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
     this.selection.rotation.x = -Math.PI / 2; this.selection.visible = false; this.scene.add(this.selection);
-    this.buildCursor = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.94, .06, .94)), new THREE.LineBasicMaterial({ color: '#fff5a1' }));
+    this.buildCursor = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.94 * WORLD_SCALE, .06, .94 * WORLD_SCALE)), new THREE.LineBasicMaterial({ color: '#fff5a1' }));
     this.buildCursor.visible = false; this.scene.add(this.buildCursor);
     this.raycaster = new THREE.Raycaster();
     const cast = event => {
@@ -67,15 +68,16 @@ export class HomeView {
     };
     const groundAt = event => {
       cast(event);
-      const hit = this.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.08), new THREE.Vector3());
+      const hit = this.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.18), new THREE.Vector3());
       return hit ? [hit.x, hit.z] : null;
     };
     const panPixels = (dx, dy) => {
+      this.overview = false;
       const rect = this.renderer.domElement.getBoundingClientRect();
       const center = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
       const before = groundAt(center), after = groundAt({ clientX: center.clientX + dx, clientY: center.clientY + dy });
       if (!before || !after) return;
-      this.view = limitHomeView({ zoom: this.view.zoom, pan: this.view.pan.map((n, i) => n + before[i] - after[i]) });
+      this.view = limitWorldView({ zoom: this.view.zoom, pan: this.view.pan.map((n, i) => n + before[i] - after[i]) }, this.count);
       this.updateCamera();
     };
     const targetAt = event => {
@@ -98,7 +100,7 @@ export class HomeView {
     const buildPointAt = event => {
       cast(event);
       const hit = this.raycaster.intersectObjects([this.blocks, this.character.root, ...this.pieces.filter(Boolean)], true)[0];
-      return hit ? hit.object.userData.blockCell ?? null : groundAt(event);
+      return hit ? hit.object.userData.worldCell ?? null : worldSection(groundAt(event), this.count);
     };
     const canvas = this.renderer.domElement;
     canvas.tabIndex = 0;
@@ -129,15 +131,25 @@ export class HomeView {
       if (!press || press.pointer !== event.pointerId) return;
       if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
       if (press.panning) return; // exploring never places, moves or removes anything
+      if (this.view.zoom < .85) {
+        const location = worldSection(groundAt(event), this.count);
+        if (location) this.setYard(location.yard);
+        return; // overview taps zoom into a section before allowing edits
+      }
       if (this.buildKind) {
         if (Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 18 && press.buildPoint) {
-          this.cursorCell = press.buildPoint.map(value => Math.round(value / BLOCK_STEP));
-          this.onBuild?.(this.yard, press.buildPoint, this.buildKind);
+          this.yard = press.buildPoint.yard;
+          this.cursorCell = press.buildPoint.point.map(value => Math.round(value / BLOCK_STEP));
+          this.onBuild?.(this.yard, press.buildPoint.point, this.buildKind);
         }
         return;
       }
       if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 22) return;
-      if (this.moveSlot !== null) { const point = groundAt(event); if (point && Math.hypot(...point) <= 5.3) this.drop(this.moveSlot, point); return; }
+      if (this.moveSlot !== null) {
+        const location = worldSection(groundAt(event), this.count);
+        if (location?.yard === 0) this.drop(this.moveSlot, location.point);
+        return;
+      }
       if (press.target === undefined || press.target !== targetAt(event)) return;
       if (this.time - (this.lastTap ?? -1) < 0.18) return;
       this.lastTap = this.time;
@@ -157,6 +169,12 @@ export class HomeView {
         event.preventDefault();
         if (event.key === 'Home') this.seeAll(); else this.zoomBy(event.key === '-' ? 1 / 1.25 : 1.25);
         return;
+      }
+      const panStep = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[event.key];
+      if (panStep && (event.altKey || (!this.buildKind && this.selected === null))) {
+        event.preventDefault(); this.overview = false;
+        this.view = limitWorldView({ ...this.view, pan: this.view.pan.map((n, i) => n + panStep[i]) }, this.count);
+        this.updateCamera(); return;
       }
       if (this.buildKind) {
         const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
@@ -185,9 +203,9 @@ export class HomeView {
         const elapsed = this.time - node.userData.placedAt;
         const size = reduced ? 1 : Math.min(1, elapsed / 0.55);
         const bounce = reduced ? 0 : Math.max(0, 0.6 - (this.time - (node.userData.tappedAt ?? -10)));
-        node.scale.setScalar(size < 1 ? Math.max(0.01, 1 - Math.pow(1 - size, 3) + Math.sin(size * Math.PI) * 0.14) : 1);
+        node.scale.setScalar(1.25 * (size < 1 ? Math.max(0.01, 1 - Math.pow(1 - size, 3) + Math.sin(size * Math.PI) * 0.14) : 1));
         const kind = HOME_ITEMS[node.name].kind;
-        node.position.y = this.moveSlot === node.userData.homeTarget ? 0.65 : 0.08 + Math.sin(bounce / 0.6 * Math.PI) * (kind === 'ball' ? 0.85 : 0.25);
+        node.position.y = this.moveSlot === node.userData.homeTarget ? 0.75 : 0.18 + Math.sin(bounce / 0.6 * Math.PI) * (kind === 'ball' ? 0.85 : 0.25);
         node.rotation.z = !reduced && ['tree', 'palm', 'flowers', 'bamboo', 'eggs', 'drums'].includes(kind) ? Math.sin(bounce * 22) * bounce * 0.18 : 0;
         node.rotation.y = !reduced && kind === 'ball' ? Math.sin(bounce / 0.6 * Math.PI) * 1.5 : 0;
         if (!reduced) {
@@ -197,7 +215,7 @@ export class HomeView {
       }
       const selected = this.pieces[this.selected];
       this.selection.visible = Boolean(selected) && !this.buildKind;
-      if (selected) this.selection.position.set(selected.position.x, 0.1, selected.position.z);
+      if (selected) this.selection.position.set(selected.position.x, 0.2, selected.position.z);
       for (const effect of [...this.effects]) {
         const age = this.time - effect.userData.started;
         if (age > 1.15) { this.scene.remove(effect); disposeObject(effect); this.effects.splice(this.effects.indexOf(effect), 1); continue; }
@@ -208,8 +226,9 @@ export class HomeView {
         });
       }
       if (this.marker) this.marker.scale.setScalar(reduced ? 1 : 1 + Math.sin(this.time * 3) * 0.06);
-      this.buildCursor.visible = Boolean(this.buildKind) && this.validBuildCells?.has(this.cursorCell.join(','));
-      this.buildCursor.position.set(this.cursorCell[0] * BLOCK_STEP, .14, this.cursorCell[1] * BLOCK_STEP);
+      this.buildCursor.visible = Boolean(this.buildKind) && this.validBuildCells?.has(`${this.yard},${this.cursorCell.join(',')}`);
+      const cursor = toWorldPoint(this.yard, this.cursorCell.map(n => n * BLOCK_STEP));
+      this.buildCursor.position.set(cursor[0], .25, cursor[1]);
       this.renderer.render(this.scene, this.camera);
     };
     this.frame = requestAnimationFrame(tick);
@@ -217,38 +236,44 @@ export class HomeView {
 
   resize() {
     const width = Math.max(1, this.container.clientWidth), height = Math.max(1, this.container.clientHeight);
+    if (this.overview) this.view = wholeWorldView(width, height, this.count);
     this.renderer.setSize(width, height, false); this.updateCamera();
   }
 
   updateCamera() {
-    this.camera = homeCamera(Math.max(1, this.container.clientWidth), Math.max(1, this.container.clientHeight), this.view);
+    this.camera = worldCamera(Math.max(1, this.container.clientWidth), Math.max(1, this.container.clientHeight), this.view, this.count);
   }
 
   zoomBy(factor) {
-    this.cancelDrag(); this.view = limitHomeView({ ...this.view, zoom: this.view.zoom * factor }); this.updateCamera();
+    this.cancelDrag(); this.overview = false; this.view = limitWorldView({ ...this.view, zoom: this.view.zoom * factor }, this.count); this.updateCamera();
   }
 
   seeAll() {
-    this.cancelDrag(); this.view = { zoom: 1, pan: [0, 0] }; this.updateCamera();
+    this.cancelDrag(); this.overview = true; this.view = wholeWorldView(this.container.clientWidth, this.container.clientHeight, this.count); this.updateCamera();
   }
 
   setHome(home, animatedSlot = -1) {
     this.cancelDrag(); this.home = home;
+    const count = courtyardCount(home);
+    if (count !== this.count) {
+      this.count = count; this.scene.remove(this.base); disposeObject(this.base);
+      this.base = buildConnectedWorld(this.def.id, count); this.scene.add(this.base); this.updateCamera();
+    }
     for (const piece of this.pieces.filter(Boolean)) { this.scene.remove(piece); disposeObject(piece); }
     if (this.marker) { this.scene.remove(this.marker); disposeObject(this.marker); this.marker = null; }
     this.scene.remove(this.blocks); disposeObject(this.blocks);
-    this.blocks = buildWorldBlocks(home.blocks ?? [], this.yard); this.scene.add(this.blocks);
+    this.blocks = buildConnectedBlocks(home.blocks ?? [], this.count);
+    this.scene.add(this.blocks);
     this.pieces = home.pieces.map((choice, slot) => {
-      if (this.yard !== 0) return null;
       if (choice === null) return null;
       const node = buildHomePiece(HOME_THEMES[this.def.id].projects[slot][choice]);
-      const [x, z] = homePosition(home, slot); node.position.set(x, 0.08, z);
+      const [x, z] = toWorldPoint(0, homePosition(home, slot)); node.position.set(x, 0.18, z);
       node.userData.homeTarget = slot; node.userData.placedAt = slot === animatedSlot ? this.time : this.time - 1;
       this.scene.add(node); return node;
     });
     const next = nextHomeGift(home);
-    if (next >= 0 && this.yard === 0) {
-      const marker = new THREE.Group(); const [x, z] = fitHomePosition(home, next, HOME_SPOTS[next]); marker.position.set(x, 0.12, z);
+    if (next >= 0) {
+      const marker = new THREE.Group(); const [x, z] = toWorldPoint(0, fitHomePosition(home, next, HOME_SPOTS[next])); marker.position.set(x, 0.2, z);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.06, 8, 32), new THREE.MeshBasicMaterial({ color: '#fff3a6' }));
       ring.rotation.x = Math.PI / 2; marker.add(ring);
       for (const turn of [0, Math.PI / 2]) {
@@ -256,6 +281,11 @@ export class HomeView {
         bar.position.y = 0.3; bar.rotation.z = turn; marker.add(bar);
       }
       marker.userData.homeTarget = next; marker.visible = !this.buildKind; this.marker = marker; this.scene.add(marker);
+    }
+    if (this.pieces[animatedSlot]) {
+      const p = this.pieces[animatedSlot].position;
+      this.overview = false;
+      this.view = limitWorldView({ zoom: 1.6, pan: [p.x, p.z] }, this.count); this.updateCamera();
     }
     this.updateBuildHints();
   }
@@ -275,14 +305,15 @@ export class HomeView {
     this.buildHints = new THREE.Group(); this.validBuildCells = new Set(); this.scene.add(this.buildHints);
     if (!this.buildKind || !this.home) return;
     const cells = [];
-    for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) {
-      if (!changeHomeBlock(this.home, this.yard, [x * BLOCK_STEP, z * BLOCK_STEP], this.buildKind)) continue;
-      this.validBuildCells.add(`${x},${z}`);
-      const stack = this.home.blocks.filter(b => b.yard === this.yard && b.x === x && b.z === z).length;
-      cells.push([x * BLOCK_STEP, .13 + stack * BLOCK_HEIGHT, z * BLOCK_STEP]);
+    for (let yard = 0; yard < this.count; yard++) for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) {
+      if (!homeBlockTarget(this.home, yard, [x * BLOCK_STEP, z * BLOCK_STEP], this.buildKind)) continue;
+      this.validBuildCells.add(`${yard},${x},${z}`);
+      const stack = this.home.blocks.filter(b => b.yard === yard && b.x === x && b.z === z).length;
+      const point = toWorldPoint(yard, [x * BLOCK_STEP, z * BLOCK_STEP]);
+      cells.push([point[0], (.13 + stack * BLOCK_HEIGHT) * WORLD_SCALE, point[1]]);
     }
     if (!cells.length) return;
-    const hints = new THREE.InstancedMesh(new THREE.BoxGeometry(.84, .025, .84),
+    const hints = new THREE.InstancedMesh(new THREE.BoxGeometry(.84 * WORLD_SCALE, .025, .84 * WORLD_SCALE),
       new THREE.MeshBasicMaterial({ color: this.buildKind === 'erase' ? '#f7b9b7' : '#b0e5da', transparent: true, opacity: .65 }), cells.length);
     const matrix = new THREE.Matrix4(); cells.forEach((cell, i) => { matrix.makeTranslation(...cell); hints.setMatrixAt(i, matrix); });
     this.buildHints.add(hints);
@@ -290,11 +321,9 @@ export class HomeView {
 
   setYard(yard) {
     if (!this.home || !Number.isInteger(yard) || yard < 0 || yard >= courtyardCount(this.home)) return;
-    this.cancelDrag(); this.yard = yard;
-    this.view = { zoom: 1.8, pan: [0, yard === 0 ? -1 : 0] }; this.updateCamera();
-    this.scene.remove(this.base); disposeObject(this.base);
-    this.base = homeBase(this.def.id, yard); this.scene.add(this.base);
-    this.setHome(this.home);
+    this.cancelDrag(); this.overview = false; this.yard = yard;
+    const [x, z] = sectionOrigin(yard);
+    this.view = { zoom: 1.6, pan: [x, z + (yard === 0 ? -3 : 0)] }; this.updateCamera();
   }
 
   screenPoint(slot) {
@@ -313,7 +342,8 @@ export class HomeView {
     const position = fitHomePosition(this.home, slot, point);
     if (!position || !this.pieces[slot]) return;
     this.home.positions[slot] = position;
-    this.pieces[slot].position.set(position[0], 0.08, position[1]);
+    const world = toWorldPoint(0, position);
+    this.pieces[slot].position.set(world[0], 0.18, world[1]);
     this.select(slot); this.setMoveMode(null); this.react(slot, false);
     this.onMove?.(slot, position);
   }
