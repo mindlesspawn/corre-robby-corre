@@ -277,7 +277,9 @@ Web tips use the live Stripe Payment Link in `src/config.js`: `https://buy.strip
 
 ## Sharing the project
 
-The public project page is `https://mindlesspawn.github.io/corre-robby-corre/about.html`. It introduces the game, links to Play and the public code, and includes social-preview metadata for LinkedIn. The root URL opens the game directly. Both use the four-character `public/social-cover.png` image. The project page contains no analytics or payment SDK.
+The public project page is `https://mindlesspawn.github.io/corre-robby-corre/about.html`. It introduces the game, links to Play, and includes social-preview metadata for LinkedIn. The root URL opens the game directly. Both use the four-character `public/social-cover.png` image. The project page contains no analytics or payment SDK.
+
+Original contributions are covered by [the rights notice](RIGHTS.md), with third-party licenses preserved. The original `art-library/` stays local and is excluded from Git; publish only the exports needed by the game. Exported web assets remain downloadable even without a source-code button.
 
 Results show the optional party bubble count only when at least one bubble was popped; skipping the party no longer displays a zero count.
 

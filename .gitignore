@@ -3,3 +3,4 @@ dist/
 voice-samples/
 ios/TipRules/.build/
 build/
+/art-library/
