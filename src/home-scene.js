@@ -178,7 +178,7 @@ export function homeBase(character, yard = 0) {
   box(g, 2, .18, .7, '#c8a45c', 0, -.26, 5.8);
   if (yard === 0) {
     const look = SCENERY.find(s => s.id === 'castle').look;
-    const house = princess ? buildModel({ ...look, height: 3.2 })?.group : buildAdventureTower(3.2);
+    const house = princess ? buildModel({ ...look, height: 3.8 })?.group : buildAdventureTower(3.8);
     if (house) { house.position.set(0, .09, -2.4); g.add(house); }
     else {
       box(g, 2.3, 2.3, 2, stone, 0, 1.2, -2.4);
@@ -210,10 +210,19 @@ export function buildWorldBlocks(blocks, yard) {
   return group;
 }
 
-export function homeCamera(width, height) {
+export function limitHomeView(view = {}) {
+  const zoom = Number.isFinite(view.zoom) ? Math.max(1, Math.min(2.8, view.zoom)) : 1;
+  const bound = Math.min(5, (zoom - 1) * 4.5);
+  const pan = [0, 1].map(i => bound && Number.isFinite(view.pan?.[i]) ? Math.max(-bound, Math.min(bound, view.pan[i])) : 0);
+  return { zoom, pan };
+}
+
+export function homeCamera(width, height, view) {
   const aspect = Math.max(1, width) / Math.max(1, height);
   const half = Math.max(5.9, 7.3 / aspect);
   const camera = new THREE.OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.1, 100);
-  camera.position.set(5, 12, 12); camera.lookAt(0, 0.7, 0);
-  camera.updateMatrixWorld(); return camera;
+  const { zoom, pan: [x, z] } = limitHomeView(view);
+  camera.zoom = zoom;
+  camera.position.set(5 + x, 12, 12 + z); camera.lookAt(x, 0.7, z);
+  camera.updateProjectionMatrix(); camera.updateMatrixWorld(); return camera;
 }

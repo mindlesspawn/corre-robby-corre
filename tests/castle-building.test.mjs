@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { restoreHome, changeHomeBlock, courtyardCount, BLOCK_STEP, moveHomePiece, HOME_SPOTS } from '../src/home-progress.js';
-import { homeBase, homeCamera, buildWorldBlocks } from '../src/home-scene.js';
+import { homeBase, homeCamera, buildWorldBlocks, limitHomeView } from '../src/home-scene.js';
 import { disposeObject } from '../src/looks.js';
 import { store } from '../src/storage.js';
 
@@ -74,6 +74,17 @@ test('square courtyard corners fit short and tall phone views without side clipp
       assert(Math.abs(point.x) < 1 && Math.abs(point.y) < 1, `${width}x${height}: ${x},${y},${z}`);
     }
   }
+});
+
+test('close courtyard views enlarge tiles and keep exploration bounded with a full-view reset', () => {
+  const wide = homeCamera(366, 450), close = homeCamera(366, 450, { zoom: 1.8, pan: [0, 0] });
+  const tileWidth = camera => new THREE.Vector3(1, 0, 0).project(camera).x - new THREE.Vector3(0, 0, 0).project(camera).x;
+  assert(Math.abs(tileWidth(close) / tileWidth(wide) - 1.8) < 1e-10);
+  const moved = homeCamera(366, 450, { zoom: 1.8, pan: [2, -2] });
+  assert(close.quaternion.angleTo(moved.quaternion) < 1e-7);
+  assert.deepEqual(limitHomeView({ zoom: 99, pan: [100, -100] }), { zoom: 2.8, pan: [5, -5] });
+  assert.deepEqual(limitHomeView({ zoom: 1, pan: [5, -5] }), { zoom: 1, pan: [0, 0] });
+  assert.deepEqual(limitHomeView({ zoom: NaN, pan: [Infinity, NaN] }), { zoom: 1, pan: [0, 0] });
 });
 
 test('practice keeps opening yards after six gifts; building and Undo persist without rolling back progress', async () => {

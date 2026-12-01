@@ -459,6 +459,7 @@ function renderWorldBuilder(home) {
     return button;
   }));
   $('btn-world-blocks').disabled = !homeView;
+  for (const id of ['btn-world-zoom-in', 'btn-world-zoom-out', 'btn-world-see-all']) $(id).disabled = !homeView;
   $('btn-world-blocks').textContent = worldBuilding ? t.worldDone : t.worldBlocks;
   $('btn-world-blocks').setAttribute('aria-pressed', String(worldBuilding));
   $('world-block-tools').hidden = !worldBuilding;
@@ -1536,6 +1537,9 @@ function wireButtons() {
   $('btn-over-build').addEventListener('click', () => openWorld(runCharacter, game.age));
   $('btn-world-back').addEventListener('click', closeWorld);
   $('btn-world-play').addEventListener('click', () => startRun(false));
+  $('btn-world-zoom-in').addEventListener('click', () => homeView?.zoomBy(1.25));
+  $('btn-world-zoom-out').addEventListener('click', () => homeView?.zoomBy(1 / 1.25));
+  $('btn-world-see-all').addEventListener('click', () => homeView?.seeAll());
   $('btn-world-blocks').addEventListener('click', () => {
     worldBuilding = !worldBuilding; worldMoving = false; worldChoicesOpen = false;
     homeView?.setBuildMode(worldBuilding ? worldBlockKind : null); renderWorldChoices();

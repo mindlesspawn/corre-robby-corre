@@ -1,7 +1,7 @@
 // One temporary renderer for a character's place; closed views release their GPU resources.
 import * as THREE from 'three';
 import { buildCharacter, disposeObject } from './looks.js';
-import { buildHomePiece, homeBase, homeCamera, buildWorldBlocks } from './home-scene.js';
+import { buildHomePiece, homeBase, homeCamera, buildWorldBlocks, limitHomeView } from './home-scene.js';
 import { HOME_ITEMS, HOME_THEMES, HOME_SPOTS, nextHomeGift, homePosition, fitHomePosition, BLOCK_KINDS, BLOCK_STEP, BLOCK_HEIGHT, courtyardCount, changeHomeBlock } from './home-progress.js';
 import { createVariety } from './variety.js';
 
@@ -35,6 +35,7 @@ export class HomeView {
   constructor(container, def, onTap, onMove, onBuild) {
     this.container = container; this.def = def; this.onTap = onTap; this.onMove = onMove; this.onBuild = onBuild;
     this.yard = 0; this.buildKind = null; this.cursorCell = [-2, 0];
+    this.view = { zoom: 1.8, pan: [0, -1] };
     this.pickMove = createVariety(); this.moveSlot = null; this.selected = null;
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -69,6 +70,14 @@ export class HomeView {
       const hit = this.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.08), new THREE.Vector3());
       return hit ? [hit.x, hit.z] : null;
     };
+    const panPixels = (dx, dy) => {
+      const rect = this.renderer.domElement.getBoundingClientRect();
+      const center = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
+      const before = groundAt(center), after = groundAt({ clientX: center.clientX + dx, clientY: center.clientY + dy });
+      if (!before || !after) return;
+      this.view = limitHomeView({ zoom: this.view.zoom, pan: this.view.pan.map((n, i) => n + before[i] - after[i]) });
+      this.updateCamera();
+    };
     const targetAt = event => {
       cast(event);
       const hit = this.raycaster.intersectObjects([this.character.root, ...this.pieces.filter(Boolean), ...(this.marker ? [this.marker] : [])], true)[0];
@@ -95,43 +104,37 @@ export class HomeView {
     canvas.tabIndex = 0;
     this.cancelDrag = () => {
       const press = this.press; this.press = null;
-      if (press?.dragging && this.pieces[press.target]) this.pieces[press.target].position.set(press.origin[0], 0.08, press.origin[1]);
       if (press && canvas.hasPointerCapture(press.pointer)) canvas.releasePointerCapture(press.pointer);
       canvas.classList.remove('dragging');
     };
     canvas.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) { this.cancelDrag(); return; }
-      const target = targetAt(event), point = groundAt(event), piece = this.pieces[target];
+      const target = targetAt(event);
       this.press = { pointer: event.pointerId, target, x: event.clientX, y: event.clientY,
-        origin: piece ? [piece.position.x, piece.position.z] : null, point, dragging: false,
+        lastX: event.clientX, lastY: event.clientY, panning: false,
         buildPoint: this.buildKind ? buildPointAt(event) : null };
       canvas.setPointerCapture(event.pointerId);
     });
     canvas.addEventListener('pointermove', event => {
-      if (this.buildKind) return;
       const press = this.press;
-      if (!press || press.pointer !== event.pointerId || !press.origin || this.moveSlot !== null) return;
-      if (!press.dragging && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 10) return;
-      const point = groundAt(event);
-      if (!point || !press.point) return;
-      press.dragging = true; this.select(press.target); canvas.classList.add('dragging');
-      const position = fitHomePosition(this.home, press.target, [press.origin[0] + point[0] - press.point[0], press.origin[1] + point[1] - press.point[1]]);
-      this.pieces[press.target].position.set(position[0], 0.3, position[1]);
+      if (!press || press.pointer !== event.pointerId) return;
+      if (!press.panning && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 10) return;
+      press.panning = true; canvas.classList.add('dragging');
+      panPixels(event.clientX - press.lastX, event.clientY - press.lastY);
+      press.lastX = event.clientX; press.lastY = event.clientY;
     });
     canvas.addEventListener('pointerup', event => {
       const press = this.press; this.press = null;
       canvas.classList.remove('dragging');
       if (!press || press.pointer !== event.pointerId) return;
       if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+      if (press.panning) return; // exploring never places, moves or removes anything
       if (this.buildKind) {
         if (Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 18 && press.buildPoint) {
           this.cursorCell = press.buildPoint.map(value => Math.round(value / BLOCK_STEP));
           this.onBuild?.(this.yard, press.buildPoint, this.buildKind);
         }
         return;
-      }
-      if (press.dragging) {
-        const piece = this.pieces[press.target]; this.drop(press.target, [piece.position.x, piece.position.z]); return;
       }
       if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 22) return;
       if (this.moveSlot !== null) { const point = groundAt(event); if (point && Math.hypot(...point) <= 5.3) this.drop(this.moveSlot, point); return; }
@@ -143,7 +146,18 @@ export class HomeView {
     canvas.addEventListener('pointercancel', this.cancelDrag);
     canvas.addEventListener('lostpointercapture', this.cancelDrag);
     window.addEventListener('blur', this.cancelDrag);
+    canvas.addEventListener('wheel', event => {
+      event.preventDefault(); this.cancelDrag();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+      if (event.ctrlKey || event.metaKey) this.zoomBy(Math.exp(-event.deltaY * unit * .002));
+      else panPixels(-(event.deltaX || (event.shiftKey ? event.deltaY : 0)) * unit, event.shiftKey ? 0 : -event.deltaY * unit);
+    }, { passive: false });
     canvas.addEventListener('keydown', event => {
+      if (['+', '=', '-', 'Home'].includes(event.key)) {
+        event.preventDefault();
+        if (event.key === 'Home') this.seeAll(); else this.zoomBy(event.key === '-' ? 1 / 1.25 : 1.25);
+        return;
+      }
       if (this.buildKind) {
         const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
         if (step) { event.preventDefault(); this.cursorCell = this.cursorCell.map((n, i) => Math.max(-4, Math.min(4, n + step[i]))); }
@@ -172,9 +186,8 @@ export class HomeView {
         const size = reduced ? 1 : Math.min(1, elapsed / 0.55);
         const bounce = reduced ? 0 : Math.max(0, 0.6 - (this.time - (node.userData.tappedAt ?? -10)));
         node.scale.setScalar(size < 1 ? Math.max(0.01, 1 - Math.pow(1 - size, 3) + Math.sin(size * Math.PI) * 0.14) : 1);
-        const dragging = this.press?.dragging && this.press.target === node.userData.homeTarget;
         const kind = HOME_ITEMS[node.name].kind;
-        node.position.y = dragging || this.moveSlot === node.userData.homeTarget ? 0.65 : 0.08 + Math.sin(bounce / 0.6 * Math.PI) * (kind === 'ball' ? 0.85 : 0.25);
+        node.position.y = this.moveSlot === node.userData.homeTarget ? 0.65 : 0.08 + Math.sin(bounce / 0.6 * Math.PI) * (kind === 'ball' ? 0.85 : 0.25);
         node.rotation.z = !reduced && ['tree', 'palm', 'flowers', 'bamboo', 'eggs', 'drums'].includes(kind) ? Math.sin(bounce * 22) * bounce * 0.18 : 0;
         node.rotation.y = !reduced && kind === 'ball' ? Math.sin(bounce / 0.6 * Math.PI) * 1.5 : 0;
         if (!reduced) {
@@ -204,7 +217,19 @@ export class HomeView {
 
   resize() {
     const width = Math.max(1, this.container.clientWidth), height = Math.max(1, this.container.clientHeight);
-    this.renderer.setSize(width, height, false); this.camera = homeCamera(width, height);
+    this.renderer.setSize(width, height, false); this.updateCamera();
+  }
+
+  updateCamera() {
+    this.camera = homeCamera(Math.max(1, this.container.clientWidth), Math.max(1, this.container.clientHeight), this.view);
+  }
+
+  zoomBy(factor) {
+    this.cancelDrag(); this.view = limitHomeView({ ...this.view, zoom: this.view.zoom * factor }); this.updateCamera();
+  }
+
+  seeAll() {
+    this.cancelDrag(); this.view = { zoom: 1, pan: [0, 0] }; this.updateCamera();
   }
 
   setHome(home, animatedSlot = -1) {
@@ -266,6 +291,7 @@ export class HomeView {
   setYard(yard) {
     if (!this.home || !Number.isInteger(yard) || yard < 0 || yard >= courtyardCount(this.home)) return;
     this.cancelDrag(); this.yard = yard;
+    this.view = { zoom: 1.8, pan: [0, yard === 0 ? -1 : 0] }; this.updateCamera();
     this.scene.remove(this.base); disposeObject(this.base);
     this.base = homeBase(this.def.id, yard); this.scene.add(this.base);
     this.setHome(this.home);
