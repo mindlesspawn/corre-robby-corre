@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { HOME_ITEMS, HOME_THEMES } from './home-progress.js';
+import { HOME_ITEMS, HOME_THEMES, BLOCK_STEP, BLOCK_HEIGHT } from './home-progress.js';
 import { SCENERY } from './scenery.js';
 import { buildModel } from './model-looks.js';
+import { buildAdventureTower } from './block-buildings.js';
 
 function mesh(parent, geometry, color, x = 0, y = 0, z = 0) {
   const part = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.75 }));
@@ -145,28 +146,73 @@ export function buildHomePiece(id) {
   return g;
 }
 
-export function homeBase(character) {
+export function homeBase(character, yard = 0) {
   const theme = HOME_THEMES[character], g = new THREE.Group();
-  cylinder(g, 5.05, 0.48, '#d9b98b', 0, -0.33, 0);
-  cylinder(g, 5.15, 0.18, theme.floor, 0, -0.03, 0);
-  for (let i = 0; i < 6; i++) {
-    const tile = ball(g, 0.36, '#efe2be', Math.sin(i * 0.7) * 0.25, 0.08, -1.3 + i * 0.55);
-    tile.scale.set(1, 0.14, 0.7);
+  g.name = 'castle-courtyard';
+  const princess = character === 'princess';
+  const stone = princess ? '#eee2c5' : '#8aadc7', trim = princess ? '#b48ada' : '#438bb6';
+  box(g, 10.5, .6, 10.5, stone, 0, -.36, 0);
+  box(g, 10.2, .14, 10.2, trim, 0, -.02, 0);
+  const tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(.91, .08, .91), new THREE.MeshLambertMaterial(), 121);
+  const matrix = new THREE.Matrix4();
+  for (let x = -5, i = 0; x <= 5; x++) for (let z = -5; z <= 5; z++, i++) {
+    matrix.makeTranslation(x * BLOCK_STEP, .05, z * BLOCK_STEP); tiles.setMatrixAt(i, matrix);
+    tiles.setColorAt(i, new THREE.Color((x + z) % 2 ? '#e9dfc4' : '#f3ead4'));
   }
-  const look = SCENERY.find(s => s.id === theme.landmark).look;
-  const house = buildModel({ ...look, height: character === 'princess' ? 3.2 : 2.7 })?.group;
-  if (house) { house.position.set(0, 0.07, -2.4); g.add(house); }
-  else {
-    box(g, 1.7, 1.4, 1.5, '#ffdfaa', 0, 0.7, -2.4);
-    mesh(g, new THREE.ConeGeometry(1.4, 1, 4), '#e99aab', 0, 1.8, -2.4).rotation.y = Math.PI / 4;
-    box(g, 0.45, 0.8, 0.06, '#a883bd', 0, 0.4, -1.62);
+  g.add(tiles);
+  // Low front parapets keep small creations visible; taller back walls frame the keep.
+  for (const side of [-1, 1]) {
+    box(g, .35, .65, 9.6, stone, side * 5, .4, 0);
+    box(g, 3.9, .4, .35, stone, side * 3.05, .28, 5);
+    for (let z = -4; z <= 4; z += 2) box(g, .42, .24, .65, trim, side * 5, .84, z);
+  }
+  box(g, 9.5, .95, .35, stone, 0, .55, -5);
+  for (let x = -4; x <= 4; x += 2) box(g, .65, .25, .42, trim, x, 1.15, -5);
+  for (const x of [-4.7, 4.7]) for (const z of [-4.7, 4.7]) {
+    const h = z < 0 ? 1.75 : 1.1;
+    box(g, .9, h, .9, stone, x, h / 2 + .08, z);
+    box(g, 1.05, .17, 1.05, trim, x, h + .08, z);
+    for (const dx of [-.34, .34]) for (const dz of [-.34, .34]) box(g, .3, .3, .3, stone, x + dx, h + .29, z + dz);
+  }
+  box(g, 1.7, .18, .7, '#d8b66d', 0, -.08, 5.4);
+  box(g, 2, .18, .7, '#c8a45c', 0, -.26, 5.8);
+  if (yard === 0) {
+    const look = SCENERY.find(s => s.id === 'castle').look;
+    const house = princess ? buildModel({ ...look, height: 3.2 })?.group : buildAdventureTower(3.2);
+    if (house) { house.position.set(0, .09, -2.4); g.add(house); }
+    else {
+      box(g, 2.3, 2.3, 2, stone, 0, 1.2, -2.4);
+      box(g, 2.55, .3, 2.25, trim, 0, 2.4, -2.4);
+      box(g, .6, 1.05, .06, '#49b5be', 0, .58, -1.37);
+    }
+  } else {
+    // Adjoining building yards stay open instead of repeating a giant keep.
+    for (const x of [-1.15, 1.15]) box(g, .6, 2.2, .6, stone, x, 1.15, -4.65);
+    box(g, 2.9, .4, .7, trim, 0, 2.3, -4.65);
   }
   return g;
 }
 
+export const BLOCK_COLORS = { stone: '#6cadd8', rose: '#dca1cc', grass: '#82ba72' };
+export function buildWorldBlocks(blocks, yard) {
+  const group = new THREE.Group();
+  const geometry = new THREE.BoxGeometry(.88, BLOCK_HEIGHT - .025, .88);
+  const materials = Object.fromEntries(Object.entries(BLOCK_COLORS).map(([kind, color]) =>
+    [kind, new THREE.MeshStandardMaterial({ color, roughness: .8 })]));
+  for (const b of blocks.filter(block => block.yard === yard)) {
+    const block = new THREE.Mesh(geometry, materials[b.kind]);
+    block.position.set(b.x * BLOCK_STEP, .1 + BLOCK_HEIGHT * (b.h + .5), b.z * BLOCK_STEP);
+    block.userData.blockCell = [b.x * BLOCK_STEP, b.z * BLOCK_STEP];
+    group.add(block);
+  }
+  // Empty yards own no GPU meshes, so do not retain unused resources.
+  if (!group.children.length) { geometry.dispose(); Object.values(materials).forEach(m => m.dispose()); }
+  return group;
+}
+
 export function homeCamera(width, height) {
   const aspect = Math.max(1, width) / Math.max(1, height);
-  const half = Math.max(4.8, 5.45 / aspect);
+  const half = Math.max(5.9, 7.3 / aspect);
   const camera = new THREE.OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.1, 100);
   camera.position.set(5, 12, 12); camera.lookAt(0, 0.7, 0);
   camera.updateMatrixWorld(); return camera;

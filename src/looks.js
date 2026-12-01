@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { buildModel } from './model-looks.js';
-import { MOVE_SECONDS, moveDeck, ninjaLocomotion, partyMotion, poseWeight, roarOpening } from './character-motion.js';
+import { MOVE_SECONDS, moveDeck, ninjaLocomotion, partyMotion, poseWeight, roarOpening, tapTurn } from './character-motion.js';
 
 const DEG = Math.PI / 180;
 const X_AXIS = new THREE.Vector3(1, 0, 0);
@@ -85,6 +85,7 @@ export function buildLook(look) {
 export function disposeObject(object) {
   object.traverse((child) => {
     child.skeleton?.dispose();
+    if (child.isInstancedMesh) child.dispose(); // release per-instance GPU buffers for courtyard tiles/hints
     // The model cache owns these resources; another character instance or
     // renderer may still be using them after this instance leaves the scene.
     if (child.userData.sharedModelResources) return;
@@ -203,9 +204,17 @@ export function buildCharacter(def) {
     switch (kind) {
       case 'tap': {
         const bop = Math.sin(Math.min(1, s / duration) * Math.PI);
-        reaction.scale.set(1 + bop * 0.045, 1 - bop * 0.06, 1 + bop * 0.045);
-        reaction.position.y = bop * 0.07;
-        reaction.rotation.z = Math.sin(s * 20) * 0.035 * bop;
+        reaction.rotation.y = tapTurn(s, duration);
+        reaction.position.y = bop * 0.035;
+        reaction.rotation.z = Math.sin(s * 5) * 0.025 * bop;
+        break;
+      }
+      case 'runRoar': {
+        const open = roarOpening(s, duration);
+        // A three-quarter view makes the opening jaw readable while the feet
+        // keep their ordinary running stride.
+        reaction.rotation.y = -0.38 * open;
+        reaction.rotation.x = backward * 0.025 * open;
         break;
       }
       case 'cheer': {
@@ -327,6 +336,7 @@ export function buildCharacter(def) {
     root,
     front,
     calm,
+    get reacting() { return acting !== null; },
 
     react(kind) {
       let chosen = kind;

@@ -25,19 +25,22 @@ export const HOME_ITEMS = {
 const common = [['flowers', 'mushrooms'], ['appleTree', 'blossomTree'], ['pond', 'fountain'],
   ['lanterns', 'stars'], ['rainbow', 'windmill'], ['picnic', 'ball']];
 export const HOME_THEMES = {
-  apple: { en: 'Apple’s orchard', es: 'Huerto de Manzana', sky: '#dff2e2', floor: '#9cce7e', landmark: 'grove', projects: common },
-  princess: { en: 'Princess’s garden', es: 'Jardín de la princesa', sky: '#eee1f6', floor: '#9cd6b4', landmark: 'castle', projects: common },
-  dino: { en: 'Dinosaur’s meadow', es: 'Prado del dinosaurio', sky: '#d5edf0', floor: '#8fc6a0', landmark: 'grove',
+  apple: { en: 'Apple’s castle', es: 'Castillo de Manzana', sky: '#dff2e2', floor: '#9cce7e', landmark: 'grove', projects: common },
+  princess: { en: 'Princess’s castle', es: 'Castillo de la princesa', sky: '#eee1f6', floor: '#9cd6b4', landmark: 'castle', projects: common },
+  dino: { en: 'Dinosaur’s castle', es: 'Castillo del dinosaurio', sky: '#d5edf0', floor: '#8fc6a0', landmark: 'grove',
     projects: [['ferns', 'flowers'], ['palm', 'appleTree'], ['pond', 'fountain'], ['eggs', 'stars'], ['rainbow', 'windmill'], ['ball', 'drums']] },
-  ninja: { en: 'Ninja’s garden', es: 'Jardín del ninja', sky: '#dcebed', floor: '#9ac9ac', landmark: 'bamboo',
+  ninja: { en: 'Ninja’s castle', es: 'Castillo del ninja', sky: '#dcebed', floor: '#9ac9ac', landmark: 'bamboo',
     projects: [['bamboo', 'flowers'], ['blossomTree', 'palm'], ['pond', 'fountain'], ['lanterns', 'stars'], ['rainbow', 'windmill'], ['drums', 'picnic']] },
 };
+
+const validChoice = (_, choice) => choice === 0 || choice === 1;
 
 export function restoreHome(saved) {
   const earned = Number.isFinite(saved?.earned) ? Math.min(HOME_SLOTS, Math.max(0, Math.floor(saved.earned))) : 0;
   const pieces = Array.from({ length: HOME_SLOTS }, (_, slot) =>
-    slot < earned && [0, 1].includes(saved?.pieces?.[slot]) ? saved.pieces[slot] : null);
-  return { earned, pieces, positions: pieces.map((piece, slot) => {
+    slot < earned && validChoice(slot, saved?.pieces?.[slot]) ? saved.pieces[slot] : null);
+  const rounds = Number.isFinite(saved?.rounds) ? Math.max(earned, Math.min(100000, Math.floor(saved.rounds))) : earned;
+  return { earned, rounds, blocks: restoreBlocks(saved?.blocks, rounds), pieces, positions: pieces.map((piece, slot) => {
     const point = saved?.positions?.[slot];
     return piece !== null && validPoint(point) && Math.hypot(...point) <= HOME_RADIUS + 0.01 ? [...point] : null;
   }) };
@@ -54,6 +57,7 @@ export function fitHomePosition(home, slot, point) {
   const desired = point.map(n => n * scale);
   const open = ([x, z]) => Math.hypot(x, z) <= HOME_RADIUS + 0.001
     && Math.hypot(x, z + 2.4) >= 1.85 && Math.hypot(x, z - 1.05) >= 1.35
+    && (home.blocks ?? []).every(block => block.yard !== 0 || Math.hypot(x - block.x * BLOCK_STEP, z - block.z * BLOCK_STEP) >= 1.2)
     && home.pieces.every((piece, other) => {
       if (piece === null || other === slot) return true;
       const [px, pz] = homePosition(home, other);
@@ -89,7 +93,7 @@ export function nextHomeGift(home) {
   return home.pieces.findIndex((piece, slot) => slot < home.earned && piece === null);
 }
 
-// A saved, unopened gift always leads to the same two choices on the reward and island screens.
+// A saved, unopened gift always leads to the same choices on the reward and island screens.
 export function homeReward(character, home) {
   const theme = HOME_THEMES[character];
   if (!theme) return null;
@@ -101,8 +105,50 @@ export function homeReward(character, home) {
 
 export function chooseHomePiece(home, slot, choice) {
   const next = restoreHome(home);
-  if (!Number.isInteger(slot) || slot < 0 || slot >= next.earned || ![0, 1].includes(choice)) return null;
+  if (!Number.isInteger(slot) || slot < 0 || slot >= next.earned || !validChoice(slot, choice)) return null;
   next.pieces[slot] = choice;
   if (home.pieces[slot] === null) next.positions[slot] = fitHomePosition(next, slot, HOME_SPOTS[slot]);
+  return next;
+}
+
+export const BLOCK_STEP = 0.95;
+export const BLOCK_HEIGHT = 0.72;
+export const BLOCK_KINDS = ['stone', 'rose', 'grass'];
+export const BLOCK_LIMIT = 100; // per yard; bound draw calls and stored data
+export const courtyardCount = home => Math.min(4, 1 + Math.floor((home.rounds ?? home.earned ?? 0) / 3));
+
+function restoreBlocks(raw, rounds) {
+  const result = [], cells = new Set();
+  if (!Array.isArray(raw)) return result;
+  const yards = courtyardCount({ rounds });
+  for (const b of raw.slice(0, BLOCK_LIMIT * 4).filter(b => b && typeof b === 'object').sort((a, b) => a.h - b.h)) {
+    if (![b.yard, b.x, b.z, b.h].every(Number.isInteger) || b.yard < 0 || b.yard >= yards
+      || Math.abs(b.x) > 4 || Math.abs(b.z) > 4 || b.h < 0 || b.h >= 3 || !BLOCK_KINDS.includes(b.kind)) continue;
+    const key = `${b.yard},${b.x},${b.z},${b.h}`;
+    if (cells.has(key) || (b.h && !cells.has(`${b.yard},${b.x},${b.z},${b.h - 1}`))
+      || result.filter(block => block.yard === b.yard).length >= BLOCK_LIMIT) continue;
+    cells.add(key); result.push({ yard: b.yard, x: b.x, z: b.z, h: b.h, kind: b.kind });
+  }
+  return result;
+}
+
+export function changeHomeBlock(home, yard, point, kind) {
+  const next = restoreHome(home);
+  if (!Number.isInteger(yard) || yard < 0 || yard >= courtyardCount(next) || !validPoint(point)
+    || (!BLOCK_KINDS.includes(kind) && kind !== 'erase')) return null;
+  const x = Math.round(point[0] / BLOCK_STEP), z = Math.round(point[1] / BLOCK_STEP);
+  if (Math.abs(x) > 4 || Math.abs(z) > 4) return null;
+  const stack = next.blocks.filter(b => b.yard === yard && b.x === x && b.z === z);
+  if (kind === 'erase') {
+    if (!stack.length) return null;
+    next.blocks = next.blocks.filter(b => b !== stack[stack.length - 1]); return next;
+  }
+  if (stack.length >= 3 || next.blocks.filter(b => b.yard === yard).length >= BLOCK_LIMIT) return null;
+  const wx = x * BLOCK_STEP, wz = z * BLOCK_STEP;
+  // Leave the character, keep, entrance and gift plots visible and usable.
+  if (Math.hypot(wx, wz - 1.05) < 1.35 || (Math.abs(wx) < .7 && wz > 3.2)) return null;
+  if (yard === 0 && (Math.hypot(wx, wz + 2.4) < 2.1
+    || HOME_SPOTS.some((_, slot) => { const [px, pz] = homePosition(next, slot); return Math.hypot(wx - px, wz - pz) < 1.15; }))) return null;
+  next.blocks.push({ yard, x, z, h: stack.length, kind });
   return next;
 }

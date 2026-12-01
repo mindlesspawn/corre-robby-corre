@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { CHARACTERS } from '../src/characters.js';
 import { SCENERY } from '../src/scenery.js';
+import { ADVENTURE_TOWER } from '../src/block-buildings.js';
 
 const root = new URL('../', import.meta.url);
 const web = new URL('dist/', root);
@@ -23,7 +24,7 @@ for (const file of bundled) {
   assert.deepEqual(await readFile(new URL(file, native)), await readFile(new URL(file, web)),
     `Stale iOS resource: ${file}. Run npm run ios again.`);
 }
-for (const { look } of [...CHARACTERS, ...SCENERY]) {
+for (const { look } of [...CHARACTERS, ...SCENERY, ADVENTURE_TOWER]) {
   assert(bundled.includes(look.src), `Missing bundled model: ${look.src}`);
 }
 for (const file of ['art/ui/home.svg', 'privacy.html', 'licenses/index.html', 'licenses/fredoka-OFL.txt']) {
@@ -49,4 +50,4 @@ for (const [url, size] of [[new URL(appIcon.filename, iconCatalog), 1024],
   assert.equal(png[24], 8, `Icon must use 8-bit channels: ${url}`);
   assert.equal(png[25], 2, `Icon must be opaque RGB without an alpha channel: ${url}`);
 }
-console.log(`Verified ${bundled.length} synchronized iOS assets, all seven models, app icons, and native bundle settings.`);
+console.log(`Verified ${bundled.length} synchronized iOS assets, all eight models, app icons, and native bundle settings.`);

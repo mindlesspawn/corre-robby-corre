@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { SCENERY, sceneFor } from '../src/scenery.js';
+import { SCENERY, sceneFor, buildScenery, updateScenery, SCENERY_NEAR, SCENERY_SPAN } from '../src/scenery.js';
 import { Game } from '../src/game.js';
 import { CONFIG } from '../src/config.js';
 import { celebrationStage, partyJump, partyFraming, PARTY_BOUNDS, PARTY_SPOTS, partyHeight, partyScale } from '../src/celebration.js';
 import { CHARACTERS } from '../src/characters.js';
 import * as THREE from 'three';
 import { disposeObject } from '../src/looks.js';
+import { ADVENTURE_TOWER } from '../src/block-buildings.js';
 
 test('levels cycle through three distinct settings and princess starts in the castle', () => {
   assert.equal(new Set(Array.from({ length: 3 }, (_, i) => sceneFor('numbers', i).id)).size, 3);
@@ -91,13 +92,46 @@ test('the rear characters’ faces clear the front heads for every selected char
   }
 });
 
-for (const def of SCENERY) test(`${def.id} landmark stays within its offline mobile asset budget`, async () => {
+for (const def of [...SCENERY, { ...ADVENTURE_TOWER, id: 'tower' }]) test(`${def.id} landmark stays within its offline mobile asset budget`, async () => {
   const data = await readFile(new URL(`../public/${def.look.src}`, import.meta.url));
   const gltf = JSON.parse(data.toString('utf8', 20, 20 + data.readUInt32LE(12)));
   assert(data.length < 1024 * 1024);
   for (const resource of [...gltf.buffers, ...gltf.images]) assert(!resource.uri || resource.uri.startsWith('data:'));
   const triangles = gltf.meshes.flatMap(mesh => mesh.primitives).reduce((sum, p) => sum + gltf.accessors[p.indices].count / 3, 0);
-  assert(triangles <= 5000);
+  // One detailed castle replaces six 5k-triangle copies in the kingdom scene.
+  assert(triangles <= (def.id === 'castle' ? 12000 : def.id === 'tower' ? 8000 : 5000));
+});
+
+test('every scenery theme includes the blue adventure tower away from the learning lanes', () => {
+  for (const theme of SCENERY) {
+    const scenery = buildScenery(theme);
+    const towers = scenery.children.filter(node => node.name === 'adventure-tower');
+    assert.equal(towers.length, 1);
+    assert(Math.abs(towers[0].position.x) >= 8);
+    assert(scenery.userData.movers.includes(towers[0]));
+    disposeObject(scenery);
+  }
+});
+
+test('kingdom has one main castle, supporting towers and moving scenery outside the lanes', () => {
+  const scenery = buildScenery(SCENERY[1]);
+  assert.equal(scenery.children.filter(node => node.name === 'castle-courtyard').length, 1);
+  assert.equal(scenery.children.filter(node => node.name === 'block-watchtower').length, 4);
+  for (const node of scenery.userData.movers) {
+    assert(Math.abs(node.position.x) >= 3.9);
+    const start = node.position.z;
+    updateScenery(scenery, 0.05, 0.2);
+    assert(Math.abs(node.position.z - start - 0.2) < 1e-8);
+  }
+  for (let frame = 0; frame < 2000; frame++) updateScenery(scenery, 0.05, 0.5);
+  for (const node of scenery.userData.movers) {
+    assert(node.position.z <= SCENERY_NEAR);
+    assert(node.position.z > SCENERY_NEAR - SCENERY_SPAN);
+  }
+  const positions = scenery.userData.movers.map(node => node.position.z);
+  updateScenery(scenery, 1, 0);
+  assert.deepEqual(scenery.userData.movers.map(node => node.position.z), positions, 'Party can stop forward motion');
+  disposeObject(scenery);
 });
 
 test('ordinary runs retain the full dance, endless runs retain their short finish, and end fires once', () => {

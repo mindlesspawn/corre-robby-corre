@@ -55,10 +55,10 @@ export const CONFIG = {
   // Pick doors has short rounds. Run & choose ends after three mistakes or when stopped.
   // A wrong door bumps the runner back; the next right door brings it forward again.
   rounds: {
-    3: { doors: 6, clearAt: 4 },
-    4: { doors: 6, clearAt: 4 },
-    5: { doors: 6, clearAt: 4 },
-    6: { doors: 6, clearAt: 4 },
+    3: { doors: 5, clearAt: 3 },
+    4: { doors: 5, clearAt: 3 },
+    5: { doors: 5, clearAt: 3 },
+    6: { doors: 5, clearAt: 3 },
   },
   trickEvery: 3, // every third right answer; the final door leads into the party instead
   celebrateTime: 10, // signature entrance, a bubble-popping bonus and shared finale

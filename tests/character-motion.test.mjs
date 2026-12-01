@@ -1,8 +1,72 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { moveDeck, MOVE_SECONDS, roarOpening, partyMotion } from '../src/character-motion.js';
+import { moveDeck, MOVE_SECONDS, roarOpening, partyMotion, tapTurn } from '../src/character-motion.js';
 import { CHARACTERS } from '../src/characters.js';
 import { buildCharacter, disposeObject } from '../src/looks.js';
+import { Game } from '../src/game.js';
+import { tripoMotion } from '../src/model-looks.js';
+import * as THREE from 'three';
+
+test('a character tap turns toward the path and returns smoothly without restarting', () => {
+  assert.equal(tapTurn(0, MOVE_SECONDS.tap), 0);
+  assert.equal(tapTurn(MOVE_SECONDS.tap / 2, MOVE_SECONDS.tap), Math.PI);
+  assert.equal(tapTurn(MOVE_SECONDS.tap, MOVE_SECONDS.tap), 0);
+  const character = buildCharacter(CHARACTERS[0]);
+  const game = Object.assign(Object.create(Game.prototype), { mode: 'running', row: {}, character, events: {} });
+  assert.equal(game.tapCharacter(), true);
+  character.update(0.6, 4, 0, 0);
+  const turn = character.root.children[0].rotation.y;
+  assert(turn > 2.5);
+  assert.equal(game.tapCharacter(), false);
+  character.update(0.1, 4, 0, 0);
+  assert(character.root.children[0].rotation.y >= turn, 'The repeated tap did not reset the turn');
+  character.react('cheer');
+  character.update(0.1, 4, 0, 0);
+  assert.notEqual(character.root.children[0].rotation.y, Math.PI, 'Answer feedback can interrupt the optional turn');
+  disposeObject(character.root);
+});
+
+test('running roars wait for a quiet question and never interrupt teaching or other reactions', () => {
+  let speaking = true;
+  const moves = [];
+  const game = Object.assign(Object.create(Game.prototype), {
+    mode: 'running', row: { state: 'approach', age: 3 }, runningRoarIn: 0.1,
+    character: { def: { id: 'dino' }, reacting: false, react(move) { moves.push(move); } },
+    events: { isSpeaking: () => speaking },
+  });
+  game.updateRunningPersonality(1);
+  assert.deepEqual(moves, []);
+  speaking = false;
+  game.row.replayHold = true; game.updateRunningPersonality(1);
+  assert.deepEqual(moves, []);
+  game.row.replayHold = false;
+  game.character.reacting = true; game.updateRunningPersonality(1);
+  assert.deepEqual(moves, []);
+  game.character.reacting = false; game.updateRunningPersonality(0.1);
+  assert.deepEqual(moves, ['runRoar']);
+  assert(game.runningRoarIn >= 11);
+  for (const mode of ['paused', 'finishing', 'over', 'idle', 'tutorial']) {
+    game.mode = mode; game.runningRoarIn = 0;
+    game.updateRunningPersonality(20);
+  }
+  assert.deepEqual(moves, ['runRoar']);
+});
+
+test('running roar keeps alternating leg strides instead of using the planted victory pose', () => {
+  const model = new THREE.Group();
+  for (const name of ['L_Thigh', 'R_Thigh', 'L_Calf', 'R_Calf', 'Head', 'Spine02']) {
+    const bone = new THREE.Bone(); bone.name = name; model.add(bone);
+  }
+  const animate = tripoMotion(model, 0, 'dinosaur');
+  const left = model.getObjectByName('L_Thigh'), right = model.getObjectByName('R_Thigh');
+  let min = Infinity, max = -Infinity;
+  for (let frame = 1; frame < 120; frame++) {
+    animate(1 / 60, 4, { kind: 'runRoar', time: frame / 60, duration: MOVE_SECONDS.runRoar });
+    min = Math.min(min, left.rotation.x); max = Math.max(max, left.rotation.x);
+    assert(Math.abs(left.rotation.x + right.rotation.x) < 1e-8);
+  }
+  assert(min < -0.3 && max > 0.3);
+});
 
 test('variety uses every move and never repeats at the boundary between shuffled rounds', () => {
   const moves = ['stomp', 'wiggle', 'pounce', 'flip', 'dance', 'bigspin'];

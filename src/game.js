@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { COLORS, CONFIG, DOOR_COLORS, THEME, roundRules, playModeOrDefault } from './config.js';
 import { buildCharacter, disposeObject } from './looks.js';
 import { CHARACTERS } from './characters.js';
-import { buildScenery, createPathTexture, PATH_REPEAT, sceneFor } from './scenery.js';
+import { buildScenery, createPathTexture, PATH_REPEAT, sceneFor, updateScenery } from './scenery.js';
+import { MOVE_SECONDS } from './character-motion.js';
 import { drawFace, faceSpot } from './faces.js';
 import { ITEMS, LEVELS, SHAPES, THINGS, makeQuestion, shuffle } from './questions.js';
 import { emojiImage } from './emoji.js';
@@ -454,6 +455,8 @@ export class Game {
     this.lastText = '';
     this.gapTimer = 0;
     this.finishTimer = 0;
+    this.characterTapCooldown = 0;
+    this.runningRoarIn = 5.5;
     this.confettiTimer = 0;
     this.inputLocked = false;
     this.shake = 0;
@@ -666,9 +669,24 @@ export class Game {
 
   tapCharacter() {
     if (!['running', 'tutorial'].includes(this.mode) || this.inputLocked || this.row.locked || this.row.committed) return false;
+    if (this.characterTapCooldown > 0 || this.character.reacting) return false;
     this.character.react('tap');
+    this.characterTapCooldown = MOVE_SECONDS.tap;
     this.events.onCharacterTap?.();
     return true;
+  }
+
+  updateRunningPersonality(dt) {
+    this.characterTapCooldown = Math.max(0, (this.characterTapCooldown ?? 0) - dt);
+    if (this.mode !== 'running' || this.character?.def?.id !== 'dino') return;
+    this.runningRoarIn = Math.max(0, (this.runningRoarIn ?? 5.5) - dt);
+    // Never compete with a spoken question, count-along, answer or celebration.
+    if (this.row.state !== 'approach' || this.row.age < 2 || this.row.locked || this.row.committed
+      || this.row.replayHold || this.inputLocked || this.character.reacting || this.events.isSpeaking?.()) return;
+    if (this.runningRoarIn <= 0) {
+      this.character.react('runRoar');
+      this.runningRoarIn = 11 + Math.random() * 4;
+    }
   }
 
   // --- Questions ------------------------------------------------------------
@@ -928,8 +946,10 @@ export class Game {
       : playing ? CONFIG.spawnDistance / travel : IDLE_SPEED;
     this.speed += (targetSpeed - this.speed) * Math.min(1, dt * 2.5);
 
-    this.pathOffset = (this.pathOffset + this.speed * dt) % PATH_REPEAT;
+    const distance = this.dancers.length ? 0 : this.speed * dt;
+    this.pathOffset = (this.pathOffset + distance) % PATH_REPEAT;
     this.worldMaterials.path.map.offset.y = this.pathOffset / PATH_REPEAT;
+    updateScenery(this.scenery, dt, distance);
 
     const targetX = LANE_X[this.lane];
     const before = this.runnerX;
@@ -939,6 +959,7 @@ export class Game {
     if (this.mode === 'running') this.updateRow(dt);
     if (this.mode === 'tutorial') this.updateTutorial(dt);
     if (this.mode === 'finishing') this.updateFinish(dt);
+    this.updateRunningPersonality(dt);
 
     if (this.row.state !== 'pushing') {
       const targetZ = this.pushedBack ? BACK_Z : FRONT_Z;

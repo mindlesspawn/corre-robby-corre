@@ -54,8 +54,9 @@ export function tripoMotion(model, rotationY, personality) {
     // Keep the lowered head while greeting; let expressive moves use their full pose.
     headBias = restHeadPitch * (pose && pose.kind !== 'wave' ? 1 - weight : 1);
     const movement = pose?.party ? 0 : ninja ? ninjaLocomotion(speed, pose) : 1;
+    const runningGesture = pose?.kind === 'runRoar' || pose?.kind === 'tap';
     const stride = ninja ? 0.26 * movement
-      : (princess ? 0.2 : 0.4 + Math.sin(elapsed * 0.7) * 0.035) * movement * (1 - weight * 0.85);
+      : (princess ? 0.2 : 0.4 + Math.sin(elapsed * 0.7) * 0.035) * movement * (1 - (runningGesture ? 0 : weight) * 0.85);
     const armSwing = (princess ? 0.1 : ninja ? 0.24 : 0.18) * movement;
     for (const { bone, rest } of joints.values()) bone.quaternion.copy(rest);
     turn('L_Thigh', swing * stride);
@@ -97,6 +98,14 @@ export function tripoMotion(model, rotationY, personality) {
     const t = pose.time;
     const w = weight;
     switch (pose.kind) {
+      case 'runRoar': {
+        const open = roarOpening(t, pose.duration);
+        turn('Head', 0.12 * open, -0.12 * open);
+        turn('Spine02', -0.035 * open);
+        turn('L_Upperarm', -swing * 0.18 + 0.24 * open, 0, -0.12 * open);
+        turn('R_Upperarm', swing * 0.18 + 0.24 * open, 0, 0.12 * open);
+        break;
+      }
       case 'partyDance': {
         const { step, bounce, shuffle, disco } = partyMotion(pose.clock);
         const lift = ninja ? 0.13 : 0.2;
@@ -338,7 +347,7 @@ export function buildModel(look) {
     group,
     tagged: {},
     update(dt, speed, pose) {
-      const opening = pose?.kind === 'roar' ? roarOpening(pose.time, pose.duration) : 0;
+      const opening = pose && ['roar', 'runRoar'].includes(pose.kind) ? roarOpening(pose.time, pose.duration) : 0;
       poseJaw(opening);
       if (mixer) {
         mixer.timeScale = THREE.MathUtils.clamp(speed / 4, 0.65, 1.8);

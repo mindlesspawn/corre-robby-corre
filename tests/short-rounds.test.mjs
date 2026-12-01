@@ -8,10 +8,10 @@ import { ITEMS, makeQuestion } from '../src/questions.js';
 import { OBJECT_ART } from '../src/object-art.js';
 import { emojiFile } from '../src/emoji.js';
 
-test('ordinary rounds stop after six gates at every age; endless rounds continue', () => {
+test('ordinary rounds stop after five gates at every age; endless rounds continue', () => {
   for (const age of [3, 4, 5, 6]) for (const endless of [false, true]) {
     const { doors, clearAt } = roundRules(age);
-    assert.equal(doors, 6);
+    assert.equal(doors, 5);
     assert(clearAt > doors / 2 && clearAt < doors);
     let questions = 0, finished = 0;
     const game = Object.assign(Object.create(Game.prototype), {
@@ -28,7 +28,7 @@ test('ordinary rounds stop after six gates at every age; endless rounds continue
   assert.equal(CONFIG.celebrateTime, 10);
 });
 
-test('the third correct answer gets a trick and the sixth gate leads into the party', () => {
+test('the third correct answer gets a trick and the fifth gate leads into the party', () => {
   for (const endless of [false, true]) {
     const reactions = [];
     let parties = 0, questions = 0;
@@ -39,8 +39,8 @@ test('the third correct answer gets a trick and the sixth gate leads into the pa
       drawSign() {}, popSparks() {}, report() {},
       startFinish() { parties++; }, nextQuestion() { questions++; },
     });
-    for (let i = 0; i < 6; i++) game.answeredRight();
-    assert.deepEqual(reactions, ['cheer', 'cheer', 'trick', 'cheer', 'cheer', endless ? 'trick' : 'cheer']);
+    for (let i = 0; i < (endless ? 6 : 5); i++) game.answeredRight();
+    assert.deepEqual(reactions, ['cheer', 'cheer', 'trick', 'cheer', 'cheer', ...(endless ? ['trick'] : [])]);
     game.row.state = 'none'; game.gapTimer = 0;
     game.updateRow(1 / 60);
     assert.equal(parties, endless ? 0 : 1);

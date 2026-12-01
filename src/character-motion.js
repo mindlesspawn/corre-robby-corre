@@ -30,7 +30,15 @@ export function poseWeight(time, duration) {
 // Share this weight between his skeleton and body bounce so they cannot drift apart.
 export function ninjaLocomotion(speed, pose) {
   const moving = Math.max(0, Math.min(1, speed / 4));
-  return moving * (1 - (pose ? poseWeight(pose.time, pose.duration) : 0));
+  return moving * (1 - (pose && pose.kind !== 'tap' ? poseWeight(pose.time, pose.duration) : 0));
+}
+
+// Turn toward the path, look for a beat, then return to the player. Repeated
+// taps should not restart this curve halfway through the turn.
+export function tapTurn(time, duration) {
+  const p = Math.max(0, Math.min(1, time / duration));
+  const smooth = x => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
+  return Math.PI * smooth(p / 0.35) * (1 - smooth((p - 0.6) / 0.4));
 }
 
 // A deliberate breath in, a big held roar, then a relaxed close.
@@ -56,7 +64,7 @@ export function partyMotion(time) {
 }
 
 export const MOVE_SECONDS = {
-  tap: 0.38,
+  tap: 1.65, runRoar: 2.2,
   cheer: 1, flip: 1.15, bigspin: 1.15, dance: 1.2, oops: 1.5,
   wave: 1.25, nod: 0.85, curious: 1.2, stomp: 1.25,
   wiggle: 1.2, pounce: 1.25, twirl: 1.25, curtsy: 1.25,

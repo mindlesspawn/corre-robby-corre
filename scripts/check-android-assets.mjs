@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { CHARACTERS } from '../src/characters.js';
 import { SCENERY } from '../src/scenery.js';
+import { ADVENTURE_TOWER } from '../src/block-buildings.js';
 
 const root = new URL('../', import.meta.url);
 const web = new URL('dist/', root);
@@ -23,7 +24,7 @@ assert.deepEqual((await files(native)).filter(file => !generatedBridgeFiles.has(
 for (const file of bundled) {
   assert.deepEqual(await readFile(new URL(file, native)), await readFile(new URL(file, web)), `Stale Android asset: ${file}`);
 }
-for (const { look } of [...CHARACTERS, ...SCENERY]) assert(bundled.includes(look.src), `Missing model: ${look.src}`);
+for (const { look } of [...CHARACTERS, ...SCENERY, ADVENTURE_TOWER]) assert(bundled.includes(look.src), `Missing model: ${look.src}`);
 for (const file of ['privacy.html', 'licenses/index.html', 'licenses/capacitor-android-MIT.txt', 'art/ui/home.svg']) {
   assert(bundled.includes(file), `Missing resource: ${file}`);
 }
