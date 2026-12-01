@@ -55,7 +55,7 @@ test('connected render keeps saved stacks in their own sections and makes blocks
 test('whole-world view frames every unlocked section on small and tall phones', () => {
   for (let count = 1; count <= 4; count++) for (const [width, height] of [[296, 180], [366, 450], [760, 600]]) {
     const view = wholeWorldView(width, height, count), camera = worldCamera(width, height, view, count), b = worldBounds(count);
-    for (const x of [b.minX, b.maxX]) for (const z of [b.minZ, b.maxZ]) for (const y of [-1.2, 5]) {
+    for (const x of [b.minX, b.maxX]) for (const z of [b.minZ, b.maxZ]) for (const y of [-1.2, 7.2]) {
       const p = new THREE.Vector3(x, y, z).project(camera);
       assert(Math.abs(p.x) < 1 && Math.abs(p.y) < 1, `${count} sections at ${width}x${height}`);
     }

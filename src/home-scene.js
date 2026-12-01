@@ -148,17 +148,45 @@ export function buildHomePiece(id) {
 // Built from the same block proportions as the child's creations.
 export function buildBlockCastle(stone, trim) {
   const group = new THREE.Group(); group.name = 'block-castle';
-  const cube = (x, h, z, color) => box(group, .88, BLOCK_HEIGHT - .025, .88, color, x * BLOCK_STEP, .1 + (h + .5) * BLOCK_HEIGHT, z * BLOCK_STEP);
-  for (let x = -2; x <= 2; x++) for (let z = -1; z <= 1; z++) {
-    if (Math.abs(x) !== 2 && z !== -1) continue;
-    for (let h = 0; h < 3; h++) cube(x, h, z, h === 2 ? trim : stone);
-    if (Math.abs(x) === 2 && Math.abs(z) === 1) cube(x, 3, z, trim);
+  const brick = (w, h, d, color, x, y, z) => box(group, w, h, d, color, x, y, z);
+  const dark = '#43677a', gold = '#f4cf76';
+  brick(4.7, .16, 2.95, stone, 0, .12, 0);
+  // Lower connecting walls leave the taller towers and central keep readable.
+  for (const side of [-1, 1]) for (let row = 0; row < 2; row++) {
+    brick(.55, .62, 1.7, stone, side * 1.82, .48 + row * .65, 0);
+    brick(1.35, .62, .45, stone, side * 1.02, .48 + row * .65, -1.1);
   }
-  // Two front piers and a block lintel frame an inviting open doorway.
-  for (const x of [-1, 1]) cube(x, 0, 1, stone);
-  for (let x = -1; x <= 1; x++) cube(x, 2, 1, trim);
-  box(group, .82, 1.3, .12, '#53b8b1', 0, .76, -.4);
-  box(group, 1.65, .2, .6, '#e6be70', 0, .12, 1.28);
+  // Four individual towers, with overhanging caps and block battlements.
+  for (const x of [-1.8, 1.8]) for (const z of [-.96, .96]) {
+    const rows = z < 0 ? 4 : 3, top = .18 + rows * .6;
+    for (let row = 0; row < rows; row++) brick(.94, .575, .94, stone, x, .48 + row * .6, z);
+    brick(1.1, .16, 1.1, trim, x, top + .06, z);
+    for (const dx of [-.38, .38]) for (const dz of [-.38, .38]) brick(.32, .36, .32, trim, x + dx, top + .3, z + dz);
+    brick(.34, .55, .04, dark, x, 1.18, z + .48);
+    brick(.2, .38, .05, gold, x, 1.2, z + .51);
+    brick(.42, .09, .13, trim, x, .88, z + .51);
+  }
+  // A taller keep with a stepped block roof and a small pennant.
+  for (let row = 0; row < 4; row++) brick(1.4, .575, 1.1, stone, 0, .48 + row * .6, -.58);
+  for (let step = 0; step < 3; step++) brick(1.7 - step * .38, .23, 1.4 - step * .32, trim, 0, 2.65 + step * .23, -.58);
+  brick(.06, .65, .06, gold, 0, 3.49, -.58);
+  brick(.55, .3, .07, trim, .28, 3.63, -.58);
+  brick(.36, .62, .04, dark, 0, 1.86, -.01);
+  brick(.22, .46, .05, gold, 0, 1.88, .02);
+  // A stepped gateway, inset wooden doors, golden handles and a broad stair.
+  for (const x of [-.77, .77]) {
+    for (let row = 0; row < 3; row++) brick(.42, .48, .6, stone, x, .4 + row * .5, 1.05);
+    brick(.3, .56, .06, trim, x, .93, 1.38);
+  }
+  brick(1.95, .34, .74, trim, 0, 1.78, 1.05);
+  brick(1.45, .24, .74, trim, 0, 2.07, 1.05);
+  for (const x of [-.3, .3]) {
+    brick(.56, 1.27, .14, '#b98155', x, .83, 1.06);
+    brick(.1, .1, .08, gold, x > 0 ? .13 : -.13, .86, 1.17);
+  }
+  for (const y of [.39, 1.2]) brick(1.16, .085, .06, '#825b48', 0, y, 1.16);
+  brick(1.7, .2, .6, '#e6be70', 0, .16, 1.5);
+  brick(2.05, .14, .46, '#d6ad60', 0, .08, 1.93);
   return group;
 }
 
@@ -168,14 +196,15 @@ export function homeBase(character, yard = 0, neighbors = {}, color = 'default')
   const princess = character === 'princess';
   const palette = CASTLE_COLORS[castleColor(color)];
   const stone = palette?.stone ?? (princess ? '#eee2c5' : '#8aadc7'), trim = palette?.trim ?? (princess ? '#b48ada' : '#438bb6');
-  box(g, 10.5, .6, 10.5, stone, 0, -.36, 0);
-  box(g, 10.2, .14, 10.2, trim, 0, -.02, 0);
-  const tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(.91, .08, .91), new THREE.MeshLambertMaterial(), 121);
+  const grass = yard > 0;
+  box(g, 10.5, .6, 10.5, grass ? '#b89b76' : stone, 0, -.36, 0);
+  box(g, grass ? 10.5 : 10.2, .14, grass ? 10.5 : 10.2, grass ? '#8bc46c' : trim, 0, -.02, 0);
+  const tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(grass ? .95 : .91, .08, grass ? .95 : .91), new THREE.MeshLambertMaterial(), 121);
   const matrix = new THREE.Matrix4();
   for (let x = -5, i = 0; x <= 5; x++) for (let z = -5; z <= 5; z++, i++) {
     matrix.makeTranslation(x * BLOCK_STEP, .05, z * BLOCK_STEP); tiles.setMatrixAt(i, matrix);
     const colors = [['#e9dfc4', '#f3ead4'], ['#cde0b3', '#e1edcc'], ['#ddd0e9', '#eee3f5'], ['#e9cf9d', '#f4e3be']][yard];
-    tiles.setColorAt(i, new THREE.Color(colors[(x + z) % 2 ? 0 : 1]));
+    tiles.setColorAt(i, new THREE.Color(grass ? '#8bc46c' : colors[(x + z) % 2 ? 0 : 1]));
   }
   g.add(tiles);
   // Low front parapets keep small creations visible; taller back walls frame the keep.
@@ -204,10 +233,6 @@ export function homeBase(character, yard = 0, neighbors = {}, color = 'default')
   if (yard === 0) {
     const house = buildBlockCastle(stone, trim);
     house.position.set(0, 0, -2.4); g.add(house);
-  } else if (!neighbors.back) {
-    // Adjoining building yards stay open instead of repeating a giant keep.
-    for (const x of [-1.15, 1.15]) box(g, .6, 2.2, .6, stone, x, 1.15, -4.65);
-    box(g, 2.9, .4, .7, trim, 0, 2.3, -4.65);
   }
   return g;
 }
@@ -251,7 +276,7 @@ export function wholeWorldView(width, height, count) {
   const b = worldBounds(count), pan = [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2];
   const camera = worldCamera(width, height, { zoom: 1, pan }, count);
   let extent = 1;
-  for (const x of [b.minX - 1, b.maxX + 1]) for (const z of [b.minZ - 1, b.maxZ + 1]) for (const y of [-1.2, 5]) {
+  for (const x of [b.minX - 1, b.maxX + 1]) for (const z of [b.minZ - 1, b.maxZ + 1]) for (const y of [-1.2, 7.2]) {
     const p = new THREE.Vector3(x, y, z).project(camera); extent = Math.max(extent, Math.abs(p.x), Math.abs(p.y));
   }
   return { zoom: .87 / extent, pan };

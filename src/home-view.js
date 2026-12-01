@@ -36,7 +36,7 @@ export class HomeView {
   constructor(container, def, onTap, onMove, onBuild) {
     this.container = container; this.def = def; this.onTap = onTap; this.onMove = onMove; this.onBuild = onBuild;
     this.yard = 0; this.buildKind = null; this.cursorCell = [-2, 0];
-    this.count = 1; this.color = 'default'; this.view = { zoom: 1.25, pan: [0, -4] };
+    this.count = 1; this.color = 'default'; this.view = { zoom: .65, pan: [0, -2] };
     this.pickMove = createVariety(); this.moveSlot = null; this.selected = null;
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -134,7 +134,7 @@ export class HomeView {
       if (!press || press.pointer !== event.pointerId) return;
       if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
       if (press.panning) return; // exploring never places, moves or removes anything
-      if (this.view.zoom < .85) {
+      if (this.overview || this.view.zoom < .55) {
         const location = worldSection(groundAt(event), this.count);
         if (location) this.setYard(location.yard);
         return; // overview taps zoom into a section before allowing edits
@@ -299,6 +299,7 @@ export class HomeView {
   setBuildMode(kind) {
     this.cancelDrag(); this.setMoveMode(null);
     this.buildKind = BLOCK_KINDS.includes(kind) || kind === 'erase' ? kind : null;
+    if (this.buildKind && !this.overview && this.view.zoom < 1.2) { this.view.zoom = 1.2; this.updateCamera(); }
     if (this.marker) this.marker.visible = !this.buildKind;
     this.renderer.domElement.classList.toggle('building', Boolean(this.buildKind));
     this.updateBuildHints();
@@ -327,7 +328,7 @@ export class HomeView {
     if (!this.home || !Number.isInteger(yard) || yard < 0 || yard >= courtyardCount(this.home)) return;
     this.cancelDrag(); this.overview = false; this.yard = yard;
     const [x, z] = sectionOrigin(yard);
-    this.view = { zoom: yard === 0 ? 1.25 : 1.6, pan: [x, z + (yard === 0 ? -4 : 0)] }; this.updateCamera();
+    this.view = { zoom: this.buildKind ? 1.2 : yard === 0 ? .65 : .8, pan: [x, z + (yard === 0 ? -2 : 0)] }; this.updateCamera();
   }
 
   screenPoint(slot) {

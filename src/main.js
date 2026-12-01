@@ -1548,9 +1548,10 @@ function wireButtons() {
   $('btn-world-see-all').addEventListener('click', () => homeView?.seeAll());
   $('btn-world-center').addEventListener('click', () => homeView?.setYard(0));
   $('btn-world-explore').addEventListener('click', () => {
-    worldBuilding = true; worldPainting = false; worldMoving = false; worldChoicesOpen = false; worldJustPlaced = null;
+    worldBuilding = false; worldPainting = false; worldMoving = false; worldChoicesOpen = false; worldJustPlaced = null;
+    homeView?.setBuildMode(null);
     homeView?.setYard(courtyardCount(store.characterHome(worldCharacter, worldAge)) - 1);
-    homeView?.setBuildMode(worldBlockKind); renderWorldChoices();
+    renderWorldChoices();
   });
   $('btn-world-blocks').addEventListener('click', () => {
     worldBuilding = !worldBuilding; worldPainting = false; worldMoving = false; worldChoicesOpen = false;

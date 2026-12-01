@@ -20,7 +20,8 @@ test('every character gets block-built castles and independent optional palettes
     castle.traverse(node => { if (node.isMesh) { assert.equal(node.geometry.type, 'BoxGeometry'); assert.equal(node.material.map, null); } });
     const expected = CASTLE_COLORS[color]?.stone ?? (character === 'princess' ? '#eee2c5' : '#8aadc7');
     assert.equal(`#${castle.children[0].material.color.getHexString()}`, expected);
-    assert.equal(`#${world.children[1].children[0].material.color.getHexString()}`, expected, 'expanded walls use the same choice');
+    const wall = world.children[1].children.find(node => node.geometry?.parameters.width === .35);
+    assert.equal(`#${wall.material.color.getHexString()}`, expected, 'expanded walls use the same choice');
     disposeObject(world);
   }
 });
