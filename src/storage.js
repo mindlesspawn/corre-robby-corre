@@ -9,6 +9,7 @@ import { t } from './text.js';
 import { AUDIO_DEFAULTS, restoreVolumes } from './audio-settings.js';
 import { cleanLearning, restoreLearning } from './learning.js';
 import { HOME_IDS, HOME_SLOTS, cleanHomes, restoreHome, chooseHomePiece, moveHomePiece, changeHomeBlock } from './home-progress.js';
+import { CASTLE_COLORS } from './castle-colors.js';
 
 const KEY = 'number-run-save-v1';
 
@@ -225,10 +226,19 @@ export const store = {
     return true;
   },
 
+  changeCastleColor(character, color, age = this.age()) {
+    if (!HOME_IDS.includes(character) || !Object.hasOwn(CASTLE_COLORS, color)) return false;
+    age = ageGroupOrDefault(age);
+    const home = { ...this.characterHome(character, age), color };
+    this.update({ homes: { ...state.homes, [age]: { ...state.homes?.[age], [character]: home } } });
+    return true;
+  },
+
   restoreHomeLayout(character, layout, age = this.age()) {
     if (!HOME_IDS.includes(character)) return false;
     age = ageGroupOrDefault(age);
-    const home = restoreHome({ ...this.characterHome(character, age), blocks: layout.blocks, pieces: layout.pieces, positions: layout.positions });
+    const current = this.characterHome(character, age);
+    const home = restoreHome({ ...current, color: layout.color ?? current.color, blocks: layout.blocks, pieces: layout.pieces, positions: layout.positions });
     this.update({ homes: { ...state.homes, [age]: { ...state.homes?.[age], [character]: home } } });
     return true;
   },

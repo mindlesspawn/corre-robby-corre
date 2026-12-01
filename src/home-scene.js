@@ -1,9 +1,7 @@
 import * as THREE from 'three';
 import { HOME_ITEMS, HOME_THEMES, BLOCK_STEP, BLOCK_HEIGHT } from './home-progress.js';
-import { SCENERY } from './scenery.js';
-import { buildModel } from './model-looks.js';
-import { buildAdventureTower } from './block-buildings.js';
 import { WORLD_SCALE, sectionOrigin, sectionNeighbors, worldBounds } from './home-world.js';
+import { CASTLE_COLORS, castleColor } from './castle-colors.js';
 
 function mesh(parent, geometry, color, x = 0, y = 0, z = 0) {
   const part = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, roughness: 0.75 }));
@@ -147,11 +145,29 @@ export function buildHomePiece(id) {
   return g;
 }
 
-export function homeBase(character, yard = 0, neighbors = {}) {
+// Built from the same block proportions as the child's creations.
+export function buildBlockCastle(stone, trim) {
+  const group = new THREE.Group(); group.name = 'block-castle';
+  const cube = (x, h, z, color) => box(group, .88, BLOCK_HEIGHT - .025, .88, color, x * BLOCK_STEP, .1 + (h + .5) * BLOCK_HEIGHT, z * BLOCK_STEP);
+  for (let x = -2; x <= 2; x++) for (let z = -1; z <= 1; z++) {
+    if (Math.abs(x) !== 2 && z !== -1) continue;
+    for (let h = 0; h < 3; h++) cube(x, h, z, h === 2 ? trim : stone);
+    if (Math.abs(x) === 2 && Math.abs(z) === 1) cube(x, 3, z, trim);
+  }
+  // Two front piers and a block lintel frame an inviting open doorway.
+  for (const x of [-1, 1]) cube(x, 0, 1, stone);
+  for (let x = -1; x <= 1; x++) cube(x, 2, 1, trim);
+  box(group, .82, 1.3, .12, '#53b8b1', 0, .76, -.4);
+  box(group, 1.65, .2, .6, '#e6be70', 0, .12, 1.28);
+  return group;
+}
+
+export function homeBase(character, yard = 0, neighbors = {}, color = 'default') {
   const theme = HOME_THEMES[character], g = new THREE.Group();
   g.name = 'castle-courtyard';
   const princess = character === 'princess';
-  const stone = princess ? '#eee2c5' : '#8aadc7', trim = princess ? '#b48ada' : '#438bb6';
+  const palette = CASTLE_COLORS[castleColor(color)];
+  const stone = palette?.stone ?? (princess ? '#eee2c5' : '#8aadc7'), trim = palette?.trim ?? (princess ? '#b48ada' : '#438bb6');
   box(g, 10.5, .6, 10.5, stone, 0, -.36, 0);
   box(g, 10.2, .14, 10.2, trim, 0, -.02, 0);
   const tiles = new THREE.InstancedMesh(new THREE.BoxGeometry(.91, .08, .91), new THREE.MeshLambertMaterial(), 121);
@@ -186,15 +202,8 @@ export function homeBase(character, yard = 0, neighbors = {}) {
     box(g, 2, .18, .7, '#c8a45c', 0, -.26, 5.8);
   }
   if (yard === 0) {
-    const look = SCENERY.find(s => s.id === 'castle').look;
-    const height = neighbors.connected ? 4.8 / WORLD_SCALE : 3.8;
-    const house = princess ? buildModel({ ...look, height })?.group : buildAdventureTower(height);
-    if (house) { house.position.set(0, .09, -2.4); g.add(house); }
-    else {
-      box(g, 2.3, 2.3, 2, stone, 0, 1.2, -2.4);
-      box(g, 2.55, .3, 2.25, trim, 0, 2.4, -2.4);
-      box(g, .6, 1.05, .06, '#49b5be', 0, .58, -1.37);
-    }
+    const house = buildBlockCastle(stone, trim);
+    house.position.set(0, 0, -2.4); g.add(house);
   } else if (!neighbors.back) {
     // Adjoining building yards stay open instead of repeating a giant keep.
     for (const x of [-1.15, 1.15]) box(g, .6, 2.2, .6, stone, x, 1.15, -4.65);
@@ -203,10 +212,10 @@ export function homeBase(character, yard = 0, neighbors = {}) {
   return g;
 }
 
-export function buildConnectedWorld(character, count) {
+export function buildConnectedWorld(character, count, color = 'default') {
   const group = new THREE.Group();
   for (let yard = 0; yard < count; yard++) {
-    const base = homeBase(character, yard, { ...sectionNeighbors(yard, count), connected: true });
+    const base = homeBase(character, yard, { ...sectionNeighbors(yard, count), connected: true }, color);
     const [x, z] = sectionOrigin(yard);
     base.scale.setScalar(WORLD_SCALE); base.position.set(x, 0, z); group.add(base);
   }

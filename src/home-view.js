@@ -36,7 +36,7 @@ export class HomeView {
   constructor(container, def, onTap, onMove, onBuild) {
     this.container = container; this.def = def; this.onTap = onTap; this.onMove = onMove; this.onBuild = onBuild;
     this.yard = 0; this.buildKind = null; this.cursorCell = [-2, 0];
-    this.count = 1; this.view = { zoom: 1.6, pan: [0, -3] };
+    this.count = 1; this.color = 'default'; this.view = { zoom: 1.25, pan: [0, -4] };
     this.pickMove = createVariety(); this.moveSlot = null; this.selected = null;
     this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -48,6 +48,7 @@ export class HomeView {
     this.base = buildConnectedWorld(def.id, this.count); this.scene.add(this.base);
     this.blocks = new THREE.Group(); this.scene.add(this.blocks);
     this.buildHints = new THREE.Group(); this.scene.add(this.buildHints);
+    this.moveHints = new THREE.Group(); this.scene.add(this.moveHints);
     this.character = buildCharacter(def);
     this.character.root.scale.setScalar(1.6);
     this.character.root.position.set(0, 0.18, 1.05 * WORLD_SCALE);
@@ -110,6 +111,7 @@ export class HomeView {
       canvas.classList.remove('dragging');
     };
     canvas.addEventListener('pointerdown', event => {
+      this.keyboardBuild = false;
       if (!event.isPrimary || event.button !== 0) { this.cancelDrag(); return; }
       const target = targetAt(event);
       this.press = { pointer: event.pointerId, target, x: event.clientX, y: event.clientY,
@@ -118,6 +120,7 @@ export class HomeView {
       canvas.setPointerCapture(event.pointerId);
     });
     canvas.addEventListener('pointermove', event => {
+      if (!this.press) canvas.classList.toggle('hovering-piece', targetAt(event) !== undefined);
       const press = this.press;
       if (!press || press.pointer !== event.pointerId) return;
       if (!press.panning && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 10) return;
@@ -178,6 +181,7 @@ export class HomeView {
       }
       if (this.buildKind) {
         const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+        this.keyboardBuild = true;
         if (step) { event.preventDefault(); this.cursorCell = this.cursorCell.map((n, i) => Math.max(-4, Math.min(4, n + step[i]))); }
         else if (['Enter', ' ', 'Backspace'].includes(event.key)) { event.preventDefault(); this.onBuild?.(this.yard, this.cursorCell.map(n => n * BLOCK_STEP), event.key === 'Backspace' ? 'erase' : this.buildKind); }
         return;
@@ -226,7 +230,7 @@ export class HomeView {
         });
       }
       if (this.marker) this.marker.scale.setScalar(reduced ? 1 : 1 + Math.sin(this.time * 3) * 0.06);
-      this.buildCursor.visible = Boolean(this.buildKind) && this.validBuildCells?.has(`${this.yard},${this.cursorCell.join(',')}`);
+      this.buildCursor.visible = Boolean(this.buildKind) && this.keyboardBuild && this.validBuildCells?.has(`${this.yard},${this.cursorCell.join(',')}`);
       const cursor = toWorldPoint(this.yard, this.cursorCell.map(n => n * BLOCK_STEP));
       this.buildCursor.position.set(cursor[0], .25, cursor[1]);
       this.renderer.render(this.scene, this.camera);
@@ -255,9 +259,9 @@ export class HomeView {
   setHome(home, animatedSlot = -1) {
     this.cancelDrag(); this.home = home;
     const count = courtyardCount(home);
-    if (count !== this.count) {
-      this.count = count; this.scene.remove(this.base); disposeObject(this.base);
-      this.base = buildConnectedWorld(this.def.id, count); this.scene.add(this.base); this.updateCamera();
+    if (count !== this.count || home.color !== this.color) {
+      this.count = count; this.color = home.color; this.scene.remove(this.base); disposeObject(this.base);
+      this.base = buildConnectedWorld(this.def.id, count, home.color); this.scene.add(this.base); this.updateCamera();
     }
     for (const piece of this.pieces.filter(Boolean)) { this.scene.remove(piece); disposeObject(piece); }
     if (this.marker) { this.scene.remove(this.marker); disposeObject(this.marker); this.marker = null; }
@@ -287,7 +291,7 @@ export class HomeView {
       this.overview = false;
       this.view = limitWorldView({ zoom: 1.6, pan: [p.x, p.z] }, this.count); this.updateCamera();
     }
-    this.updateBuildHints();
+    this.updateBuildHints(); this.updateMoveHints();
   }
 
   select(slot) { this.selected = Number.isInteger(slot) ? slot : null; }
@@ -323,7 +327,7 @@ export class HomeView {
     if (!this.home || !Number.isInteger(yard) || yard < 0 || yard >= courtyardCount(this.home)) return;
     this.cancelDrag(); this.overview = false; this.yard = yard;
     const [x, z] = sectionOrigin(yard);
-    this.view = { zoom: 1.6, pan: [x, z + (yard === 0 ? -3 : 0)] }; this.updateCamera();
+    this.view = { zoom: yard === 0 ? 1.25 : 1.6, pan: [x, z + (yard === 0 ? -4 : 0)] }; this.updateCamera();
   }
 
   screenPoint(slot) {
@@ -336,6 +340,24 @@ export class HomeView {
   setMoveMode(slot) {
     this.moveSlot = this.pieces[slot] ? slot : null;
     this.renderer.domElement.classList.toggle('placing', this.moveSlot !== null);
+    this.updateMoveHints();
+  }
+
+  updateMoveHints() {
+    this.scene.remove(this.moveHints); disposeObject(this.moveHints); this.moveHints = new THREE.Group(); this.scene.add(this.moveHints);
+    if (this.moveSlot === null || !this.home) return;
+    const points = [];
+    for (let x = -4; x <= 4; x++) for (let z = -4; z <= 4; z++) {
+      const point = [x * BLOCK_STEP, z * BLOCK_STEP], fitted = fitHomePosition(this.home, this.moveSlot, point);
+      if (fitted && Math.hypot(fitted[0] - point[0], fitted[1] - point[1]) < .05) points.push(toWorldPoint(0, point));
+    }
+    if (!points.length) return;
+    for (const [geometry, color, y] of [[new THREE.CircleGeometry(.65, 24), '#fff1a6', .22], [new THREE.RingGeometry(.62, .72, 24), '#67bdaa', .23]]) {
+      const pads = new THREE.InstancedMesh(geometry, new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }), points.length);
+      const matrix = new THREE.Matrix4();
+      points.forEach(([x, z], i) => { matrix.makeRotationX(-Math.PI / 2); matrix.setPosition(x, y, z); pads.setMatrixAt(i, matrix); });
+      this.moveHints.add(pads);
+    }
   }
 
   drop(slot, point) {

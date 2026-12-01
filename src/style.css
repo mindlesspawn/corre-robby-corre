@@ -1837,13 +1837,24 @@ h2 {
 .world-tools[hidden], .world-tools [hidden] { display: none; }
 .world-stage canvas { cursor: grab; }
 .world-stage canvas.dragging { cursor: grabbing; }
-.world-stage canvas.placing { cursor: crosshair; }
-.world-stage canvas.building { cursor: crosshair; }
+.world-stage canvas.placing, .world-stage canvas.building, .world-stage canvas.hovering-piece { cursor: url('/art/ui/place-hand.svg') 15 3, pointer; }
+.world-stage canvas.dragging { cursor: grabbing; }
 .world-builder-nav, .world-block-tools { display: flex; gap: 10px; align-items: center; justify-content: center; }
-.world-builder-nav > button { min-height: 56px; min-width: 128px; font-size: 22px; }
+.world-builder-nav > button { min-height: 56px; min-width: 0; flex: 1; font-size: 20px; padding: 6px; }
+.world-builder-nav:has(#btn-world-undo:not([hidden])) > button { font-size: 18px; }
+.world-builder-nav:has(#btn-world-undo:not([hidden])) #btn-world-blocks::before { width: 18px; height: 18px; margin-right: 4px; border-width: 2px; }
+.world-builder-nav:has(#btn-world-undo:not([hidden])) #btn-world-undo::before { font-size: 24px; margin-right: 4px; }
 #btn-world-blocks::before { content: ''; display: inline-block; width: 24px; height: 24px; margin-right: 10px; vertical-align: middle; background: #73b9e1; border: 3px solid #3274ae; box-shadow: inset 0 6px #a9daf2; transform: rotate(-8deg); border-radius: 4px; }
 #btn-world-undo::before { content: '↶'; font-size: 30px; margin-right: 8px; vertical-align: middle; }
 #btn-world-blocks[aria-pressed="true"] { background: #ffdf89; outline: 3px solid #dcae46; }
+#btn-world-colors[aria-pressed="true"] { background: #ffdf89; outline: 3px solid #dcae46; }
+.world-color-palette { display: flex; gap: 4px; justify-content: center; }
+.world-color-palette[hidden] { display: none; }
+.world-color { position: relative; flex: 1; min-width: 44px; max-width: 64px; height: 64px; border: 3px solid #d3c4e7; border-radius: 16px; background: #fffdf6; padding: 4px; display: grid; place-items: center; }
+.paint-swatch { display: block; width: 30px; height: 30px; border-radius: 50%; background: var(--paint); box-shadow: inset 0 3px 0 #ffffff65; }
+.world-color[aria-pressed="true"] { border-color: #dcae46; background: #fff0b7; }
+.world-color[aria-pressed="true"] .paint-swatch::after { content: '✓'; color: #fff; font-size: 24px; line-height: 30px; text-shadow: 0 1px 2px #344; }
+.paint-original { font-size: 10px; font-weight: 700; }
 #world-block-palette { display: flex; gap: 8px; justify-content: center; width: min(100%, 400px); }
 .world-block-kind { width: 76px; height: 72px; padding: 2px; border: 3px solid #d3c4e7; border-radius: 18px; background: #fffdf6; display: grid; place-items: center; }
 .world-block-kind img { width: 100%; height: 64px; object-fit: contain; }

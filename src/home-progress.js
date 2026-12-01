@@ -1,4 +1,5 @@
 // Small, persistent character worlds. Practice earns a choice, never a currency.
+import { castleColor } from './castle-colors.js';
 export const HOME_SLOTS = 6;
 export const HOME_IDS = ['apple', 'princess', 'dino', 'ninja'];
 export const HOME_SPOTS = [[-3, 1.3], [-3, -1.4], [2.8, 1.4], [3, -1.4], [-1.7, 3.6], [1.2, 3.6]];
@@ -40,7 +41,7 @@ export function restoreHome(saved) {
   const pieces = Array.from({ length: HOME_SLOTS }, (_, slot) =>
     slot < earned && validChoice(slot, saved?.pieces?.[slot]) ? saved.pieces[slot] : null);
   const rounds = Number.isFinite(saved?.rounds) ? Math.max(earned, Math.min(100000, Math.floor(saved.rounds))) : earned;
-  return { earned, rounds, blocks: restoreBlocks(saved?.blocks, rounds), pieces, positions: pieces.map((piece, slot) => {
+  return { earned, rounds, color: castleColor(saved?.color), blocks: restoreBlocks(saved?.blocks, rounds), pieces, positions: pieces.map((piece, slot) => {
     const point = saved?.positions?.[slot];
     return piece !== null && validPoint(point) && Math.hypot(...point) <= HOME_RADIUS + 0.01 ? [...point] : null;
   }) };
@@ -57,6 +58,7 @@ export function fitHomePosition(home, slot, point) {
   const desired = point.map(n => n * scale);
   const open = ([x, z]) => Math.hypot(x, z) <= HOME_RADIUS + 0.001
     && Math.hypot(x, z + 2.4) >= 1.85 && Math.hypot(x, z - 1.05) >= 1.35
+    && !(Math.abs(x) < 2.65 && z > -3.95 && z < -.9)
     && (home.blocks ?? []).every(block => block.yard !== 0 || Math.hypot(x - block.x * BLOCK_STEP, z - block.z * BLOCK_STEP) >= 1.2)
     && home.pieces.every((piece, other) => {
       if (piece === null || other === slot) return true;
@@ -147,6 +149,7 @@ export function homeBlockTarget(home, yard, point, kind) {
   // Leave the character, keep, entrance and gift plots visible and usable.
   if (yard === 0 && (Math.hypot(wx, wz - 1.05) < 1.35 || (Math.abs(wx) < .7 && wz > 3.2))) return null;
   if (yard === 0 && (Math.hypot(wx, wz + 2.4) < 2.1
+    || (Math.abs(wx) < 2.65 && wz > -3.95 && wz < -.9)
     || HOME_SPOTS.some((_, slot) => { const [px, pz] = homePosition(home, slot); return Math.hypot(wx - px, wz - pz) < 1.15; }))) return null;
   return { x, z, stack };
 }
