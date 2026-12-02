@@ -1,4 +1,4 @@
-# iPhone App Store media — December 1, 2026
+# App Store media — December 1, 2026
 
 `iphone-en-US.mp4` is a 27-second preview assembled from actual iPhone 16 Pro Max simulator footage of the production app: character choice, counting help, dinosaur roar and dance party, bubbles, and a castle decoration reward. The soundtrack is the game's existing Sunny Steps music, added during editing; simulator capture did not include live game audio or narration. No generated gameplay, substituted interface, or fabricated rewards were used.
 
@@ -33,6 +33,14 @@ On the Mac, run `git pull --ff-only`, then `open store/app-preview/screenshots-i
 All five images show character selection, matching quantities, counting help, the dance party and the castle reward, in suggested order. The original `screenshots/` images are native simulator captures. The other sizes are exports of those same images, scaled proportionally with minimal side padding so no controls are cropped or stretched. `scripts/export-store-screenshot-sizes.mjs` verifies exact dimensions, 8-bit RGB and absence of alpha for every export. These are English iPhone captures; they do not replace required iPad screenshots or provide Spanish-localized screen text.
 
 Apple references: [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [App preview specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/), [app preview guidance](https://developer.apple.com/app-store/app-previews/).
+
+## 13-inch iPad screenshots
+
+Download `screenshots-ipad-13.zip`, unzip it, and upload both PNGs under **App Previews and Screenshots → iPad → 13-inch display**. Alternatively, on the Mac run `git pull --ff-only`, then `open store/app-preview/screenshots-ipad-13`.
+
+These are native **2064 × 2752**, 8-bit RGB screenshots without alpha from an iPad Pro 13-inch (M4) simulator running iOS 18.6. They show character selection and an actual untimed quantity-matching question. Neither image was resized, cropped, or reconstructed. Both were visually inspected, and their PNG headers were checked. The app binary does not need another upload for these listing images.
+
+Source: checkout `9fa93a2`, [capture run](https://github.com/mindlesspawn/corre-robby-corre/actions/runs/46818172172). The native build and navigation to gameplay succeeded. The automation then failed its Help lookup because it used visible text rather than the button's accessibility label. The gameplay image was saved by teardown; the planned count-along image was not captured. The selector has been corrected from the captured accessibility tree but has not been rerun. This media capture is not a full iPad gameplay test.
 
 ## Reviewer-only tip materials
 

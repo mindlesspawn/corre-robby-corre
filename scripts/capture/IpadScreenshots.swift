@@ -39,9 +39,9 @@ final class IpadScreenshots: XCTestCase {
         tap("Play")
         if target("Skip practice").waitForExistence(timeout: 10) { tap("Skip practice") }
         Thread.sleep(forTimeInterval: 5)
-        XCTAssertTrue(target("Help").waitForExistence(timeout: 20))
+        XCTAssertTrue(target("Hear the question or count with me").waitForExistence(timeout: 20))
         try shot("02-count-and-choose")
-        tap("Help")
+        tap("Hear the question or count with me")
         Thread.sleep(forTimeInterval: 1)
         try shot("03-counting-help")
     }
