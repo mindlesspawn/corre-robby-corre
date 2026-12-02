@@ -55,8 +55,8 @@ These are reviewer-only materials, not public App Store marketing screenshots.
 Suggested attachment note:
 This walkthrough uses the iOS Simulator and Xcode's local StoreKit testing.
 The three consumable tips are optional and unlock no content. Reach them via
-Settings > first parent question > Language, sound & more > Support the game >
-second parent question. The video shows access to the tip menu, not checkout.
+Age & settings > Language, sound & more > Support the game > parent question.
+The video shows access to the tip menu, not checkout.
 Please test the submitted build with the App Store Connect products.
 
 Chapters (approximate):

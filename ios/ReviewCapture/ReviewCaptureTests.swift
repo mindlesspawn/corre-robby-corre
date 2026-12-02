@@ -138,11 +138,12 @@ final class ReviewCaptureTests: XCTestCase {
             // The first visible frame can precede Simulator input readiness.
             for attempt in 1...3 {
                 tap("English")
-                if button("Settings").waitForExistence(timeout: 10) { break }
+                if button("Done").waitForExistence(timeout: 10) { break }
                 try capture("language-attempt-\(attempt)")
                 if !button("English").exists { break }
             }
         }
+        if button("Done").exists { tap("Done") }
         XCTAssertTrue(button("Settings").waitForExistence(timeout: 30), "The language choice did not open the home screen")
         Thread.sleep(forTimeInterval: 5)
         try mark("start")
@@ -150,7 +151,6 @@ final class ReviewCaptureTests: XCTestCase {
         Thread.sleep(forTimeInterval: 3)
 
         tap("Settings")
-        try answerParentQuestion("settings-parent-question")
         XCTAssertTrue(button("Done").waitForExistence(timeout: 10), "Settings did not open")
         try mark("settings")
         try capture("settings")
