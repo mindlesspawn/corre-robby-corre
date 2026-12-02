@@ -30,7 +30,8 @@ final class GameplayCaptureTests: XCTestCase {
         try mark("screenshot-\(name)")
     }
     private func target(_ label: String) -> XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
+        // WebKit exposes aria-pressed choices as switches/checkboxes, not buttons.
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", label)).firstMatch
     }
     private func tap(_ label: String, timeout: TimeInterval = 20) {
         let control = target(label)
