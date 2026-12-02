@@ -20,9 +20,19 @@ In App Store Connect, open the app's **Distribution → iOS version 1.0 → App 
 
 Choose a poster around **00:10**, showing the dinosaur and the other characters at the party. `iphone-en-US-poster.jpg` is a reference frame; select the poster from the uploaded video in App Store Connect. Apple may take time to process the video.
 
-The five original PNGs in `screenshots/` are 1320 × 2868 native captures, in suggested listing order. They show character selection, matching quantities, counting help, the dance party and the castle reward. They are English iPhone captures; they do not replace any required iPad screenshots or provide Spanish-localized screen text.
+Select the screenshot folder that matches the **display label above the upload area**. The owner currently sees **medium iPhone**, so use `screenshots-iphone-medium/`:
 
-Apple references: [App preview specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/), [app preview guidance](https://developer.apple.com/app-store/app-previews/).
+| Upload slot | Folder | PNG dimensions |
+| --- | --- | --- |
+| Medium iPhone / iPhone with Dynamic Island (medium display) | `screenshots-iphone-medium/` | 1179 × 2556 |
+| Large Dynamic Island iPhone / 6.9-inch | `screenshots/` | 1320 × 2868 |
+| Large Face ID iPhone / 6.5-inch | `screenshots-iphone-6.5/` | 1242 × 2688 |
+
+On the Mac, run `git pull --ff-only`, then `open store/app-preview/screenshots-iphone-medium`. Upload all five PNGs from that folder to the medium iPhone slot. The original large screenshots are valid for their own slot; uploading them to medium iPhone causes a dimensions error.
+
+All five images show character selection, matching quantities, counting help, the dance party and the castle reward, in suggested order. The original `screenshots/` images are native simulator captures. The other sizes are exports of those same images, scaled proportionally with minimal side padding so no controls are cropped or stretched. `scripts/export-store-screenshot-sizes.mjs` verifies exact dimensions, 8-bit RGB and absence of alpha for every export. These are English iPhone captures; they do not replace required iPad screenshots or provide Spanish-localized screen text.
+
+Apple references: [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [App preview specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/app-preview-specifications/), [app preview guidance](https://developer.apple.com/app-store/app-previews/).
 
 ## Reviewer-only tip materials
 
