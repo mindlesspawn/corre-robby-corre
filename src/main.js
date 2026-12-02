@@ -264,6 +264,8 @@ function renderGames() {
 // Each age group sets a starting point and keeps its own adaptive progress.
 function renderAges() {
   const current = store.age();
+  $('current-age').textContent = t.ages[current];
+  $('btn-settings').setAttribute('aria-label', `${t.ageSettings}: ${t.ages[current]}`);
   el.ages.replaceChildren(
     ...AGE_GROUPS.map((age) => {
       const button = tag('button', 'age-btn', t.ages[age] ?? String(age));
@@ -1234,8 +1236,7 @@ function renderTips(state) {
   $('btn-tips-retry').hidden = inGate || !['error', 'finished'].includes(state.phase) || ['purchased', 'pending', 'restricted'].includes(state.status);
 }
 
-// The support page takes money matters out of a child's reach twice over: it is on the
-// settings screen, and it opens with a times-table question a small child cannot answer.
+// Money matters have their own parent question; everyday settings open directly.
 // A wrong answer goes back to the settings screen.
 async function openSupport(destination = 'support') {
   tips.close();
@@ -1244,7 +1245,7 @@ async function openSupport(destination = 'support') {
   const native = destination === 'support' && hasNativeTips();
   // Tips and erasing ask for the answer to be typed, which a child tapping at random
   // cannot get past. The other pages offer four answers to tap.
-  const typed = destination === 'support' || destination === 'erase' || destination === 'settings';
+  const typed = destination === 'support' || destination === 'erase';
   $('tip-gate-form').hidden = !typed;
   $('gate-answers').hidden = typed;
   $('erase-page').hidden = true;
@@ -1291,11 +1292,10 @@ async function openSupport(destination = 'support') {
       input.blur();
       if (screen !== 'support' || supportDestination !== destination) return;
       if (input.value.trim() !== String(right)) {
-        show(destination === 'settings' ? 'start' : 'settings');
+        show('settings');
         return;
       }
       $('support-gate').hidden = true;
-      if (destination === 'settings') { renderSupportButton(); show('settings'); return; }
       if (destination === 'support') {
         renderWebSupportLinks();
         $('support-page').hidden = false;
@@ -1460,7 +1460,7 @@ function chooseLanguage(code) {
 
 // The first-time screen: one big button for each language, with its flag. The language
 // of the phone or tablet goes first. Picking one says "let us go" in that language and
-// opens the start screen.
+// opens age and play-mode setup before the first game.
 function buildLanguagePick() {
   const device = (navigator.language ?? '').toLowerCase().slice(0, 2);
   const order = [...LANGUAGES].sort((a, b) => Number(b.code === device) - Number(a.code === device));
@@ -1473,7 +1473,7 @@ function buildLanguagePick() {
       button.lang = code;
       button.addEventListener('click', () => {
         chooseLanguage(code);
-        show('start');
+        openSettings();
         speak(t.say.go);
       });
       return button;
@@ -1537,12 +1537,19 @@ function slideVolume(slider) {
 
 // --- Wiring ----------------------------------------------------------------------------
 
+function openSettings() {
+  document.querySelector('#screen-settings .parent-options').open = false;
+  renderAges();
+  renderSupportButton();
+  show('settings');
+}
+
 function wireButtons() {
   window.addEventListener('android-back', (event) => {
     if (el.soundDialog.open) el.soundDialog.close();
     else if (screen === 'world') closeWorld();
     else if (screen === 'play' || screen === 'tutorial') pauseRun();
-    else if (screen === 'support') show(supportDestination === 'settings' ? 'start' : 'settings');
+    else if (screen === 'support') show('settings');
     else if (screen === 'activities') show('start');
     else if (['settings', 'scores', 'over', 'pause'].includes(screen)) goHome();
     else return; // At Home, let Android put the app in the background.
@@ -1603,7 +1610,7 @@ function wireButtons() {
   });
   $('btn-scores-play').addEventListener('click', () => startRun(true));
   $('btn-scores').addEventListener('click', () => showScores());
-  $('btn-settings').addEventListener('click', () => openSupport('settings'));
+  $('btn-settings').addEventListener('click', openSettings);
   $('btn-activity').addEventListener('click', () => { renderGames(); show('activities'); });
   $('btn-activities-back').addEventListener('click', () => show('start'));
   $('world-stage').addEventListener('pointerdown', () => { clearTimeout(worldDemoTimer); $('world-demo').hidden = true; });
@@ -1613,7 +1620,7 @@ function wireButtons() {
   $('btn-erase').addEventListener('click', () => openSupport('erase'));
   $('btn-erase-no').addEventListener('click', () => renderErase());
   $('btn-erase-back').addEventListener('click', () => show('settings'));
-  $('btn-gate-back').addEventListener('click', () => show(supportDestination === 'settings' ? 'start' : 'settings'));
+  $('btn-gate-back').addEventListener('click', () => show('settings'));
   $('btn-support-back').addEventListener('click', () => show('settings'));
   $('btn-settings-done').addEventListener('click', () => {
     renderStart();

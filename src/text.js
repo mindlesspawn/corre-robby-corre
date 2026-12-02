@@ -132,6 +132,9 @@ const es = {
   // The age buttons on the start screen.
   ages: { 3: '3–4 años', 4: '4–5 años', 5: '5–6 años' },
   labelAge: 'Grupo de edad aproximada',
+  ageSettings: 'Edad y ajustes',
+  chooseAge: 'Elige su grupo de edad',
+  ageHelp: 'Una edad aproximada está bien. El juego se adapta poco a poco.',
 
   // The ten levels of the chosen game.
   labelLevels: 'Niveles',
@@ -428,6 +431,9 @@ const en = {
 
   ages: { 3: 'Ages 3–4', 4: 'Ages 4–5', 5: 'Ages 5–6' },
   labelAge: 'Approximate age group',
+  ageSettings: 'Age & settings',
+  chooseAge: 'Choose their age group',
+  ageHelp: 'An approximate age is fine. The game adjusts gradually as they play.',
 
   labelLevels: 'Levels',
   levelLabel: (n) => `Level ${n}`,

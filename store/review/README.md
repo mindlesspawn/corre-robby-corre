@@ -1,5 +1,7 @@
 # Tip review materials
 
+**December 1 update:** Home now has a labeled Age & settings button and ordinary settings open directly. The November 30 video below shows an obsolete extra Settings gate; omit that optional video from submission until recaptured. The three tip menu screenshots remain applicable to the unchanged product menu. Current access: Age & settings → Language, sound & more → Support the game → parent question → tip menu. The video instructions and chapter times below are historical.
+
 Refreshed November 30, 2026 from the actual iOS app, source commit `2e5a11f2794320e0a6d3984e55325dcaaeaec433`, on an iPhone 16 Pro Max simulator running iOS 18.6 with Xcode 26.3. The [native capture run](https://github.com/mindlesspawn/corre-robby-corre/actions/runs/46420381906) passed, including both parent gates and all three displayed prices. The exported screenshots, video contact sheet and final video screen were visually inspected.
 
 - Upload [tip-small.png](tip-small.png), [tip-medium.png](tip-medium.png), and [tip-large.png](tip-large.png) to the corresponding product's Review Information screenshot field. Each original, full-resolution capture shows all three optional tips and their prices. No screenshots were generated or retouched.

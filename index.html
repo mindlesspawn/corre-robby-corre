@@ -101,7 +101,7 @@
           <div id="levels" class="sticker-shelf" data-t-label="myWorld" hidden></div>
           <button id="btn-sound-start" class="small-btn toggle-btn" type="button" data-t-label="soundControls" data-emoji="🔊" aria-haspopup="dialog"></button>
           <!-- Speed, sound, music, language and endless mode are on the settings screen. -->
-          <button id="btn-settings" class="small-btn toggle-btn" type="button" data-t-label="labelSettings" data-emoji="⚙️"></button>
+          <button id="btn-settings" class="small-btn age-settings-btn" type="button"><span data-t="ageSettings"></span><strong id="current-age"></strong></button>
         </div>
         <div class="play-row"><button id="btn-play" class="big-btn" type="button" data-t="play"></button></div>
         <!-- Shown only when this device has no voice for the chosen language. -->
@@ -133,15 +133,18 @@
       </div>
     </section>
 
-    <!-- Settings, for grown-ups -->
+    <!-- Everyday setup. Purchases, external links and erasing have their own gates. -->
     <section id="screen-settings" class="screen" hidden>
       <div class="panel">
         <div class="settings-header">
           <h2 data-t="settingsTitle"></h2>
           <button id="btn-settings-done" class="big-btn" type="button" data-t="done"></button>
         </div>
-        <p data-t="labelAge"></p>
-        <div id="ages" class="ages" role="group" data-t-label="labelAge"></div>
+        <div class="age-setup">
+          <h3 data-t="chooseAge"></h3>
+          <p data-t="ageHelp"></p>
+          <div id="ages" class="ages" role="group" data-t-label="labelAge"></div>
+        </div>
         <div id="play-modes" class="play-modes" role="group" data-t-label="labelPlayMode"></div>
         <details class="parent-options"><summary data-t="moreSettings"></summary>
         <!-- How fast the belt moves -->
