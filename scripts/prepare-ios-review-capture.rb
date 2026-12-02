@@ -59,7 +59,7 @@ test.build_configurations.each do |config|
   })
 end
 group = project.main_group.new_group('ReviewCapture')
-source = group.new_file(File.join(root, 'ios/ReviewCapture/ReviewCaptureTests.swift'))
+source = group.new_file(File.join(root, ENV.fetch('CAPTURE_SOURCE', 'ios/ReviewCapture/ReviewCaptureTests.swift')))
 test.source_build_phase.add_file_reference(source)
 config_ref = group.new_file(config_path)
 test.resources_build_phase.add_file_reference(config_ref)
