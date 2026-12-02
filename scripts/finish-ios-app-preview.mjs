@@ -14,22 +14,26 @@ const edit = JSON.parse(fs.readFileSync(editFile, 'utf8'));
 const duration = edit.segments.reduce((total, clip) => total + clip.duration, 0);
 assert(duration >= 15 && duration <= 30, 'Apple requires 15–30 seconds');
 assert(edit.segments.every(clip => clip.start >= 0 && clip.duration > 0));
-const filters = edit.segments.map((clip, i) =>
-  `[0:v]trim=start=${clip.start}:duration=${clip.duration},setpts=PTS-STARTPTS,` +
-  'scale=886:1920:force_original_aspect_ratio=decrease,' +
-  `pad=886:1920:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=30[v${i}]`);
-filters.push(edit.segments.map((_, i) => `[v${i}]`).join('') +
-  `concat=n=${edit.segments.length}:v=1:a=0,format=yuv420p[video]`);
-// Simulator capture contains no game audio. Use the game's existing soundtrack
-// as an edited music bed; do not imply this is a live audio recording.
-filters.push(`[1:a]atrim=duration=${duration},asetpts=PTS-STARTPTS,volume=0.65,` +
-  `afade=t=in:d=0.35,afade=t=out:st=${duration - 1}:d=1[audio]`);
+// Normalize each independently sought interval before concatenation. This avoids
+// simulator VFR timestamp gaps leaking across inputs in a shared filter graph.
+const clipsDir = path.join(captureDir, 'encoded-clips');
+fs.mkdirSync(clipsDir, { recursive: true });
 fs.mkdirSync(path.dirname(outputFile), { recursive: true });
-execFileSync(ffmpeg, ['-hide_banner', '-y', '-i', path.join(captureDir, 'raw.mp4'),
-  '-i', 'public/music/sunny-steps.mp3', '-filter_complex', filters.join(';'),
-  '-map', '[video]', '-map', '[audio]', '-t', String(duration),
-  '-c:v', 'libx264', '-profile:v', 'high', '-level:v', '4.0', '-preset', 'medium',
-  '-b:v', '10M', '-maxrate', '12M', '-bufsize', '20M',
+for (const [i, clip] of edit.segments.entries()) {
+  execFileSync(ffmpeg, ['-hide_banner', '-loglevel', 'warning', '-y',
+    '-ss', String(clip.start), '-i', path.join(captureDir, 'raw.mp4'), '-t', String(clip.duration),
+    '-vf', 'scale=886:1920:force_original_aspect_ratio=decrease,pad=886:1920:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=30:start_time=0',
+    '-an', '-c:v', 'libx264', '-profile:v', 'high', '-level:v', '4.0', '-preset', 'medium',
+    '-pix_fmt', 'yuv420p', '-b:v', '10M', '-maxrate', '12M', '-bufsize', '20M',
+    '-map_metadata', '-1', path.join(clipsDir, i + '.mp4')], { stdio: 'inherit' });
+}
+const list = path.join(clipsDir, 'concat.txt');
+fs.writeFileSync(list, edit.segments.map((_, i) => "file '" + i + ".mp4'").join('\n'));
+// Simulator capture has no live audio. Add the game's existing music as a bed.
+execFileSync(ffmpeg, ['-hide_banner', '-loglevel', 'warning', '-y',
+  '-f', 'concat', '-safe', '0', '-i', list, '-i', 'public/music/sunny-steps.mp3',
+  '-map', '0:v:0', '-map', '1:a:0', '-t', String(duration), '-c:v', 'copy',
+  '-af', 'volume=0.65,afade=t=in:d=0.35,afade=t=out:st=' + (duration - 1) + ':d=1',
   '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-ac', '2',
   '-map_metadata', '-1', '-movflags', '+faststart', outputFile], { stdio: 'inherit' });
 const metadata = JSON.parse(execFileSync(ffprobe,
@@ -38,6 +42,8 @@ const video = metadata.streams.find(s => s.codec_type === 'video');
 const audio = metadata.streams.find(s => s.codec_type === 'audio');
 assert.equal(video.width, 886); assert.equal(video.height, 1920);
 assert.equal(video.codec_name, 'h264'); assert.equal(video.r_frame_rate, '30/1');
+assert(Math.abs(Number(video.duration) - duration) < 0.1, 'Video itself must cover the complete edit');
+assert(Math.abs(Number(video.nb_frames) - duration * 30) <= 2, 'Missing video frames');
 assert.equal(audio.codec_name, 'aac'); assert.equal(audio.channels, 2);
 assert.equal(audio.sample_rate, '48000');
 assert(Number(metadata.format.duration) >= 15 && Number(metadata.format.duration) <= 30);

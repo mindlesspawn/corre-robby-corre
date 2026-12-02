@@ -4,15 +4,17 @@
 
 This section supersedes the historical setup status below. Robby has confirmed Xcode setup, a signed app installed on his iPhone, active Free/Paid Apps agreements, the App Store record, and saved tip products. The sign-in and cancellation path worked; successful sandbox purchase completion remains unverified. Do not repeat enrollment, cloning or product-creation setup.
 
+On December 1, the owner installed the Age & settings update, created archive 1.0 (1), validated it, and uploaded it to Apple. Screenshots confirm the upload completed with warnings. The displayed validation warning concerns the SDK requirement beginning April 2027. Upload is not App Review submission: select the processed build in App Store Connect and attach the three tips with the app version. No new production code change is needed for the recording-only tools or the December 1 credential/privacy audit.
+
 The current game uses untimed five-question Pick doors sessions, gradual age-based difficulty, count-along Help, a skippable bubble party, and a persistent connected castle world. Run & choose ends after three mistakes. Grass expansions are earned after 3, 6, and 9 completed sessions; 18 decoration projects give children future rewards. Castle colors are optional for every character. Matching doors have larger pictures, taller cards, and stronger contrast.
 
 Release source `cc6197e6ac18bca3abbf6b1b3a55b9594fc71c3b` passed the [hosted Xcode 26.3 check](https://github.com/mindlesspawn/corre-robby-corre/actions/runs/46606952038), including JavaScript and Swift tests, asset synchronization, an unsigned simulator build, and privacy/license resource checks. Local `npm run ios` also passed on December 1 and verified 1,112 synchronized assets. Version remains 1.0; the checked-in build number is 1. Use a new build number if that number has already been uploaded. No signed archive or App Store upload was performed by these checks.
 
 The English/Spanish listing and reviewer notes in `app-store-listing.md` reflect this flow. Age & settings opens directly and shows the current age on Home. First launch goes from language selection to age setup. Support the game, Privacy and credits, and Erase progress retain their own parent gates. The privacy page describes local adaptive-practice and world saves. These repository edits do not update App Store Connect fields automatically.
 
-The three tip review screenshots in `review/` show the unchanged tip menu. The November 30 walkthrough shows the former Settings gate and is now historical; do not attach it as the current access walkthrough. See `review/README.md` for upload instructions and source provenance.
+The three tip review screenshots and walkthrough in `review/` were refreshed December 1 from the native simulator. The approximately 52-second walkthrough uses the current Age & settings entry and only the separate tip gate. See `review/README.md` for upload instructions and source provenance. This is a local StoreKit catalog recording, not a completed App Store Connect purchase test.
 
-Before submission: pull the current build onto the Mac, validate a signed archive, run a short physical-device check and a successful sandbox tip purchase, paste the current listing/reviewer copy, and capture the final English/Spanish iPhone/iPad marketing screenshots. Review screenshots/video use a local test catalog and are not evidence of App Store Connect purchase success. Keep the asset-entitlement items below visible until the owner resolves them.
+Remaining submission work: select uploaded build 1.0 (1) after processing, check the current listing/reviewer copy and required screenshot slots, and attach all three tip products to the same app-version submission. A successful sandbox tip purchase remains the outstanding purchase check. Review screenshots/video use a local test catalog and are not evidence of App Store Connect purchase success. Keep the asset-entitlement items below visible until the owner resolves them. Downloading the updated store media does not require rebuilding or uploading the app again.
 
 ## Confirmed preferences
 
@@ -66,9 +68,9 @@ Verification: the 27 JavaScript tests cover game/audio behavior, native storage 
 
 ## Mac handoff
 
-Current status (1 December): Robby has his Mac and iPhone available. Xcode 26.3 (17C529), Node/npm, the repository clone, signing, the App Store record, agreements, and saved tip products are already set up. A previous signed version is installed on his phone. Pull main, run npm ci and npm run ios, and open Xcode to install and archive the latest game. Successful sandbox purchase completion remains unverified.
+Current status (1 December): Robby has his Mac and iPhone available. Xcode 26.3 (17C529), Node/npm, the repository clone, signing, the App Store record, agreements, and saved tip products are already set up. The latest production version is installed on his phone, and archive 1.0 (1) has been validated and uploaded. Successful sandbox purchase completion remains unverified.
 
-Guide Robby **one step at a time**, without repeating completed setup or membership questions. Use the current `main` branch. Resume with the latest phone build, then archive/upload and attach all three tips to the first app-version submission. The full reference below includes historical setup instructions, not a single checklist to send him at once.
+Guide Robby **one step at a time**, without repeating completed setup, archive/upload, or membership questions. Resume in App Store Connect with the uploaded build and attach all three tips to the first app-version submission. The full reference below includes historical setup instructions, not a single checklist to send him at once.
 
 ## Listing walkthrough
 
