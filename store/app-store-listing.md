@@ -22,7 +22,7 @@ Robby has confirmed the developer membership, active agreements and saved tip pr
 | In-app purchases | Optional consumable tips behind the parent gate. Register and review all three products with the first version. |
 | Devices | iPhone (upright only) and iPad (any way up) |
 | Privacy policy | <https://mindlesspawn.github.io/corre-robby-corre/privacy.html> |
-| Support page | <https://github.com/mindlesspawn/corre-robby-corre/issues> |
+| Support page | <https://mindlesspawn.github.io/corre-robby-corre/support.html> — English/Spanish help and the owner's approved public support email. |
 | Copyright | 2026, plus the seller name |
 
 ## Spanish (Mexico)
