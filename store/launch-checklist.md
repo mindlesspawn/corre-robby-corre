@@ -1,10 +1,12 @@
 # App Store launch — 27 November 2026
 
-## Current handoff — 30 November 2026
+## Current handoff — 1 December 2026
 
 This section supersedes the historical setup status below. Robby has confirmed Xcode setup, a signed app installed on his iPhone, active Free/Paid Apps agreements, the App Store record, and saved tip products. The sign-in and cancellation path worked; successful sandbox purchase completion remains unverified. Do not repeat enrollment, cloning or product-creation setup.
 
-The current game uses untimed six-question Pick doors sessions, gradual age-based difficulty, count-along Help, a skippable bubble party, and persistent character islands. Run & choose ends after three mistakes. The reward screen previews the same two decorations offered on the island; placing a gift saves it immediately. Finished islands offer a visit instead of promising another gift.
+The current game uses untimed five-question Pick doors sessions, gradual age-based difficulty, count-along Help, a skippable bubble party, and a persistent connected castle world. Run & choose ends after three mistakes. Grass expansions are earned after 3, 6, and 9 completed sessions; 18 decoration projects give children future rewards. Castle colors are optional for every character. Matching doors have larger pictures, taller cards, and stronger contrast.
+
+Release source `cc6197e6ac18bca3abbf6b1b3a55b9594fc71c3b` passed the [hosted Xcode 26.3 check](https://github.com/mindlesspawn/corre-robby-corre/actions/runs/46606952038), including JavaScript and Swift tests, asset synchronization, an unsigned simulator build, and privacy/license resource checks. Local `npm run ios` also passed on December 1 and verified 1,112 synchronized assets. Version remains 1.0; the checked-in build number is 1. Use a new build number if that number has already been uploaded. No signed archive or App Store upload was performed by these checks.
 
 The English/Spanish listing and reviewer notes in `app-store-listing.md` reflect this flow. Settings has its own parent gate, then an expandable Language, sound & more section; Support the game adds a second gate. The privacy page describes local adaptive-practice and island saves. These repository edits do not update App Store Connect fields automatically.
 
@@ -64,9 +66,9 @@ Verification: the 27 JavaScript tests cover game/audio behavior, native storage 
 
 ## Mac handoff
 
-Current status (28 November): Xcode 26.3 (17C529) is installed and selected for command-line tools. Node/npm are installed, the current repository was cloned, npm ci succeeded, and npm run ios opened the project in Xcode. Team selection/signing has not been confirmed. Robby paused here to choose the four-character app icon and reconfirmed that optional parent-only tips must be configured and tested before submission. Pull the icon update and run npm run ios on the Mac, then resume team selection. No purchase products or agreements have been configured in App Store Connect by this chat.
+Current status (1 December): Robby has his Mac and iPhone available. Xcode 26.3 (17C529), Node/npm, the repository clone, signing, the App Store record, agreements, and saved tip products are already set up. A previous signed version is installed on his phone. Pull main, run npm ci and npm run ios, and open Xcode to install and archive the latest game. Successful sandbox purchase completion remains unverified.
 
-Guide Robby **one step at a time**, without repeating completed setup or membership questions. Use the current `main` branch. Resume with team selection/signing, then device testing and tip setup. The full reference below is for later steps, not a single checklist to send him at once.
+Guide Robby **one step at a time**, without repeating completed setup or membership questions. Use the current `main` branch. Resume with the latest phone build, then archive/upload and attach all three tips to the first app-version submission. The full reference below includes historical setup instructions, not a single checklist to send him at once.
 
 ## Listing walkthrough
 
