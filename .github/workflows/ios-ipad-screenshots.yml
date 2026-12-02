@@ -1,0 +1,37 @@
+name: Capture native iPad screenshots
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      CAPTURE_SOURCE: scripts/capture/IpadScreenshots.swift
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ios
+      - uses: actions/cache/restore@v4
+        with:
+          path: build/ios-review-derived
+          key: ios-review-xcode26.3-${{ hashFiles('package-lock.json', 'ios/App/App.xcodeproj/project.pbxproj', 'ios/App/App/*.swift') }}
+      - name: Prepare isolated native screenshot target
+        run: |
+          if ! ruby -e "require 'xcodeproj'"; then gem install --user-install xcodeproj -v 1.27.0 --no-document; fi
+          ruby scripts/prepare-ios-review-capture.rb
+      - name: Capture on a 13-inch iPad simulator
+        run: bash scripts/capture/run-ipad-screenshots.sh
+      - name: Keep native screenshots and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipad-native-screenshots
+          path: build/ipad-screenshots/
+          retention-days: 14
