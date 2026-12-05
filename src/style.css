@@ -1915,7 +1915,11 @@ h2 {
 }
 .party-jump:active { transform: translateY(4px); box-shadow: 0 2px 0 #dc9a25; }
 .party-jump:disabled { visibility: hidden; }
-.party-exit { width: 100%; padding: 10px max(16px, var(--safe-right)) max(12px, env(safe-area-inset-bottom)) max(16px, var(--safe-left)); border-top: 2px solid #d7e5f4; background: #eff7ff; }
+.party-exit {
+  display: flex; justify-content: center; width: 100%;
+  padding: 8px max(16px, var(--safe-left), var(--safe-right)) max(8px, env(safe-area-inset-bottom));
+  border-top: 2px solid #d7e5f4; background: #eff7ff;
+}
 .party-next { width: min(100%, 320px); background: #fff; color: #6432ad; font-size: clamp(18px, 4.8vw, 24px); font-weight: 700; border: 3px solid #b9a3e4; border-radius: 22px; min-height: 46px; padding: 6px 14px; box-shadow: 0 3px 0 #b9a3e4; }
 .partying #question, .partying #ask, .partying #progress, .partying #hint { visibility: hidden; }
 .dance-title.finale { animation: party-in 0.45s ease-out both; }

@@ -1,6 +1,8 @@
 # App Store launch — 27 November 2026
 
-## Current handoff — 1 December 2026
+## Current handoff — 4 December 2026
+
+The party exit strip now centers Skip party and uses smaller vertical padding while retaining the 46px button height, bottom safe area, and separation from bubbles. `npm run ios` passed and verified 1,113 synchronized assets. This CSS change requires a new signed archive/upload on the Mac; it does not update the already uploaded 1.0 (1). Keep version 1.0 for the unreleased first submission and use a build number higher than every previously uploaded build. Replace the selected build in the existing App Store version. Existing metadata and tip products can be retained; the owner may remove the old party screenshot and keep the others. If already waiting for or in review, remove the submission from review before replacing its build. No App Store Connect status was checked or changed here.
 
 Latest App Store Connect validation identified five missing items: age-rating questionnaire, primary category, Content Rights Information, Privacy Policy URL and a 13-inch iPad screenshot. The app version exists; these are metadata/media blockers. Primary category recommendation: Education. Privacy Policy URL: `https://mindlesspawn.github.io/corre-robby-corre/privacy.html`. Support URL is now live at `https://mindlesspawn.github.io/corre-robby-corre/support.html`, with the owner's explicitly approved public support email. Complete the age-rating questionnaire accurately; the approximate age picker is not an age-assurance system. Content Rights requires the owner's confirmation of permission for included third-party material. The pasted description still showed six-question rounds; replace that older wording with the current five-question copy in `app-store-listing.md`.
 
