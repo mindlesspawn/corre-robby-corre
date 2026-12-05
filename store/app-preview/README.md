@@ -1,5 +1,11 @@
 # App Store media — December 1, 2026
 
+## Party screenshot refresh — December 4, 2026
+
+`04-dance-party.png` in the three iPhone screenshot folders now shows the centered Skip party button and compact footer from production commit `771ca47`. The replacement was extracted at 409.5 seconds from the actual iPhone 16 Pro Max recording in the [successful native capture run](https://github.com/mindlesspawn/corre-robby-corre/actions/runs/47454745236). It shows the settled party camera, all four characters, and the actual app controls. No interface or character content was composited. The source frame is 1320 × 2868; the existing proportional export script produces the medium iPhone version at **1179 × 2556** and the 6.5-inch version at 1242 × 2688. All exports were checked as 8-bit RGB PNGs without alpha, and the medium screenshot was visually inspected.
+
+For the owner's **medium iPhone** slot, replace only the old party image with `screenshots-iphone-medium/04-dance-party.png`. The medium ZIP has also been refreshed. Other screenshots and the December 1 preview video retain their earlier captures. This screenshot-only update requires no new app upload; the owner has already uploaded build 1.0 (2).
+
 `iphone-en-US.mp4` is a 27-second preview assembled from actual iPhone 16 Pro Max simulator footage of the production app: character choice, counting help, dinosaur roar and dance party, bubbles, and a castle decoration reward. The soundtrack is the game's existing Sunny Steps music, added during editing; simulator capture did not include live game audio or narration. No generated gameplay, substituted interface, or fabricated rewards were used.
 
 Source: checkout `3cc00d8c9527f5b2d024d667207bb68536a4afee`, whose last production app change is `84d80be`. The [native capture run](https://github.com/mindlesspawn/corre-robby-corre/actions/runs/46803140275) passed with a fresh iPhone 16 Pro Max simulator on iOS 18.6, Xcode 26.3. Startup, tutorial, repeated questions and idle waits were cut. The recording demonstrates actual count-along help after a mistaken choice; it is not a perfect-score playthrough.

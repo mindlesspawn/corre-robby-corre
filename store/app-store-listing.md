@@ -27,9 +27,9 @@ Robby has confirmed the developer membership, active agreements and saved tip pr
 
 ## Spanish (Mexico)
 
-**Subtitle (30 letters at most)**
+**Subtitle (25 characters; suggested December 4)**
 
-Números, colores y figuras
+Cuenta, juega y construye
 
 **Promotional text (170 letters at most)**
 
@@ -70,9 +70,9 @@ Primera versión.
 
 ## English (U.S.)
 
-**Subtitle**
+**Subtitle (28 characters; suggested December 4)**
 
-Numbers, colors and shapes
+Count, Play & Build a Castle
 
 **Promotional text**
 
